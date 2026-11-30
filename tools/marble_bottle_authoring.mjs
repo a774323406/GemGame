@@ -1,3 +1,4 @@
+import { lobbyCardTitles } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
@@ -92,7 +93,7 @@ export function appendMarbleBottleCard(objects) {
   const artNode = child(objects, mask, 'Artwork');
   objects[component(objects, artNode, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview'), __expectedType__: 'cc.SpriteFrame' };
   const titleNode = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, titleNode, 'cc.Label').__id__]._string = '弹珠入瓶';
+  objects[component(objects, titleNode, 'cc.Label').__id__]._string = lobbyCardTitles.MarbleBottleCard;
   controller.marbleBottleButton = component(objects, card, 'cc.Button');
   objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
 }

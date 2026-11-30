@@ -9,6 +9,7 @@ import {
   vec,
 } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
+import { lobbyCardTitles, standardizeLobbyCard } from './lobby_card_style.mjs';
 
 export function assetUuid(name) {
   const hash = crypto.createHash('sha256').update(`GemGame/foodDeliveryFeed/${name}`).digest('hex');
@@ -23,7 +24,6 @@ export const SCENE_UUID = assetUuid('FoodDeliveryFeedGameScene');
 export const SCRIPT_UUID = assetUuid('foodDeliveryFeedGameScene.ts');
 export const SCRIPT_TYPE = compressUuid(SCRIPT_UUID);
 const SHARED_ACTION_BUTTON_FRAME = 'dd5b91d5-aed1-5e36-aefd-d6dc5056eaa3@f9941';
-const FOOD_DELIVERY_TITLE_FRAME = 'a21b33ea-e748-44dd-a2af-092a25be28fa@f9941';
 
 function makeSceneRoot(author) {
   author.add({
@@ -387,9 +387,7 @@ export function appendFoodDeliveryCard(objects) {
     .map(item => item.__id__)
     .find(id => objects[id]?._name === 'FoodDeliveryCard');
   if (Number.isInteger(existingCardId)) {
-    const titlePlaqueId = directChildId(objects, existingCardId, 'TitlePlaque');
-    setSpriteFrame(objects, titlePlaqueId, FOOD_DELIVERY_TITLE_FRAME);
-    objects[titlePlaqueId]._children = [];
+    standardizeLobbyCard(objects, existingCardId, lobbyCardTitles.FoodDeliveryCard);
     const existingButtonId = componentId(objects, existingCardId, 'cc.Button');
     controller.foodDeliveryButton = ref(existingButtonId);
     return existingButtonId;
@@ -437,9 +435,7 @@ export function appendFoodDeliveryCard(objects) {
   });
   objects[artworkMaskId]._children.push(ref(order.rootId));
 
-  const titlePlaqueId = directChildId(objects, cardId, 'TitlePlaque');
-  setSpriteFrame(objects, titlePlaqueId, FOOD_DELIVERY_TITLE_FRAME);
-  objects[titlePlaqueId]._children = [];
+  standardizeLobbyCard(objects, cardId, lobbyCardTitles.FoodDeliveryCard);
 
   const contentTransform = objects[componentId(objects, contentId, 'cc.UITransform')];
   const rowCount = Math.ceil((index + 1) / 2);

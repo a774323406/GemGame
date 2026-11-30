@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {SceneAuthor, compressUuid, ref, rgba} from './feed_scene_authoring.mjs';
 import {appendSceneGlobals, fitFeedResultOverlay} from './feed_result_layout.mjs';
-import {standardizeLobbyCard} from './lobby_card_style.mjs';
+import { lobbyCardTitles, standardizeLobbyCard } from './lobby_card_style.mjs';
 import {uuid, SCENE_UUID} from './truck_stack_ids.mjs';
 export {uuid, SCENE_UUID};
 const frame = path => JSON.parse(fs.readFileSync(path + '.meta')).uuid + '@f9941';
@@ -106,9 +106,9 @@ export function appendTruckStackCard(o) {
     const n = a.sprite(name, card, frame('assets/res/newMain/card_round.png'), {x, y, w, h, color}); comp(o, n, 'cc.Sprite')._type = 1;
   }
   a.sprite('Preview', card, art('lobby.png'), {y: 25, w: 218, h: 177});
-  a.label('Title', card, '货车叠叠高', {y: -94, w: 230, h: 60, size: 31});
+  a.label('Title', card, lobbyCardTitles.TruckStackCard, {y: -94, w: 230, h: 60, size: 31});
   controller.truckStackButton = ref(a.button(card));
-  standardizeLobbyCard(o, card, '货车叠叠高');
+  standardizeLobbyCard(o, card, lobbyCardTitles.TruckStackCard);
   const mask = o[card]._children.find(r => o[r.__id__]._name === 'ArtworkMask').__id__;
   const artwork = o[mask]._children.find(r => o[r.__id__]._name === 'Artwork').__id__;
   comp(o, artwork, 'cc.Sprite')._spriteFrame = {__uuid__: art('lobby.png'), __expectedType__: 'cc.SpriteFrame'};

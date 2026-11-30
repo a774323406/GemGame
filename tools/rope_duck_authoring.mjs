@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {SceneAuthor,compressUuid,ref,rgba} from './feed_scene_authoring.mjs';
 import {appendSceneGlobals,fitFeedResultOverlay} from './feed_result_layout.mjs';
-import {standardizeLobbyCard} from './lobby_card_style.mjs';
+import { lobbyCardTitles, standardizeLobbyCard } from './lobby_card_style.mjs';
 import {uuid,SCENE_UUID} from './rope_duck_ids.mjs';
 export {uuid,SCENE_UUID};
 const frame=p=>JSON.parse(fs.readFileSync(p+'.meta')).uuid+'@f9941';
@@ -51,8 +51,8 @@ export function appendRopeDuckCard(o){
  if(o[parent]._children.some(r=>o[r.__id__]._name==='RopeDuckCard'))return;
  const a=new SceneAuthor(o,'ropeDuckLobby');a.serial=o.length;const index=o[parent]._children.length;
  const card=a.node('RopeDuckCard',parent,{x:index%2?139:-139,y:-152-Math.floor(index/2)*294,w:252,h:268});
- a.sprite('Preview',card,art('background.jpg'),{y:25,w:218,h:177});a.label('Title',card,'双鸭跳跃',{y:-94,w:230,h:60,size:31});
- ctrl.ropeDuckButton=ref(a.button(card));standardizeLobbyCard(o,card,'双鸭跳跃');
+ a.sprite('Preview',card,art('background.jpg'),{y:25,w:218,h:177});a.label('Title',card,lobbyCardTitles.RopeDuckCard,{y:-94,w:230,h:60,size:31});
+ ctrl.ropeDuckButton=ref(a.button(card));standardizeLobbyCard(o,card,lobbyCardTitles.RopeDuckCard);
  const mask=o[card]._children.find(r=>o[r.__id__]._name==='ArtworkMask').__id__;
  const white=frame('assets/res/foodDeliveryFeed/white.png');
  a.sprite('PreviewSoil',mask,white,{x:0,y:-60,w:228,h:54,color:rgba(236,174,111)});

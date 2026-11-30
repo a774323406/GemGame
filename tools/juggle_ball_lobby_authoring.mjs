@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { SceneAuthor, ref, rgba } from './feed_scene_authoring.mjs';
-import { standardizeLobbyCard } from './lobby_card_style.mjs';
+import { lobbyCardTitles, standardizeLobbyCard } from './lobby_card_style.mjs';
 
 const frame = file => `${JSON.parse(fs.readFileSync(`${file}.meta`, 'utf8')).uuid}@f9941`;
 const component = (objects, node, type) => objects[node]._components
@@ -35,9 +35,9 @@ export function appendJuggleBallCard(objects) {
     component(objects, node, 'cc.Sprite')._type = 1;
   }
   author.sprite('Preview', card, frame('assets/res/juggleBallGame/sky-background.jpg'), { y: 25, w: 218, h: 177 });
-  author.label('Title', card, '乒乓球挑战', { y: -94, w: 230, h: 60, size: 31 });
+  author.label('Title', card, lobbyCardTitles.JuggleBallCard, { y: -94, w: 230, h: 60, size: 31 });
   controller.juggleButton = ref(author.button(card));
-  standardizeLobbyCard(objects, card, '乒乓球挑战');
+  standardizeLobbyCard(objects, card, lobbyCardTitles.JuggleBallCard);
 
   const mask = child(objects, card, 'ArtworkMask');
   const artwork = child(objects, mask, 'Artwork');

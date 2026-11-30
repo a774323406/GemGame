@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {SceneAuthor,compressUuid,ref,rgba,vec} from './feed_scene_authoring.mjs';
 import {appendSceneGlobals,fitFeedResultOverlay} from './feed_result_layout.mjs';
-import {standardizeLobbyCard} from './lobby_card_style.mjs';
+import { lobbyCardTitles, standardizeLobbyCard } from './lobby_card_style.mjs';
 import {uuid,SCENE_UUID} from './brick_chop_ids.mjs';
 export {uuid,SCENE_UUID};
 const frame=p=>JSON.parse(fs.readFileSync(p+'.meta')).uuid+'@f9941';
@@ -85,8 +85,8 @@ export function appendBrickChopCard(o){
  const a=new SceneAuthor(o,'brickLobby');a.serial=o.length;const index=o[parent]._children.length;
  const card=a.node('BrickChopCard',parent,{x:index%2?139:-139,y:-152-Math.floor(index/2)*294,w:252,h:268});
  a.sprite('Preview',card,art('background.jpg'),{y:25,w:218,h:177});
- a.label('Title',card,'劈砖挑战',{y:-94,w:230,h:60,size:31});
- ctrl.brickChopButton=ref(a.button(card));standardizeLobbyCard(o,card,'劈砖挑战');
+ a.label('Title',card,lobbyCardTitles.BrickChopCard,{y:-94,w:230,h:60,size:31});
+ ctrl.brickChopButton=ref(a.button(card));standardizeLobbyCard(o,card,lobbyCardTitles.BrickChopCard);
  const mask=o[card]._children.find(r=>o[r.__id__]._name==='ArtworkMask').__id__;
  for(let i=0;i<6;i++)a.sprite('PreviewBrick'+i,mask,art('brick.png'),{x:0,y:-60+i*14,w:96,h:30,ay:0});
  a.sprite('PreviewHand',mask,art('hand.png'),{x:120,y:53,w:150,h:43,ax:1});

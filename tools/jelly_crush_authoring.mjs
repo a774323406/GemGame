@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, ref, rgba, vec } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
-import { standardizeLobbyCard } from './lobby_card_style.mjs';
+import { lobbyCardTitles, standardizeLobbyCard } from './lobby_card_style.mjs';
 
 export const uuid = name => {
   const hash = crypto.createHash('sha256').update(`GemGame/jellyCrush/${name}`).digest('hex');
@@ -301,7 +301,7 @@ export function appendJellyCrushCard(objects) {
     controller.jellyCrushButton = ref(componentId(objects, existing.__id__, 'cc.Button'));
     ensureLobbyCardChrome(objects, existing.__id__);
     refreshExistingJellyCrushCard(objects, existing.__id__);
-    standardizeLobbyCard(objects, existing.__id__, '果冻压压乐');
+    standardizeLobbyCard(objects, existing.__id__, lobbyCardTitles.JellyCrushCard);
     return;
   }
   const author = new SceneAuthor(objects, 'jellyCrushLobby');
@@ -310,10 +310,10 @@ export function appendJellyCrushCard(objects) {
   const card = author.node('JellyCrushCard', contentId, { x: index % 2 ? 139 : -139, y: -152 - Math.floor(index / 2) * 294, w: 252, h: 268 });
   ensureLobbyCardChrome(objects, card);
   colorSprite(author, 'Preview', card, 0, 25, 218, 177, rgba(88, 46, 139));
-  author.label('Title', card, '果冻压压乐', { y: -94, w: 230, h: 60, size: 31 });
+  author.label('Title', card, lobbyCardTitles.JellyCrushCard, { y: -94, w: 230, h: 60, size: 31 });
   const cardButton = author.button(card);
   controller.jellyCrushButton = ref(cardButton);
-  standardizeLobbyCard(objects, card, '果冻压压乐');
+  standardizeLobbyCard(objects, card, lobbyCardTitles.JellyCrushCard);
   const mask = directChild(objects, card, 'ArtworkMask');
   const artwork = directChild(objects, mask, 'Artwork');
   const artSprite = component(objects, artwork, 'cc.Sprite');

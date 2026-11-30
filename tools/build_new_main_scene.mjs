@@ -20,7 +20,7 @@ import { appendAirdropRescueCard } from './airdrop_rescue_authoring.mjs';
 import { appendMarbleBottleCard } from './marble_bottle_authoring.mjs';
 import { appendKnifeClimbCard } from './knife_climb_authoring.mjs';
 import { appendJuggleBallCard } from './juggle_ball_lobby_authoring.mjs';
-import { standardizeAllLobbyCards } from './lobby_card_style.mjs';
+import { lobbyCardTitles, standardizeAllLobbyCards } from './lobby_card_style.mjs';
 
 const SCENE_NAME = 'NewMainScene';
 const SCENE_UUID = 'e2f66be5-60ce-4ebc-90a4-d99841dd2b9a';
@@ -57,8 +57,6 @@ const art = {
   title: newMainFrame('title_select_game.png'),
   blankCardTitle: newMainFrame('card_title_blank.png'),
   previewPuzzle: newMainFrame('preview_puzzle.jpg'),
-  titlePuzzle: newMainFrame('title_puzzle.jpg'),
-  titleFoodDelivery: newMainFrame('title_food_delivery.jpg'),
   previewBorder: newMainFrame('preview_border.png'),
   setting: existingFrame('assets/res/texture/设置按钮-最小.png'),
   share: existingFrame('assets/res/texture/UIs/share_main_icon.png'),
@@ -118,8 +116,6 @@ function fullArtwork(mask, uuid, options = {}) {
 
 function addCard({
   nodeName,
-  title,
-  titleArt,
   titleY = -91,
   artworkY = 24,
   artworkHeight = 164,
@@ -176,21 +172,20 @@ function addCard({
   const mask = artworkMask(card, { y: artworkY, h: artworkHeight });
   preview(mask);
 
-  const plaque = a.sprite('TitlePlaque', card, titleArt || art.blankCardTitle, {
+  const plaque = a.sprite('TitlePlaque', card, art.blankCardTitle, {
     y: titleY,
     w: 216,
     h: 46,
   });
-  if (!titleArt) {
-    a.label('GameName', plaque, title, {
-      w: 204,
-      h: 42,
-      size: title.length >= 6 ? 27 : 31,
-      color: rgba(255, 251, 241),
-      outlineColor: rgba(105, 55, 28),
-      outlineWidth: 4,
-    });
-  }
+  const title = lobbyCardTitles[nodeName];
+  a.label('GameName', plaque, title, {
+    w: 204,
+    h: 42,
+    size: title.length >= 6 ? 27 : 31,
+    color: rgba(255, 251, 241),
+    outlineColor: rgba(105, 55, 28),
+    outlineWidth: 4,
+  });
 
   return { card, button };
 }
@@ -385,14 +380,10 @@ a.component(content, 'cc.Layout', {
 const cards = [];
 cards.push(addCard({
   nodeName: 'PuzzleGameCard',
-  title: '拼豆玩法',
-  titleArt: art.titlePuzzle,
   preview: mask => fullArtwork(mask, art.previewPuzzle),
 }));
 cards.push(addCard({
   nodeName: 'DuckGrabCard',
-  title: '抓鸭子挑战',
-  titleArt: null,
   preview: mask => fullArtwork(mask, JSON.parse(fs.readFileSync('assets/res/duckGrabFeed/meadow.jpg.meta')).uuid+'@f9941'),
 }));
 

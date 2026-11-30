@@ -2,8 +2,23 @@
 // root/Button references or the surrounding editor-authored scene layout.
 import fs from 'node:fs';
 import { SceneAuthor, ref, rgba, vec } from './feed_scene_authoring.mjs';
+
+export const lobbyCardTitles = {
+  PuzzleGameCard: '拼豆手作铺',
+  DuckGrabCard: '庙会抓鸭摊',
+  FoodDeliveryCard: '小店送外卖',
+  BrickChopCard: '夜市劈砖擂台',
+  RopeDuckCard: '双鸭赶大集',
+  JellyCrushCard: '果冻解压铺',
+  TruckStackCard: '进货叠叠高',
+  AirdropRescueCard: '小猪补给站',
+  MarbleBottleCard: '街角弹珠摊',
+  KnifeClimbCard: '小吃不落地',
+  JuggleBallCard: '乒乓颠球摊',
+};
+
 const frame = file => `${JSON.parse(fs.readFileSync(`${file}.meta`)).uuid}@f9941`;
-const duckTitleFrame = frame('assets/res/newMain/card_title_blank.png');
+const titlePlaqueFile = 'assets/res/newMain/card_title_blank.png';
 const component = (objects, node, type) => objects[node]._components
   .map(r => objects[r.__id__]).find(v => v.__type__ === type);
 const child = (objects, node, name) => objects[node]._children
@@ -14,7 +29,7 @@ function applySharedTitleBar(objects, plaque, a, title) {
   // game-specific title art and the extra fill sprite are no longer needed.
   const plaqueSprite = component(objects, plaque, 'cc.Sprite');
   if (plaqueSprite) plaqueSprite._spriteFrame = {
-    __uuid__: duckTitleFrame, __expectedType__: 'cc.SpriteFrame',
+    __uuid__: frame(titlePlaqueFile), __expectedType__: 'cc.SpriteFrame',
   };
   const labelId = objects[plaque]._children
     .map(r => r.__id__)
@@ -68,7 +83,7 @@ export function standardizeLobbyCard(objects, cardId, title) {
   });
   const mask = a.node('ArtworkMask', cardId, { y: 24, w: 202, h: 164 });
   a.component(mask, 'cc.Mask', { _type: 0, _inverted: false, _segments: 64, _alphaThreshold: 0.1 });
-  const plaque = a.sprite('TitlePlaque', cardId, frame('assets/res/newMain/card_title_blank.png'), {
+  const plaque = a.sprite('TitlePlaque', cardId, frame(titlePlaqueFile), {
     y: -91, w: 216, h: 46,
   });
   objects[cardId]._children = objects[cardId]._children.filter(r => r.__id__ !== preview && r.__id__ !== titleNode);
@@ -92,15 +107,7 @@ export function standardizeLobbyCard(objects, cardId, title) {
 }
 
 export function standardizeAllLobbyCards(objects) {
-  const titles = {
-    PuzzleGameCard: '拼豆玩法',
-    DuckGrabCard: '抓鸭子挑战',
-    FoodDeliveryCard: '外卖精准投送',
-    BrickChopCard: '劈砖挑战',
-    RopeDuckCard: '双鸭跳跃',
-    JellyCrushCard: '果冻压压乐',
-  };
-  for (const [name, title] of Object.entries(titles)) {
+  for (const [name, title] of Object.entries(lobbyCardTitles)) {
     const cardId = objects.findIndex(item => item?.__type__ === 'cc.Node' && item._name === name);
     if (cardId >= 0) standardizeLobbyCard(objects, cardId, title);
   }

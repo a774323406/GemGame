@@ -1,3 +1,4 @@
+import { lobbyCardTitles } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
@@ -116,7 +117,7 @@ export function appendKnifeClimbCard(objects) {
   const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
   objects[component(objects, artwork, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview'), __expectedType__: 'cc.SpriteFrame' };
   const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, title, 'cc.Label').__id__]._string = '绝不落地';
+  objects[component(objects, title, 'cc.Label').__id__]._string = lobbyCardTitles.KnifeClimbCard;
   controller.knifeClimbButton = component(objects, card, 'cc.Button');
   objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
 }

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, ref, rgba } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
-import { standardizeLobbyCard } from './lobby_card_style.mjs';
+import { lobbyCardTitles, standardizeLobbyCard } from './lobby_card_style.mjs';
 
 export const uuid = name => {
   const hash = crypto.createHash('sha256').update(`GemGame/airdropRescue/${name}`).digest('hex');
@@ -159,7 +159,7 @@ export function buildAirdropRescueScene() {
 }
 
 function styleAirdropRescueCard(objects, card) {
-  standardizeLobbyCard(objects, card, '空投救援');
+  standardizeLobbyCard(objects, card, lobbyCardTitles.AirdropRescueCard);
   const mask = objects[card]._children.find(item => objects[item.__id__]._name === 'ArtworkMask').__id__;
   const artwork = objects[mask]._children.find(item => objects[item.__id__]._name === 'Artwork').__id__;
   // The common card helper creates a flat preview backing; keep this game's
@@ -187,7 +187,7 @@ export function appendAirdropRescueCard(objects) {
     component(objects, chrome, 'cc.Sprite')._type = 1;
   }
   author.sprite('Preview', card, art('preview.jpg'), { y: 25, w: 218, h: 177 });
-  author.label('Title', card, '空投救援', { y: -94, w: 230, h: 60, size: 31 });
+  author.label('Title', card, lobbyCardTitles.AirdropRescueCard, { y: -94, w: 230, h: 60, size: 31 });
   controller.airdropRescueButton = ref(author.button(card));
   styleAirdropRescueCard(objects, card);
   const contentTransform = component(objects, parent, 'cc.UITransform');

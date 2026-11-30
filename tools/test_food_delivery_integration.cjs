@@ -124,12 +124,8 @@ async function main() {
     'an unknown Content ID must return to the lobby');
 
   const { appendFoodDeliveryCard } = await import('./food_delivery_authoring.mjs');
-  const serializedMenu = JSON.parse(fs.readFileSync(
+  const menuScene = JSON.parse(fs.readFileSync(
     path.join(__dirname, '../assets/gamescene/NewMainScene.scene'), 'utf8'));
-  const serializedFoodCardId = serializedMenu.findIndex(item =>
-    item?.__type__ === 'cc.Node' && item._name === 'FoodDeliveryCard');
-  assert(serializedFoodCardId > 0, 'the formal scene must serialize the food-delivery card');
-  const menuScene = structuredClone(serializedMenu.slice(0, serializedFoodCardId));
   const nodeId = name => menuScene.findIndex(item => item?.__type__ === 'cc.Node' && item._name === name);
   const contentId = nodeId('Content');
   const content = menuScene[contentId];
@@ -138,7 +134,10 @@ async function main() {
     .find(id => menuScene[id].__type__ === 'cc.UITransform');
   const controllerId = menuScene.findIndex(item =>
     item?.puzzleButton && item?.duckGrabButton && item?.gameList);
-  content._children = content._children.filter(reference => reference.__id__ < serializedFoodCardId);
+  assert(content._children.some(ref => menuScene[ref.__id__]._name === 'FoodDeliveryCard'),
+    'the formal scene must serialize the food-delivery card');
+  // Simulate the two-card lobby while keeping forward references from its card labels valid.
+  content._children = content._children.slice(0, 2);
   menuScene[transformId]._contentSize.height = 888;
   delete menuScene[controllerId].foodDeliveryButton;
   const originalLength = menuScene.length;
@@ -167,13 +166,16 @@ async function main() {
     .find(id => menuScene[id]?.__type__ === 'cc.Sprite');
   assert.equal(
     menuScene[titleSpriteId]._spriteFrame.__uuid__,
-    'a21b33ea-e748-44dd-a2af-092a25be28fa@f9941',
-    'the homepage card must use the common baked-title-image style',
+    'e625bd7b-cbf1-4b43-9552-b13edb0bc4f4@f9941',
+    'the homepage card must use the shared blank title plaque',
   );
-  assert.equal(menuScene[titlePlaqueId]._children.length, 0,
-    'the baked title must not retain a mismatched runtime label');
-  const courierPreviewId = menuScene.findIndex(item =>
-    item?.__type__ === 'cc.Node' && item._name === 'CourierPreview');
+  assert.equal(menuScene[titlePlaqueId]._children.length, 1);
+  const titleNode = menuScene[menuScene[titlePlaqueId]._children[0].__id__];
+  const titleLabel = titleNode._components.map(ref => menuScene[ref.__id__])
+    .find(component => component.__type__ === 'cc.Label');
+  assert.equal(titleLabel._string, '小店送外卖');
+  const courierPreviewId = menuScene.findIndex((item, id) =>
+    id >= originalLength && item?.__type__ === 'cc.Node' && item._name === 'CourierPreview');
   const courierPreviewTransform = menuScene[menuScene[courierPreviewId]._components
     .map(reference => reference.__id__)
     .find(id => menuScene[id].__type__ === 'cc.UITransform')];
@@ -192,6 +194,8 @@ async function main() {
   assert.equal(appendFoodDeliveryCard(menuScene), buttonId,
     'rebuilding an already-migrated scene must return the existing button');
   assert.equal(menuScene.length, appendedLength, 'homepage migration must be idempotent');
+  assert.equal(menuScene[menuScene[titlePlaqueId]._children[0].__id__], titleNode,
+    'rebuilding the card must keep its editable shop name');
 
   const requests = [];
   let rejectNext = true;

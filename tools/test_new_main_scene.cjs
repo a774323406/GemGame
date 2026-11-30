@@ -104,19 +104,20 @@ assert.equal(layout._layoutType, 3);
 assert.equal(layout._constraint, 2);
 assert.equal(layout._constraintNum, 2);
 
-const expectedCards = [
-  'PuzzleGameCard',
-  'DuckGrabCard',
-  'FoodDeliveryCard',
-  'BrickChopCard',
-  'RopeDuckCard',
-  'JellyCrushCard',
-  'TruckStackCard',
-  'AirdropRescueCard',
-  'MarbleBottleCard',
-  'KnifeClimbCard',
-  'JuggleBallCard',
-];
+const expectedCardTitles = {
+  PuzzleGameCard: '拼豆手作铺',
+  DuckGrabCard: '庙会抓鸭摊',
+  FoodDeliveryCard: '小店送外卖',
+  BrickChopCard: '夜市劈砖擂台',
+  RopeDuckCard: '双鸭赶大集',
+  JellyCrushCard: '果冻解压铺',
+  TruckStackCard: '进货叠叠高',
+  AirdropRescueCard: '小猪补给站',
+  MarbleBottleCard: '街角弹珠摊',
+  KnifeClimbCard: '小吃不落地',
+  JuggleBallCard: '乒乓颠球摊',
+};
+const expectedCards = Object.keys(expectedCardTitles);
 const contentChildren = content.entry._children.map(object).map(node => node._name);
 assert.deepEqual(contentChildren, expectedCards, 'game cards/order changed');
 const contentTransform = component(content.id, 'cc.UITransform');
@@ -196,6 +197,7 @@ for (const cardName of sharedStyleCards) {
   const labels = plaque._children.map(object).filter(child => component(scene.indexOf(child), 'cc.Label'));
   assert.equal(labels.length, 1, `${cardName} must have one shared title label`);
   const label = component(scene.indexOf(labels[0]), 'cc.Label');
+  assert.equal(label._string, expectedCardTitles[cardName], `${cardName} must display its shop name`);
   assert.equal(label._fontSize, 30, `${cardName} title font must match DuckGrabCard`);
   assert.deepEqual(label._outlineColor, { __type__: 'cc.Color', r: 67, g: 42, b: 31, a: 255 });
   assert.equal(label._outlineWidth, 3, `${cardName} title outline must match DuckGrabCard`);

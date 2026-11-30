@@ -1,3 +1,4 @@
+import { lobbyCardTitles } from './lobby_card_style.mjs';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {SceneAuthor,compressUuid,ref,rgba,vec} from './feed_scene_authoring.mjs';
@@ -63,7 +64,7 @@ export function replaceLobbyCard(o){
  const id=o[button.__id__].node.__id__;o[id]._name='DuckGrabCard';
  const a=new SceneAuthor(o,'duckLobby');a.serial=o.length;
  const descendants=[];function walk(i){descendants.push(i);for(const r of o[i]._children||[])walk(r.__id__);}walk(id);
- for(const i of descendants){for(const r of o[i]._components||[]){const c=o[r.__id__];if(c.__type__==='cc.Label'&&c._string==='企鹅叠叠乐')c._string='抓鸭子挑战';if(c.__type__!=='cc.Sprite')continue;const u=c._spriteFrame?.__uuid__||'';if(u.startsWith('9ded1a28'))c._spriteFrame={__uuid__:art('meadow.jpg'),__expectedType__:'cc.SpriteFrame'};if(u.startsWith('a9b70d4b')){c._spriteFrame={__uuid__:frame('assets/res/newMain/card_title_blank.png'),__expectedType__:'cc.SpriteFrame'};a.label('DuckTitle',i,'抓鸭子挑战',{w:230,h:54,size:30});}}}
+ for(const i of descendants){for(const r of o[i]._components||[]){const c=o[r.__id__];if(c.__type__==='cc.Label'&&c._string==='企鹅叠叠乐')c._string=lobbyCardTitles.DuckGrabCard;if(c.__type__!=='cc.Sprite')continue;const u=c._spriteFrame?.__uuid__||'';if(u.startsWith('9ded1a28'))c._spriteFrame={__uuid__:art('meadow.jpg'),__expectedType__:'cc.SpriteFrame'};if(u.startsWith('a9b70d4b')){c._spriteFrame={__uuid__:frame('assets/res/newMain/card_title_blank.png'),__expectedType__:'cc.SpriteFrame'};a.label('DuckTitle',i,lobbyCardTitles.DuckGrabCard,{w:230,h:54,size:30});}}}
  const mask=descendants.find(i=>o[i]._name==='ArtworkMask')??id;
  if(!o[mask]._children.some(r=>o[r.__id__]._name==='DuckPreview'))a.sprite('DuckPreview',mask,art('duck.png'),{y:8,w:70,h:140,rotation:-18});
 }
