@@ -237,8 +237,9 @@ export class ResourceManager {
    * 远程加载文本
    * 用 XHR，避免 loadRemote<string> 的泛型约束问题
    */
-  public loadRemoteText(url: string): Promise<string> {
-    return new Promise((resolve, reject) => {
+  public async loadRemoteText(url: string, timeoutMs = 0): Promise<string> {
+    let timer: ReturnType<typeof setTimeout>;
+    const request = new Promise<string>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("GET", url, true);
 
@@ -257,16 +258,29 @@ export class ResourceManager {
       xhr.onerror = () => {
         reject(new Error(`request error: ${url}`));
       };
+      xhr.ontimeout = () => reject(new Error(`request timeout: ${url}`));
 
+      if (timeoutMs > 0) {
+        // 抖音小游戏的 XHR 适配层不一定会把 xhr.timeout 传给 tt.request。
+        timer = setTimeout(() => {
+          reject(new Error(`request timeout: ${url}`));
+          xhr.abort();
+        }, timeoutMs);
+      }
       xhr.send();
     });
+    try {
+      return await request;
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
   }
 
   /**
    * 远程加载 json
    */
-  public async loadRemoteJson<T = any>(url: string): Promise<T> {
-    const text = await this.loadRemoteText(url);
+  public async loadRemoteJson<T = any>(url: string, timeoutMs = 0): Promise<T> {
+    const text = await this.loadRemoteText(url, timeoutMs);
     return JSON.parse(text) as T;
   }
 

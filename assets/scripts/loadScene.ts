@@ -96,6 +96,7 @@ export class loadScene extends Component {
     if (this.isLoading) return;
     this.isLoading = true;
     this.clearLoadError();
+    const testEntry = FeedAcquisitionService.resolveTestEntry();
 
     const maxAttempts = 3;
     let lastError: unknown = null;
@@ -127,8 +128,9 @@ export class loadScene extends Component {
        */
         await gamePrefabMgr.Instance.loadDefaultAssets();
 
+        const openTest = await testEntry;
         const isFeedDirectPlay = FeedAcquisitionService.isActive();
-        const feedEntry = isFeedDirectPlay ? this.resolveFeedEntry() : null;
+        const feedEntry = isFeedDirectPlay ? this.resolveFeedEntry(openTest) : null;
         const nextScene = feedEntry?.sceneName ?? GameSceneName.Main;
         const entryReason = feedEntry?.reason ?? "正常进入新主界面";
         console.log(
@@ -184,7 +186,7 @@ export class loadScene extends Component {
   }
 
   /** 推荐流按 Content_ID 进入对应玩法；已停用复访与未知 ID 返回大厅。 */
-  private resolveFeedEntry(): { sceneName: GameSceneName; reason: string } {
+  private resolveFeedEntry(openTest: boolean): { sceneName: GameSceneName; reason: string } {
     const state = FeedAcquisitionService.getState();
     const contentId = String(state.contentId || "").trim();
 
@@ -193,6 +195,10 @@ export class loadScene extends Component {
         sceneName: GameSceneName.Main,
         reason: `推荐流旧复访返回大厅（${contentId || "无 Content_ID"}）`,
       };
+    }
+
+    if (openTest) {
+      return { sceneName: GameSceneName.Test, reason: `配置的 Test 推荐流入口（${contentId}）` };
     }
 
     if (contentId === FEED_HEART_CONTENT_ID) {

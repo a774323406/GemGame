@@ -10,6 +10,7 @@ import {
   FEED_REVISIT_SCENE,
   FEED_REVISIT_TEST_DELAY_MS,
   isFeedRevisitChallengeLevel,
+  isValidFeedContentId,
 } from "./FeedRevisitConfig";
 
 const STORAGE_READY_AT_KEY = "gem_sort_feed_revisit_ready_at_v1";
@@ -54,7 +55,7 @@ export class FeedRevisitService {
   }
 
   public static isConfigured(): boolean {
-    return this.isValidContentId(FEED_REVISIT_CONTENT_ID);
+    return isValidFeedContentId(FEED_REVISIT_CONTENT_ID);
   }
 
   public static async initialize(): Promise<FeedRevisitInitResult> {
@@ -200,7 +201,7 @@ export class FeedRevisitService {
   public static async ensureImportantEventScheduled(): Promise<boolean> {
     if (!this.isEnabled()) return false;
     const contentId = FEED_REVISIT_CONTENT_ID;
-    if (!this.isValidContentId(contentId)) return false;
+    if (!isValidFeedContentId(contentId)) return false;
 
     const storedContentId = sys.localStorage.getItem(STORAGE_CONTENT_ID_KEY) || "";
     const storedReadyAt = Number(sys.localStorage.getItem(STORAGE_READY_AT_KEY) || 0);
@@ -221,7 +222,7 @@ export class FeedRevisitService {
       );
     }
     const resolvedContentId = FEED_REVISIT_CONTENT_ID;
-    if (!this.isValidContentId(resolvedContentId)) {
+    if (!isValidFeedContentId(resolvedContentId)) {
       this.warnMissingContentId();
       return;
     }
@@ -234,7 +235,7 @@ export class FeedRevisitService {
     const resolvedContentId = String(contentId || "").trim();
     const readyAt = this.parseChallengeReadyAt(extra);
     if (
-      !this.isValidContentId(FEED_REVISIT_CONTENT_ID) ||
+      !isValidFeedContentId(FEED_REVISIT_CONTENT_ID) ||
       resolvedContentId !== FEED_REVISIT_CONTENT_ID ||
       readyAt <= 0
     ) {
@@ -438,10 +439,6 @@ export class FeedRevisitService {
       console.warn("[FeedRevisit] 获取运行环境失败，使用正式排期", err);
     }
     return FEED_REVISIT_PRODUCTION_DELAY_MS;
-  }
-
-  private static isValidContentId(contentId: string): boolean {
-    return /^content[a-z0-9_-]+$/i.test(String(contentId || "").trim());
   }
 
   private static warnMissingContentId() {

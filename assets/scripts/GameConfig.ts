@@ -1,6 +1,18 @@
 import { EnvTool } from "./framework/Platform/sdk/EnvTool";
 
 export const GameConfig = {
+  // 推荐流配置。测试和正式文件路径都相对于 CDN 公共目录。
+  isRemoteConfig: EnvTool.isByteDanceMiniGame(), // 编辑器预览读本地 config，抖音小游戏读 CDN
+  cdnOrigin: "https://cdn-res1.ziyouxi.com",
+  remoteConfigDir: "test/other",
+  remoteTestConfigPath: "testconfig/config.json",
+  configVersion: "1.0.0",
+  get remoteProductionConfigPath(): string {
+    return `config/config${this.configVersion}.json`;
+  },
+  localConfigBundleName: "config",
+  localConfigPath: "config", // Bundle 内的 JsonAsset 路径，省略 .json
+
   debugLogEnabled: EnvTool.isByteDanceMiniGame() ? false : true,
   showAd: EnvTool.isByteDanceMiniGame() ? true : false, // 是否显示广告
   // 抖音开放平台「分享管理」中的素材 ID。当前素材审核通过后即可直接生效。

@@ -108,6 +108,10 @@ export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17109526274";
 /** 绝不落地推荐流方案，直接进入 KnifeClimbFeedGameScene。 */
 export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT16851469826";
 
+export function isValidFeedContentId(contentId: string): boolean {
+  return /^content[a-z0-9_-]+$/i.test(String(contentId || "").trim());
+}
+
 /** 正在使用的获客入口；供缺少渠道字段的推荐流预览识别，排除占位及已停用 ID。 */
 export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean {
   if (!contentId || contentId === "xx") return false;

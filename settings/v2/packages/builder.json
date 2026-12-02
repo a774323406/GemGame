@@ -33,6 +33,39 @@
             }
           }
         }
+      },
+      "5eYheJGMVAKJ0Om64jDH3t": {
+        "displayName": "远程抱",
+        "configs": {
+          "native": {
+            "preferredOptions": {
+              "isRemote": false,
+              "compressionType": "merge_dep"
+            }
+          },
+          "web": {
+            "preferredOptions": {
+              "isRemote": false,
+              "compressionType": "merge_dep"
+            },
+            "fallbackOptions": {
+              "compressionType": "merge_dep"
+            }
+          },
+          "miniGame": {
+            "fallbackOptions": {
+              "isRemote": false,
+              "compressionType": "merge_dep"
+            },
+            "configMode": "overwrite",
+            "overwriteSettings": {
+              "bytedance-mini-game": {
+                "isRemote": true,
+                "compressionType": "merge_dep"
+              }
+            }
+          }
+        }
       }
     }
   }

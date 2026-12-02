@@ -1,6 +1,8 @@
 import { director, Director, Node, Sprite, UITransform } from "cc";
+import { PREVIEW } from "cc/env";
 import { EnvTool } from "./sdk/EnvTool";
-import { isConfiguredFeedAcquisitionContentId } from "./FeedRevisitConfig";
+import { isConfiguredFeedAcquisitionContentId, isValidFeedContentId } from "./FeedRevisitConfig";
+import { FeedConfigMgr } from "./FeedConfigMgr";
 
 export interface FeedAcquisitionState {
   active: boolean;
@@ -50,6 +52,8 @@ export class FeedAcquisitionService {
   private static feedScene = -1;
   private static contentId = "";
   private static extra = "";
+  /** 只有 ID 的预览需等配置确认，等待期间仍接收平台的进入和离开事件。 */
+  private static pendingPreview: { contentId: string; extra: string } | null = null;
   private static statusChangeHandler: ((result: any) => void) | null = null;
   private static sceneReadyReportAttempts = 0;
   private static sceneReadyRetryTimer: any = null;
@@ -60,7 +64,12 @@ export class FeedAcquisitionService {
     this.initialized = true;
 
     const api = this.getDouyinApi();
-    if (!api) return;
+    if (!api) {
+      if (PREVIEW && typeof window !== "undefined" && window.location?.search) {
+        this.readLaunchContext({ query: window.location.search });
+      }
+      return;
+    }
 
     let launchOptions: any = null;
     try {
@@ -71,12 +80,12 @@ export class FeedAcquisitionService {
     }
 
     this.readLaunchContext(launchOptions);
-    if (!this.active) return;
+    if (!this.active && !this.pendingPreview) return;
 
     this.statusApiSupported = typeof api.onFeedStatusChange === "function";
     if (this.statusApiSupported) {
       this.statusChangeHandler = (result: any) => {
-        if (!this.active) return;
+        if (!this.active && !this.pendingPreview) return;
 
         const rawType =
           typeof result === "string" ? result : result?.type ?? result?.feedStatus ?? result?.status;
@@ -87,11 +96,11 @@ export class FeedAcquisitionService {
         if (type === "feedenter") {
           this.entered = true;
           this.exited = false;
-          this.notify();
+          if (this.active) this.notify();
         } else if (type === "feedexit") {
           this.entered = false;
           this.exited = true;
-          this.notify();
+          if (this.active) this.notify();
         }
       };
       try {
@@ -104,9 +113,30 @@ export class FeedAcquisitionService {
       }
     }
 
-    console.log(
-      `[FeedDirectPlay] 已进入抖音推荐流${this.mode === "revisit" ? "复访" : "获客"}预加载模式`,
-    );
+    if (this.active) console.log("[FeedDirectPlay] 已进入推荐流预加载模式", this.mode);
+  }
+
+  public static async resolveTestEntry(): Promise<boolean> {
+    this.init();
+    const pending = this.pendingPreview;
+    const id = pending?.contentId ?? (this.mode === "acquisition" ? this.contentId : "");
+    if (!isValidFeedContentId(id) || isConfiguredFeedAcquisitionContentId(id)) return false;
+
+    const matches = await FeedConfigMgr.matchesTestEntry(id);
+    if (pending && pending === this.pendingPreview) {
+      if (!matches) {
+        this.completeSession();
+        return false;
+      }
+      this.pendingPreview = null;
+      this.active = true;
+      this.mode = "acquisition";
+      this.feedScene = 0;
+      this.contentId = pending.contentId;
+      this.extra = pending.extra;
+      this.notify();
+    }
+    return matches && this.active && this.contentId === id;
   }
 
   public static getState(): FeedAcquisitionState {
@@ -114,8 +144,8 @@ export class FeedAcquisitionService {
     return {
       active: this.active,
       mode: this.mode,
-      entered: this.entered,
-      exited: this.exited,
+      entered: this.active && this.entered,
+      exited: this.active && this.exited,
       statusApiSupported: this.statusApiSupported,
       sceneReadyReported: this.sceneReadyReported,
       feedScene: this.feedScene,
@@ -173,7 +203,7 @@ export class FeedAcquisitionService {
    * 玩家离开本次获客体验后关闭运行时开关，避免随后从主页正常开局仍走获客流程。
    */
   public static completeSession() {
-    if (!this.active) return;
+    if (!this.active && !this.pendingPreview) return;
 
     const api = this.getDouyinApi();
     if (this.statusChangeHandler && typeof api?.offFeedStatusChange === "function") {
@@ -185,6 +215,7 @@ export class FeedAcquisitionService {
     }
 
     this.active = false;
+    this.pendingPreview = null;
     this.mode = "none";
     this.entered = false;
     this.exited = false;
@@ -368,13 +399,16 @@ export class FeedAcquisitionService {
     // Only infer missing fields for a live, configured acquisition ID. Explicit
     // revisit markers or another channel retain their original interpretation.
     const hasConfiguredAcquisitionId = isConfiguredFeedAcquisitionContentId(contentId);
-    const canInferAcquisition = hasConfiguredAcquisitionId &&
-      (!feedSceneText || feedScene === 0) && (!feedChannelText || feedChannel === 2);
+    const compatiblePreview = (!feedSceneText || feedScene === 0) && (!feedChannelText || feedChannel === 2);
+    const extra = String(query.feed_game_extra ?? query.feedGameExtra ?? "");
 
-    if (hasAcquisitionMarkers || canInferAcquisition) {
+    if (hasAcquisitionMarkers || (hasConfiguredAcquisitionId && compatiblePreview)) {
       this.mode = "acquisition";
     } else if (feedScene === 3 && feedChannel === 1) {
       this.mode = "revisit";
+    } else if (compatiblePreview && isValidFeedContentId(contentId)) {
+      this.pendingPreview = { contentId, extra };
+      return;
     } else {
       console.log(
         `[FeedDirectPlay] 未激活推荐流: scene=${scene || "empty"}, feedScene=${feedSceneText || "missing"}, feedChannel=${feedChannelText || "missing"}, contentId=${contentId || "empty"}, configuredId=${hasConfiguredAcquisitionId}`,
@@ -385,9 +419,7 @@ export class FeedAcquisitionService {
     this.active = true;
     this.feedScene = this.mode === "acquisition" ? 0 : feedScene;
     this.contentId = contentId;
-    this.extra = String(
-      query.feed_game_extra ?? query.feedGameExtra ?? "",
-    );
+    this.extra = extra;
     console.log(
       `[FeedDirectPlay] 启动参数已识别: scene=${scene || "empty"}, feedScene=${feedSceneText || "missing"}, feedChannel=${feedChannelText || "missing"}, contentId=${this.contentId || "empty"}, source=${this.mode === "acquisition" && !hasAcquisitionMarkers ? "configured-content-id" : "feed-markers"}`,
     );
