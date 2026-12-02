@@ -157,15 +157,15 @@ async function main() {
     const loader = new (f.load('loadScene.ts').loadScene)();
     const juggle = new (f.load('juggleBallGameScene.ts').juggleBallGameScene)(); juggle.feedMode = true;
     const cases = [
-      ['CONTENT17191543810', 'JuggleBallGameScene', 1],
+      ['CONTENT17456671234', 'JuggleBallGameScene', 1],
       ['CONTENT14759731202', 'JuggleBallGameScene', 2],
       ['CONTENT15319004674', 'GameScene'],
-      ['CONTENT17082491906', 'FoodDeliveryFeedGameScene'],
-      ['CONTENT16976844290', 'DuckGrabFeedGameScene'],
-      ['CONTENT17042566146', 'BrickChopFeedGameScene'],
-      ['CONTENT17109526018', 'RopeDuckFeedGameScene'],
-      ['CONTENT16792984066', 'TruckStackFeedGameScene'],
-      ['CONTENT16576697090', 'JellyCrushFeedGameScene'],
+      ['CONTENT17140083970', 'FoodDeliveryFeedGameScene'],
+      ['CONTENT17392921346', 'DuckGrabFeedGameScene'],
+      ['CONTENT17140083458', 'BrickChopFeedGameScene'],
+      ['CONTENT17405828866', 'RopeDuckFeedGameScene'],
+      ['CONTENT16964221954', 'TruckStackFeedGameScene'],
+      ['CONTENT17294316034', 'JellyCrushFeedGameScene'],
       ['CONTENT14860954626', 'NewMainScene'],
     ];
     // Replaced primary and extra IDs must no longer launch the retired entry.
