@@ -66,7 +66,7 @@ export class BaseSDK {
     successCB && successCB();
   }
   vibrateShort() {
-    console.log("vibrateShort");
+    if (typeof navigator !== "undefined") navigator.vibrate?.(15);
   }
   vibrateLong() {
     console.log("vibrateLong");

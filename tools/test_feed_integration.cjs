@@ -119,7 +119,7 @@ async function main() {
     const { fitFeedResultOverlay, appendSceneGlobals } = await import('./feed_result_layout.mjs');
     const names = ['JuggleBallGameScene',
       'FoodDeliveryFeedGameScene', 'DuckGrabFeedGameScene',
-      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene'];
+      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene'];
     for (const name of names) {
       const data = JSON.parse(fs.readFileSync(`assets/gamescene/${name}.scene`, 'utf8'));
       const component = (node, type) => node._components.map(ref => data[ref.__id__]).find(x => x.__type__ === type);
@@ -189,6 +189,15 @@ async function main() {
     config.FEED_KNIFE_CLIMB_CONTENT_ID = 'CONTENT_KNIFE_TEST';
     f.setState({ contentId: 'CONTENT_KNIFE_TEST' });
     assert.equal(loader.resolveFeedEntry().sceneName, 'KnifeClimbFeedGameScene');
+    config.FEED_ORBIT_PEEL_CONTENT_ID = 'CONTENT_PEEL_TEST';
+    f.setState({ contentId: 'CONTENT_PEEL_TEST' });
+    assert.equal(loader.resolveFeedEntry().sceneName, 'OrbitPeelFeedGameScene');
+    config.FEED_VEGGIE_SLICE_CONTENT_ID = 'CONTENT_SLICE_TEST';
+    f.setState({ contentId: 'CONTENT_SLICE_TEST' });
+    assert.equal(loader.resolveFeedEntry().sceneName, 'VeggieSliceFeedGameScene');
+    config.FEED_SNACK_PINCH_CONTENT_ID = 'CONTENT_PINCH_TEST';
+    f.setState({ contentId: 'CONTENT_PINCH_TEST' });
+    assert.equal(loader.resolveFeedEntry().sceneName, 'SnackPinchFeedGameScene');
     f.setState({ contentId: 'unknown' }); assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene');
     f.setState({ mode: 'revisit', contentId: 'CONTENT14868790274' }); assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene');
   });

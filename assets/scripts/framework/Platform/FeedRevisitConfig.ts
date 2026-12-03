@@ -51,14 +51,16 @@ export const FEED_REVISIT_CHALLENGE_MIN_SECONDS = 120;
 export const FEED_REVISIT_CHALLENGE_MAX_SECONDS = 180;
 
 /**
- * 旧版复访的兼容候选；只保留当前 Level1～Level50 内的关卡。
+ * 旧版复访仍可进入的拼豆关卡。
  */
 export const FEED_REVISIT_CHALLENGE_LEVELS = [
-  7, 8, 10, 11, 13, 15, 17, 19, 20, 25, 26, 27, 31, 33, 34, 36, 40, 42, 45, 46, 47,
+  7, 8, 10, 11, 13, 15,
 ] as const;
 
-/** 仅识别改版前已投放的 222/300 标识；真正进入时会映射到现有候选。 */
-export const FEED_REVISIT_LEGACY_CHALLENGE_LEVELS = [222, 300] as const;
+/** 识别已投放的旧关卡标识，进入时映射到现有关卡。 */
+export const FEED_REVISIT_LEGACY_CHALLENGE_LEVELS = [
+  17, 19, 20, 25, 26, 27, 31, 33, 34, 36, 40, 42, 45, 46, 47, 222, 300,
+] as const;
 
 /** 测试/预览版便于真机验收；正式版保持每日一次。 */
 export const FEED_REVISIT_TEST_DELAY_MS = 60 * 1000;
@@ -129,6 +131,15 @@ export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17042572802";
 /** 绝不落地推荐流方案，直接进入 KnifeClimbFeedGameScene。 */
 export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT17201382914";
 
+/** 果皮转转削获客方案。取得正式 Content_ID 后替换占位值。 */
+export const FEED_ORBIT_PEEL_CONTENT_ID: string = "xx";
+
+/** 薄片小厨获客方案，取得正式 ID 后替换。 */
+export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "xx";
+
+/** 点心捏捏铺获客方案，取得正式 ID 后替换。 */
+export const FEED_SNACK_PINCH_CONTENT_ID: string = "xx";
+
 /** 正在使用的获客入口；供缺少渠道字段的推荐流预览识别，排除占位及已停用 ID。 */
 export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean {
   if (!contentId || contentId === "xx") return false;
@@ -145,6 +156,9 @@ export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean
     FEED_AIRDROP_RESCUE_CONTENT_ID,
     FEED_MARBLE_BOTTLE_CONTENT_ID,
     FEED_KNIFE_CLIMB_CONTENT_ID,
+    FEED_ORBIT_PEEL_CONTENT_ID,
+    FEED_VEGGIE_SLICE_CONTENT_ID,
+    FEED_SNACK_PINCH_CONTENT_ID,
   ];
   return configuredIds.indexOf(contentId) >= 0;
 }

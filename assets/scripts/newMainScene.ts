@@ -68,6 +68,15 @@ export class newMainScene extends Component {
   @property(Button)
   juggleButton: Button = null;
 
+  @property(Button)
+  orbitPeelButton: Button = null;
+
+  @property(Button)
+  veggieSliceButton: Button = null;
+
+  @property(Button)
+  snackPinchButton: Button = null;
+
   private navigating = false;
   private shareInFlight = false;
 
@@ -89,6 +98,9 @@ export class newMainScene extends Component {
     this.marbleBottleButton?.node?.on(Button.EventType.CLICK, this.openMarbleBottle, this);
     this.knifeClimbButton?.node?.on(Button.EventType.CLICK, this.openKnifeClimb, this);
     this.juggleButton?.node?.on(Button.EventType.CLICK, this.openJuggle, this);
+    this.orbitPeelButton?.node?.on(Button.EventType.CLICK, this.openOrbitPeel, this);
+    this.veggieSliceButton?.node?.on(Button.EventType.CLICK, this.openVeggieSlice, this);
+    this.snackPinchButton?.node?.on(Button.EventType.CLICK, this.openSnackPinch, this);
     game.on(Game.EVENT_SHOW, this.onGameShow, this);
 
     SidebarRewardService.addListener(this.onSidebarStateChanged);
@@ -123,6 +135,9 @@ export class newMainScene extends Component {
     this.marbleBottleButton?.node?.off(Button.EventType.CLICK, this.openMarbleBottle, this);
     this.knifeClimbButton?.node?.off(Button.EventType.CLICK, this.openKnifeClimb, this);
     this.juggleButton?.node?.off(Button.EventType.CLICK, this.openJuggle, this);
+    this.orbitPeelButton?.node?.off(Button.EventType.CLICK, this.openOrbitPeel, this);
+    this.veggieSliceButton?.node?.off(Button.EventType.CLICK, this.openVeggieSlice, this);
+    this.snackPinchButton?.node?.off(Button.EventType.CLICK, this.openSnackPinch, this);
   }
 
   private openSettings(): void {
@@ -145,6 +160,9 @@ export class newMainScene extends Component {
   private openMarbleBottle(): void { void this.enterGame(GameSceneName.MarbleBottleFeedGame); }
   private openKnifeClimb(): void { void this.enterGame(GameSceneName.KnifeClimbFeedGame); }
   private openJuggle(): void { void this.enterGame(GameSceneName.JuggleBallGame); }
+  private openOrbitPeel(): void { void this.enterGame(GameSceneName.OrbitPeelFeedGame); }
+  private openVeggieSlice(): void { void this.enterGame(GameSceneName.VeggieSliceFeedGame); }
+  private openSnackPinch(): void { void this.enterGame(GameSceneName.SnackPinchFeedGame); }
 
   private async enterGame(sceneName: GameSceneName): Promise<void> {
     if (this.navigating || GameSceneBundle.isLoadingScene) return;
@@ -182,6 +200,9 @@ export class newMainScene extends Component {
       this.marbleBottleButton,
       this.knifeClimbButton,
       this.juggleButton,
+      this.orbitPeelButton,
+      this.veggieSliceButton,
+      this.snackPinchButton,
     ].filter(Boolean);
   }
 

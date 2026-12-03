@@ -20,6 +20,9 @@ import { appendAirdropRescueCard } from './airdrop_rescue_authoring.mjs';
 import { appendMarbleBottleCard } from './marble_bottle_authoring.mjs';
 import { appendKnifeClimbCard } from './knife_climb_authoring.mjs';
 import { appendJuggleBallCard } from './juggle_ball_lobby_authoring.mjs';
+import { appendOrbitPeelCard } from './orbit_peel_authoring.mjs';
+import { appendVeggieSliceCard } from './veggie_slice_authoring.mjs';
+import { appendSnackPinchCard } from './snack_pinch_authoring.mjs';
 import { standardizeAllLobbyCards } from './lobby_card_style.mjs';
 
 const SCENE_NAME = 'NewMainScene';
@@ -556,6 +559,9 @@ if (process.argv.includes('--write')) {
   appendMarbleBottleCard(outputObjects);
   appendKnifeClimbCard(outputObjects);
   appendJuggleBallCard(outputObjects);
+  appendOrbitPeelCard(outputObjects);
+  appendVeggieSliceCard(outputObjects);
+  appendSnackPinchCard(outputObjects);
   standardizeAllLobbyCards(outputObjects);
   writeJson(SCENE_FILE, outputObjects);
   if (!fs.existsSync(`${SCENE_FILE}.meta`)) {

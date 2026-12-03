@@ -30,6 +30,9 @@ import {
   FEED_AIRDROP_RESCUE_CONTENT_ID,
   FEED_MARBLE_BOTTLE_CONTENT_ID,
   FEED_KNIFE_CLIMB_CONTENT_ID,
+  FEED_ORBIT_PEEL_CONTENT_ID,
+  FEED_VEGGIE_SLICE_CONTENT_ID,
+  FEED_SNACK_PINCH_CONTENT_ID,
 } from "./framework/Platform/FeedRevisitConfig";
 import { SdkUtils } from "./framework/Platform/sdk/SdkUtils";
 import { adc } from "./framework/Platform/ADController";
@@ -259,6 +262,18 @@ export class loadScene extends Component {
 
     if (contentId && contentId !== "xx" && contentId === FEED_KNIFE_CLIMB_CONTENT_ID) {
       return { sceneName: GameSceneName.KnifeClimbFeedGame, reason: `推荐流绝不落地（${contentId}）` };
+    }
+
+    if (contentId && contentId !== "xx" && contentId === FEED_ORBIT_PEEL_CONTENT_ID) {
+      return { sceneName: GameSceneName.OrbitPeelFeedGame, reason: `推荐流果皮转转削（${contentId}）` };
+    }
+
+    if (contentId && contentId !== "xx" && contentId === FEED_VEGGIE_SLICE_CONTENT_ID) {
+      return { sceneName: GameSceneName.VeggieSliceFeedGame, reason: `推荐流薄片小厨（${contentId}）` };
+    }
+
+    if (contentId && contentId !== "xx" && contentId === FEED_SNACK_PINCH_CONTENT_ID) {
+      return { sceneName: GameSceneName.SnackPinchFeedGame, reason: `推荐流点心捏捏铺（${contentId}）` };
     }
 
     this.warnUnknownFeedContentId(state.mode, contentId);

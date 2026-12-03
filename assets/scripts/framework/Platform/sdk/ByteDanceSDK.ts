@@ -31,6 +31,10 @@ export class ByteDanceSDK extends BaseSDK {
     return tt;
   }
 
+  vibrateShort() {
+    this.sdk.vibrateShort?.({});
+  }
+
   init(cb?: Function) {
     // if (!this.sdk) {
     //   this.error("cannot found sdk interface!");
