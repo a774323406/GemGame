@@ -1,6 +1,6 @@
 export const ORBIT_PEEL_STAGES = [
-    { name: '番茄', degreesPerSecond: 90, diameter: 522, centerY: 96 },
-    { name: '苹果', degreesPerSecond: 105, diameter: 522, centerY: 96 },
+    { name: '番茄', degreesPerSecond: 270, diameter: 522, centerY: 96 },
+    { name: '苹果', degreesPerSecond: 180, diameter: 522, centerY: 96 },
 ] as const;
 
 export const PEEL_COUNT = 8;
