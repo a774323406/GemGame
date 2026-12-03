@@ -38,7 +38,11 @@ function makeScene(feedActive = true) {
         Game: { EVENT_HIDE: 'hide', EVENT_SHOW: 'show' }, game: new NodeStub(),
         view: { setDesignResolutionSize() {} }, ResolutionPolicy: { FIXED_WIDTH: 1 },
     };
-    const sdk = { isRewardedVideoBusy: () => false, showRewardedVideo: () => new Promise(resolve => f.rewards.push(resolve)) };
+    const sdk = {
+        isRewardedVideoBusy: () => false,
+        showRewardedVideo: () => new Promise(resolve => f.rewards.push(resolve)),
+        vibrateShort() {},
+    };
     const adc = {
         onEnterGame() {}, scheduleFeedEntryInterstitial() { f.scheduled++; }, cancelFeedEntryInterstitial() { f.cancelled++; },
     };

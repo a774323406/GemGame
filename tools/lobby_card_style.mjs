@@ -15,6 +15,9 @@ export const lobbyCardTitles = {
   MarbleBottleCard: '街角弹珠摊',
   KnifeClimbCard: '小吃不落地',
   JuggleBallCard: '乒乓颠球摊',
+  OrbitPeelCard: '果皮转转削',
+  VeggieSliceCard: '薄片小厨',
+  SnackPinchCard: '点心捏捏铺',
 };
 
 const frame = file => `${JSON.parse(fs.readFileSync(`${file}.meta`)).uuid}@f9941`;

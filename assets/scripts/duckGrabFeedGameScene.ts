@@ -134,7 +134,11 @@ export class duckGrabFeedGameScene extends Component {
     }
     const before = this.round.phase, tauntBefore = this.round.tauntRemaining;
     this.round.tick(step); this.render();
-    if (before === 'playing' && this.round.phase === 'success') { this.successDelay = .9; void AudioManager.playEffectByName('up'); }
+    if (before === 'playing' && this.round.phase === 'success') {
+      this.successDelay = .9;
+      SdkUtils.vibrateShort();
+      void AudioManager.playEffectByName('up');
+    }
     if (tauntBefore <= 0 && this.round.tauntRemaining > 0) this.playMissAudio();
     if (before === 'playing' && this.round.phase === 'failure') this.showResult();
   }

@@ -161,7 +161,7 @@ const COUNTDOWN_BREATH_SCALE = 1.1;
 const COUNTDOWN_BREATH_HALF_CYCLE = 0.48;
 const DESIGN_WIDTH = 750;
 const DESIGN_HEIGHT = 1334;
-const LAST_STANDARD_LEVEL = 50;
+const LAST_STANDARD_LEVEL = 15;
 const REPLAY_START_LEVEL = 10;
 const FEED_ACQUISITION_LEVEL = 1;
 const FEED_ACQUISITION_SECONDS = 60;
@@ -933,7 +933,7 @@ export class gameScene extends Component {
     }
   }
 
-  /** 把旧版存档映射到当前保留的 1～50 关。 */
+  /** 把旧版存档映射到当前保留的正式关卡。 */
   private getStoredLevelIndex(): number {
     const storedLevel = Math.max(
       1,
@@ -959,9 +959,8 @@ export class gameScene extends Component {
   /** 缺号时向后寻找下一份正式关卡；超过正式关卡范围后回到第 1 关。 */
   private async resolvePlayableLevel(levelIndex: number): Promise<{ levelIndex: number; data: LevelData } | null> {
     const requested = Math.max(1, Math.floor(Number(levelIndex) || 1));
-    const searchEnd = requested <= LAST_STANDARD_LEVEL ? LAST_STANDARD_LEVEL : requested;
 
-    for (let candidate = requested; candidate <= searchEnd; candidate++) {
+    for (let candidate = requested; candidate <= LAST_STANDARD_LEVEL; candidate++) {
       const data = await this.loadLevelData(candidate);
       if (data) return { levelIndex: candidate, data };
     }
@@ -1312,6 +1311,7 @@ export class gameScene extends Component {
     if (count <= 0) return;
 
     this.inputLocked = true;
+    SdkUtils.vibrateShort();
     const movingBlocks = new Set<BlockState>();
     for (let i = 0; i < count; i++) {
       movingBlocks.add(matchingBlocks[i]);
@@ -3206,7 +3206,7 @@ export class gameScene extends Component {
         String(Math.max(this.levelIndex + 1, this.getStoredLevelIndex())),
       );
     } else if (!this.feedMode && this.levelIndex >= LAST_STANDARD_LEVEL) {
-      // 正式关卡全部完成后进入重玩循环；立即保存，点击主页或直接退出也不会重复第 50 关。
+      // 立即保存重玩起点，返回主页后也能接着重玩。
       sys.localStorage.setItem(STORAGE_LEVEL_KEY, String(REPLAY_START_LEVEL));
     }
     this.openPassPanel();

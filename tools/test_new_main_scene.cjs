@@ -116,6 +116,9 @@ const expectedCardTitles = {
   MarbleBottleCard: '街角弹珠摊',
   KnifeClimbCard: '小吃不落地',
   JuggleBallCard: '乒乓颠球摊',
+  OrbitPeelCard: '果皮转转削',
+  VeggieSliceCard: '薄片小厨',
+  SnackPinchCard: '点心捏捏铺',
 };
 const expectedCards = Object.keys(expectedCardTitles);
 const contentChildren = content.entry._children.map(object).map(node => node._name);
@@ -177,6 +180,9 @@ const buttonProperties = [
   'marbleBottleButton',
   'knifeClimbButton',
   'juggleButton',
+  'orbitPeelButton',
+  'veggieSliceButton',
+  'snackPinchButton',
 ];
 buttonProperties.forEach((property, index) => {
   const button = object(controller[property]);

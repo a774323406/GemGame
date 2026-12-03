@@ -108,11 +108,15 @@ export class ropeDuckFeedGameScene extends Component {
     const step=Math.min(.05,Math.max(0,Number.isFinite(dt)?dt:0));this.clock+=step;
     if(!this.blocked()){
       this.round.tick(step);
-      for(const e of this.round.drainEvents()){
+      const events = this.round.drainEvents();
+      if (events.some(e => e.kind === 'jump' || e.kind === 'boost' || e.kind === 'failure')) {
+        SdkUtils.vibrateShort();
+      }
+      for(const e of events){
         if(e.kind==='jump')this.playEffect(this.jumpAudio,.6);
         if(e.kind==='land'){this.playEffect(this.landAudio,.4);this.burst(e.x,e.y,0);}
         if(e.kind==='pickup'||e.kind==='boost'){this.playEffect(this.pickupAudio,.6);this.burst(e.x,e.y+55,1);}
-        if(e.kind==='failure'){this.playEffect(this.fallAudio,.7);SdkUtils.vibrateShort();this.showResult();}
+        if(e.kind==='failure'){this.playEffect(this.fallAudio,.7);this.showResult();}
       }
       for(let i=0;i<2;i++){const d=this.round.ducks[i];this.trails[i].unshift({x:d.x,y:d.y+40});this.trails[i].length=Math.min(9,this.trails[i].length);}
       const target=Math.max(0,(this.round.ducks[0].x+this.round.ducks[1].x)/2-260);

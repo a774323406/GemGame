@@ -101,6 +101,9 @@ async function main() {
       AirdropRescueFeedGameScene: '空投救援',
       MarbleBottleFeedGameScene: '弹珠入瓶',
       KnifeClimbFeedGameScene: '绝不落地',
+      OrbitPeelFeedGameScene: '果皮转转削',
+      VeggieSliceFeedGameScene: '薄片小厨',
+      SnackPinchFeedGameScene: '点心捏捏铺',
     };
     const sceneNames = Object.values(f.load('framework/GameSceneBundle.ts').GameSceneName);
     assert.deepEqual(sceneNames.sort(), Object.keys(cases).sort(), 'new scenes need an analytics name');

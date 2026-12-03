@@ -144,7 +144,10 @@ export class marbleBottleFeedGameScene extends Component {
             this.syncAudio(true);
             this.audioTouchRecovered = true;
         }
-        if (this.round.strike()) AudioManager.playEffect(soundName.pingPongHit);
+        if (this.round.strike()) {
+            AudioManager.playEffect(soundName.pingPongHit);
+            SdkUtils.vibrateShort();
+        }
         this.render();
     }
 

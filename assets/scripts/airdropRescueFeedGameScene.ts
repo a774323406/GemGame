@@ -205,6 +205,7 @@ export class airdropRescueFeedGameScene extends Component {
     // the preview earlier must not be cut if it is outside the released line now.
     if (dragged && this.round.cutRopes(from.x, RULES_ORIGIN_Y - from.y, to.x, RULES_ORIGIN_Y - to.y) > 0) {
       this.playEffect(this.releaseAudio, .8);
+      SdkUtils.vibrateShort();
     }
     this.drawSwipeTrail();
     this.render();
@@ -303,13 +304,15 @@ export class airdropRescueFeedGameScene extends Component {
       return;
     }
     this.round.step(dt);
-    for (const event of this.round.drainEvents()) {
+    const events = this.round.drainEvents();
+    if (events.some(event => event.kind === 'caught' || event.kind === 'miss')) {
+      SdkUtils.vibrateShort();
+    }
+    for (const event of events) {
       if (event.kind === 'caught') {
         this.playEffect(this.caughtAudio, .6);
-        SdkUtils.vibrateShort();
       } else if (event.kind === 'miss') {
         this.playEffect(this.missAudio, .5);
-        SdkUtils.vibrateShort();
       }
     }
     if (this.round.phase !== this.lastPhase) {

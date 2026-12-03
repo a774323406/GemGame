@@ -189,7 +189,10 @@ export class knifeClimbFeedGameScene extends Component {
         const lastLanded = this.round.landed;
         this.round.tick(step);
         this.render();
-        if (this.round.landed > lastLanded) AudioManager.playEffect(soundName.pingPongHit);
+        if (this.round.landed > lastLanded) {
+            AudioManager.playEffect(soundName.pingPongHit);
+            SdkUtils.vibrateShort();
+        }
         if (this.round.phase === 'success') {
             this.resultDelay = .4;
             AudioManager.playEffect(soundName.up);

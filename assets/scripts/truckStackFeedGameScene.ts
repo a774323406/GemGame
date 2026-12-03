@@ -177,11 +177,11 @@ export class truckStackFeedGameScene extends Component {
         this.landAge = 0;
         this.burst(event.x, event.y);
         this.playEffect(this.landAudio, .65);
+        SdkUtils.vibrateShort();
         this.updateScore();
       } else if (event.kind === 'perfect') {
         this.setNotice('稳稳当当！', .85);
         this.playEffect(this.perfectAudio, .4);
-        SdkUtils.vibrateShort();
       } else if (event.kind === 'failure') {
         this.playEffect(this.fallAudio, .6);
         this.showResult();

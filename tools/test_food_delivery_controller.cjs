@@ -171,6 +171,7 @@ function fixture({ state: stateOverride = {}, loadSceneError = null, rewardedRes
   const rewardQueue = [...rewardedResults];
   const sdk = {
     isRewardedVideoBusy: () => false,
+    vibrateShort() {},
     async showRewardedVideo() {
       rewardedCalls.push('show');
       return rewardQueue.length > 0 ? rewardQueue.shift() : false;

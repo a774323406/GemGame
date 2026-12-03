@@ -29,9 +29,7 @@ const PRESSURE_LEVEL_MAX_SECONDS = 300;
  * 这些关卡本身就是数据中的难度尖峰，因此在基础时间上额外增加 20%。
  * 为避免单关过长，压力关初始时间最多为 5 分钟。
  */
-const PRESSURE_LEVELS = new Set([
-  10, 21, 30, 37, 50,
-]);
+const PRESSURE_LEVELS = new Set([10]);
 
 const CONNECTED_DIRECTIONS: ReadonlyArray<readonly [number, number]> = [
   [-1, -1],

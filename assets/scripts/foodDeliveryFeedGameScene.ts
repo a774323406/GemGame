@@ -432,6 +432,7 @@ export class foodDeliveryFeedGameScene extends Component {
             if (event.type === 'delivered') {
                 this.deliveredDelay = 0.22;
                 AudioManager.playEffect(soundName.up);
+                SdkUtils.vibrateShort();
             } else if (event.type === 'won') {
                 this.resultDelay = 0.3;
             } else if (event.type === 'missed') {
