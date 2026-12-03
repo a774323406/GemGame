@@ -73,7 +73,7 @@ export class OrbitPeelRound {
     revive(): boolean {
         if (this.phase !== 'failure') return false;
         this.timeLeft = this.failureReason === 'timeout' ? ROUND_SECONDS : Math.max(this.timeLeft, REVIVE_MIN_SECONDS);
-        this.phase = 'ready';
+        this.phase = 'playing';
         this.failureReason = null;
         this.comboLeft = 0;
         this.combo = 0;
