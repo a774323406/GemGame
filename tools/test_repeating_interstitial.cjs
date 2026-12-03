@@ -90,7 +90,7 @@ function fixture() {
 }
 const tests = [];
 const test = (name, run) => tests.push([name, run]);
-for(const [name,contentId] of [['TruckStackFeedGameScene','CONTENT17042573058'],['BrickChopFeedGameScene','CONTENT17264197890'],['RopeDuckFeedGameScene','CONTENT17109530626']])
+for(const [name,contentId] of [['TruckStackFeedGameScene','CONTENT16818632450'],['BrickChopFeedGameScene','CONTENT17303868930'],['RopeDuckFeedGameScene','CONTENT17456697858']])
 test(`${name} ${contentId} waits for readiness, repeats, retries after 60s and stops on exit`, () => {
   const f=fixture();f.scene({name,isValid:true});
   Object.assign(f.feed,{active:true,contentId,sceneReadyReported:false});

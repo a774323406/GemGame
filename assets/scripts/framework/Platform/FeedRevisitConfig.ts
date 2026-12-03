@@ -6,7 +6,7 @@ export const FEED_HEART_LEVEL = 8;
  * 颠球挑战推荐流方案 ID。
  * 加载页会根据该 ID 自动路由到 JuggleBallGameScene。
  */
-export const FEED_JUGGLE_CONTENT_ID = "CONTENT17042874626";
+export const FEED_JUGGLE_CONTENT_ID = "CONTENT17233944578";
 
 /**
  * 颠球挑战第二关推荐流方案 ID。
@@ -15,10 +15,10 @@ export const FEED_JUGGLE_CONTENT_ID = "CONTENT17042874626";
 export const FEED_JUGGLE_LEVEL2_CONTENT_ID = "CONTENT14759731202";
 
 /** 抓鸭子挑战推荐流方案，直接进入 DuckGrabFeedGameScene。 */
-export const FEED_DUCK_GRAB_CONTENT_ID = "CONTENT17042874882";
+export const FEED_DUCK_GRAB_CONTENT_ID = "CONTENT17303868418";
 
 /** 外卖精准投送推荐流方案，直接进入 FoodDeliveryFeedGameScene。 */
-export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT17220864002";
+export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT17140245506";
 /** 新增获客方案；保留原 ID 兼容已有推荐流入口。 */
 export const FEED_FOOD_DELIVERY_EXTRA_CONTENT_ID = "CONTENT15773045506";
 
@@ -111,25 +111,25 @@ export const FEED_DRIFT_CONTENT_ID: string = "CONTENT16146470658";
 export const FEED_DRIFT_EXTRA_CONTENT_ID = "CONTENT15644009218";
 
 /** 劈砖挑战推荐流方案，直接进入 BrickChopFeedGameScene。 */
-export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17264197890";
+export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17303868930";
 
-/** 双鸭跳跃推荐流方案，使用 kdzzz 专属 ID。 */
-export const FEED_ROPE_DUCK_CONTENT_ID = "CONTENT17109530626";
+/** 双鸭跳跃推荐流方案，直接进入 RopeDuckFeedGameScene。 */
+export const FEED_ROPE_DUCK_CONTENT_ID = "CONTENT17456697858";
 
 /** 货车叠叠高推荐流方案，直接进入 TruckStackFeedGameScene。 */
-export const FEED_TRUCK_STACK_CONTENT_ID = "CONTENT17042573058";
+export const FEED_TRUCK_STACK_CONTENT_ID = "CONTENT16818632450";
 
 /** 果冻压压乐推荐流方案，直接进入 JellyCrushFeedGameScene。 */
-export const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17082497538";
+export const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17303868674";
 
 /** 空投救援推荐流方案，直接进入 AirdropRescueFeedGameScene。 */
-export const FEED_AIRDROP_RESCUE_CONTENT_ID: string = "CONTENT16576702722";
+export const FEED_AIRDROP_RESCUE_CONTENT_ID: string = "CONTENT17392942850";
 
 /** 弹珠入瓶推荐流方案，直接进入 MarbleBottleFeedGameScene。 */
-export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17042572802";
+export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17314574338";
 
 /** 绝不落地推荐流方案，直接进入 KnifeClimbFeedGameScene。 */
-export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT17201382914";
+export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT17294343682";
 
 /** 果皮转转削获客方案。取得正式 Content_ID 后替换占位值。 */
 export const FEED_ORBIT_PEEL_CONTENT_ID: string = "xx";
