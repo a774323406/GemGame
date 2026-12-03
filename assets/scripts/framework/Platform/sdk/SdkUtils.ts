@@ -29,6 +29,9 @@ const AD_FEED_TYPES: Readonly<Record<string, string>> = {
   AirdropRescueFeedGameScene: "空投救援",
   MarbleBottleFeedGameScene: "弹珠入瓶",
   KnifeClimbFeedGameScene: "绝不落地",
+  OrbitPeelFeedGameScene: "果皮转转削",
+  VeggieSliceFeedGameScene: "薄片小厨",
+  SnackPinchFeedGameScene: "点心捏捏铺",
 };
 
 export class SdkUtils {
@@ -309,7 +312,11 @@ export class SdkUtils {
       SdkUtils.requireSDK();
     }
 
-    SdkUtils.sdk.vibrateShort();
+    try {
+      SdkUtils.sdk.vibrateShort();
+    } catch (err) {
+      console.warn("[SdkUtils] 短震动调用失败", err);
+    }
   }
   static vibrateLong() {
     if (gameStorage.getzhendong() == 1) {

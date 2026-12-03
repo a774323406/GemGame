@@ -17,6 +17,9 @@ export enum GameSceneName {
   AirdropRescueFeedGame = "AirdropRescueFeedGameScene",
   MarbleBottleFeedGame = "MarbleBottleFeedGameScene",
   KnifeClimbFeedGame = "KnifeClimbFeedGameScene",
+  OrbitPeelFeedGame = "OrbitPeelFeedGameScene",
+  VeggieSliceFeedGame = "VeggieSliceFeedGameScene",
+  SnackPinchFeedGame = "SnackPinchFeedGameScene",
 }
 
 const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
@@ -32,6 +35,9 @@ const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
   [GameSceneName.AirdropRescueFeedGame]: "ebc8b234-afc1-5bbb-a741-17d4c251dfd8",
   [GameSceneName.MarbleBottleFeedGame]: "d4c65195-d6af-592d-a729-43934d9d090b",
   [GameSceneName.KnifeClimbFeedGame]: "d8ed0e37-bbcd-5992-a390-fbe2dfb13e21",
+  [GameSceneName.OrbitPeelFeedGame]: "43584f61-2d60-571c-a242-558023928b11",
+  [GameSceneName.VeggieSliceFeedGame]: "b057e158-011b-5907-afe6-b979747cf6a2",
+  [GameSceneName.SnackPinchFeedGame]: "71bacfbf-845e-5dc7-a901-026372e9038d",
 };
 
 /**

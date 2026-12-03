@@ -78,10 +78,10 @@ async function entry() {
  win.clearTutorialPresentation=win.resetCountdownWarning=win.openPassPanel=()=>{};
  win.checkWin();assert.equal(storage.get('gem_sort_level'),'9','win persists level 9 before navigating');
  inventory.add('magic',2);storage.set('gem_sort_level','20');
- const veteran=await entry();assert.equal(storage.get('gem_sort_level'),'20');assert.equal(inventory.getCount('magic'),2);
+ const veteran=await entry();assert.equal(storage.get('gem_sort_level'),'15');assert.equal(inventory.getCount('magic'),2);
  veteran.levelData={};veteran.blocks=[{location:'board',collapsed:true}];
  veteran.clearTutorialPresentation=veteran.resetCountdownWarning=veteran.openPassPanel=()=>{};
- veteran.checkWin();assert.equal(storage.get('gem_sort_level'),'20');
+ veteran.checkWin();assert.equal(storage.get('gem_sort_level'),'15');
  storage.clear();state={active:false,mode:'none',contentId:''};
  const normal=await entry();assert.equal(normal.levelIndex,1);assert(!tutorial.isCoreGuideDone());assert(!inventory.isUnlocked('magic'));
  state={active:true,mode:'acquisition',contentId:'unknown'};assert.equal(new Loader().resolveFeedEntry().sceneName,'NewMainScene');

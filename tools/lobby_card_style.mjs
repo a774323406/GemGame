@@ -2,6 +2,13 @@
 // root/Button references or the surrounding editor-authored scene layout.
 import fs from 'node:fs';
 import { SceneAuthor, ref, rgba, vec } from './feed_scene_authoring.mjs';
+
+export const lobbyCardTitles = {
+  OrbitPeelCard: '果皮转转削',
+  VeggieSliceCard: '薄片小厨',
+  SnackPinchCard: '点心捏捏铺',
+};
+
 const frame = file => `${JSON.parse(fs.readFileSync(`${file}.meta`)).uuid}@f9941`;
 const duckTitleFrame = frame('assets/res/newMain/card_title_blank.png');
 const component = (objects, node, type) => objects[node]._components
