@@ -110,14 +110,14 @@ export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT16818612994";
 /** 绝不落地推荐流方案，直接进入 KnifeClimbFeedGameScene。 */
 export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT16964224002";
 
-/** 果皮转转削获客方案。取得正式 Content_ID 后替换占位值。 */
-export const FEED_ORBIT_PEEL_CONTENT_ID: string = "xx";
+/** 果皮转转削推荐流方案，直接进入 OrbitPeelFeedGameScene。 */
+export const FEED_ORBIT_PEEL_CONTENT_ID: string = "CONTENT17392941826";
 
-/** 薄片小厨获客方案，取得正式 ID 后替换。 */
-export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "xx";
+/** 薄片小厨推荐流方案，直接进入 VeggieSliceFeedGameScene。 */
+export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "CONTENT17405701890";
 
-/** 点心捏捏铺获客方案，取得正式 ID 后替换。 */
-export const FEED_SNACK_PINCH_CONTENT_ID: string = "xx";
+/** 点心捏捏铺推荐流方案，直接进入 SnackPinchFeedGameScene。 */
+export const FEED_SNACK_PINCH_CONTENT_ID: string = "CONTENT17294342402";
 
 /** 正在使用的获客入口；供缺少渠道字段的推荐流预览识别，排除占位及已停用 ID。 */
 export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean {
