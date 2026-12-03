@@ -74,13 +74,9 @@ export function buildOrbitPeelScene() {
   const score = print('Score', '得分 0', { x: 269, y: -93, w: 148, h: 44, size: 32, ax: 1, align: 2 });
   const combo = print('Combo', '', { x: 273, y: 33, w: 180, h: 36, size: 24, ax: 1, align: 2, color: tomatoInk, active: false });
   const back = copySubtree(duck, author, hud, 'BackButton');
-  const green = rgba(39, 86, 75), cream = rgba(255, 244, 220);
-  const countdown = author.label('Countdown', hud, '3', {
-    y: 96, w: 160, h: 145, size: 104, lineHeight: 125, color: cream, outlineColor: green, outlineWidth: 6, active: false,
-  });
   const hint = author.node('OpeningHint', hud, { y: -463, w: 322, h: 54 });
   const hintOpacity = author.opacity(hint);
-  const hintPlate = author.sprite('HintPlate', hint, frame('newMain/card_round.png'), { w: 322, h: 54, color: cream });
+  const hintPlate = author.sprite('HintPlate', hint, frame('newMain/card_round.png'), { w: 322, h: 54, color: rgba(255, 244, 220) });
   objects[component(objects, hintPlate, 'cc.Sprite').__id__]._type = 1;
   author.label('PlayHint', hint, '对准果皮，出刀。', { w: 300, h: 47, size: 25, color: ink, outline: false });
   const slow = copySubtree(readScene('FoodDeliveryFeedGameScene'), author, hud, 'SlowdownButton');
@@ -100,7 +96,7 @@ export function buildOrbitPeelScene() {
     surface: ref(surface), disk: ref(disk), peeled: component(objects, peeled, 'cc.Sprite'), peels, knife: ref(knife),
     peeledFrames: ['tomato.png', 'apple.png'].map(spriteFrame),
     intactFrames: ['tomato-peel.png', 'apple-peel.png'].map(spriteFrame),
-    hud: ref(hud), hintOpacity: ref(hintOpacity), stageLabel: ref(stage.component), countdownLabel: ref(countdown.component),
+    hud: ref(hud), hintOpacity: ref(hintOpacity), stageLabel: ref(stage.component),
     progressLabel: ref(progress.component), progressSlots: ref(progressSlots), scoreLabel: ref(score.component),
     comboLabel: ref(combo.component), timerLabel: ref(timer.component),
     backButton: component(objects, back, 'cc.Button'), slowdownButton: component(objects, slow, 'cc.Button'),

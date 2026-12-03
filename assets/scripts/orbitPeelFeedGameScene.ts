@@ -32,7 +32,6 @@ export class orbitPeelFeedGameScene extends Component {
     @property(Node) exitOverlay: Node = null;
     @property(Label) scoreLabel: Label = null;
     @property(Label) comboLabel: Label = null;
-    @property(Label) countdownLabel: Label = null;
     @property(Label) progressLabel: Label = null;
     @property(Graphics) progressSlots: Graphics = null;
     @property(Label) timerLabel: Label = null;
@@ -53,7 +52,6 @@ export class orbitPeelFeedGameScene extends Component {
     private feed = false;
     private entered = true;
     private exited = false;
-    private countdownLeft = 3;
     private hintFadeLeft = 0;
     private hidden = false;
     private disposed = false;
@@ -104,6 +102,9 @@ export class orbitPeelFeedGameScene extends Component {
         this.entered = state.entered;
         this.exited = state.exited;
         if (this.entered && !this.exited) {
+            // The first frame after entry can include time spent in the feed preview.
+            if (!wasPlaying) this.skipResumedFrame = true;
+            this.round.start();
             this.scheduleAd();
         } else {
             if (this.adScheduled) adc.cancelFeedEntryInterstitial();
@@ -164,8 +165,7 @@ export class orbitPeelFeedGameScene extends Component {
             this.syncAudio(true);
             this.audioTouchRecovered = true;
         }
-        if (this.countdownLeft > 0 || this.resultDelay > 0) return;
-        if (!this.round.strike()) return;
+        if (this.resultDelay > 0 || !this.round.strike()) return;
         if (this.hintOpacity.node.active && this.hintFadeLeft === 0) this.hintFadeLeft = HINT_FADE_SECONDS;
         this.render();
     }
@@ -179,22 +179,11 @@ export class orbitPeelFeedGameScene extends Component {
             this.skipResumedFrame = false;
             return;
         }
-        let step = Number.isFinite(dt) ? Math.max(0, dt) : 0;
+        const step = Number.isFinite(dt) ? Math.max(0, dt) : 0;
         if (!this.entered) {
             if (this.round.phase === 'ready') this.round.tick(step);
             this.render();
             return;
-        }
-        if (this.round.phase === 'ready') {
-            const warmup = Math.min(this.countdownLeft, step);
-            this.round.tick(warmup);
-            this.countdownLeft = Math.max(0, this.countdownLeft - warmup);
-            if (this.countdownLeft < 1e-8) {
-                this.countdownLeft = 0;
-                this.round.start();
-            }
-            this.render();
-            step -= warmup;
         }
         if (step <= 0 || this.resultOverlay.active) return;
         if (this.hintFadeLeft > 0) {
@@ -236,8 +225,6 @@ export class orbitPeelFeedGameScene extends Component {
         }
         this.timerLabel.string = String(Math.ceil(r.timeLeft));
         this.comboLabel.node.active = r.combo > 1;
-        this.countdownLabel.node.active = r.phase === 'ready' && this.entered && !this.exited;
-        if (this.countdownLabel.node.active) this.countdownLabel.string = String(Math.max(1, Math.ceil(this.countdownLeft - 1e-8)));
         this.slowdownButton.interactable = !this.paused() && !this.exited && r.canSlowDown;
         this.reviveButton.node.active = r.phase === 'failure';
         this.nextButton.node.active = r.phase === 'success' && r.stageNumber < ORBIT_PEEL_STAGES.length;
@@ -318,14 +305,13 @@ export class orbitPeelFeedGameScene extends Component {
     private startStage(stageNumber: number, startingScore = 0): void {
         this.serial++;
         this.resultDelay = 0;
-        this.countdownLeft = 3;
         this.round = new OrbitPeelRound(stageNumber, startingScore);
+        if (this.entered && !this.exited) this.round.start();
         this.hintFadeLeft = 0;
         this.hintOpacity.opacity = 255;
         this.hintOpacity.node.active = stageNumber === 1;
         const { diameter, centerY } = this.round.stage;
         this.disk.setPosition(0, centerY, 0);
-        this.countdownLabel.node.setPosition(0, centerY, 0);
         this.disk.getComponent(UITransform).setContentSize(diameter, diameter);
         this.peeled.spriteFrame = this.peeledFrames[stageNumber - 1];
         this.peeled.getComponent(UITransform).setContentSize(diameter, diameter);
@@ -370,7 +356,6 @@ export class orbitPeelFeedGameScene extends Component {
         this.adInFlight = false;
         this.skipResumedFrame = true;
         if (kind === 'revive' && rewarded && this.round.revive()) {
-            this.countdownLeft = 3;
             this.resultOverlay.active = false;
             this.hud.active = true;
         }
