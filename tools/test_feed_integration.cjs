@@ -159,13 +159,20 @@ async function main() {
     const cases = [
       [config.FEED_JUGGLE_CONTENT_ID, 'JuggleBallGameScene', 1],
       [config.FEED_JUGGLE_LEVEL2_CONTENT_ID, 'JuggleBallGameScene', 2],
-      [config.FEED_HEART_CONTENT_ID, 'GameScene'],
+      [config.FEED_PUZZLE_LEVEL1_CONTENT_ID, 'GameScene'],
       [config.FEED_FOOD_DELIVERY_CONTENT_ID, 'FoodDeliveryFeedGameScene'],
       [config.FEED_DUCK_GRAB_CONTENT_ID, 'DuckGrabFeedGameScene'],
       [config.FEED_BRICK_CHOP_CONTENT_ID, 'BrickChopFeedGameScene'],
       [config.FEED_ROPE_DUCK_CONTENT_ID, 'RopeDuckFeedGameScene'],
       [config.FEED_TRUCK_STACK_CONTENT_ID, 'TruckStackFeedGameScene'],
       [config.FEED_JELLY_CRUSH_CONTENT_ID, 'JellyCrushFeedGameScene'],
+      [config.FEED_AIRDROP_RESCUE_CONTENT_ID, 'AirdropRescueFeedGameScene'],
+      [config.FEED_MARBLE_BOTTLE_CONTENT_ID, 'MarbleBottleFeedGameScene'],
+      [config.FEED_ORBIT_PEEL_CONTENT_ID, 'OrbitPeelFeedGameScene'],
+      [config.FEED_VEGGIE_SLICE_CONTENT_ID, 'VeggieSliceFeedGameScene'],
+      [config.FEED_SNACK_PINCH_CONTENT_ID, 'SnackPinchFeedGameScene'],
+      [config.FEED_KNIFE_CLIMB_CONTENT_ID, 'KnifeClimbFeedGameScene'],
+      ['CONTENT16082560258', 'NewMainScene'],
       ['CONTENT14860954626', 'NewMainScene'],
     ];
     // Replaced primary and extra IDs must no longer launch the retired entry.

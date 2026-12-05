@@ -57,17 +57,17 @@ fs.writeFileSync(bundleFile, bundleSource);
 const configFile = 'assets/scripts/framework/Platform/FeedRevisitConfig.ts';
 let configSource = fs.readFileSync(configFile, 'utf8');
 if (!configSource.includes('FEED_JELLY_CRUSH_CONTENT_ID')) {
-  configSource += '\n/** 果冻压压乐推荐流方案，直接进入 JellyCrushFeedGameScene。 */\nexport const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17264197634";\n';
+  configSource += '\n/** 果冻压压乐推荐流方案，直接进入 JellyCrushFeedGameScene。 */\nexport const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17489819906";\n';
   fs.writeFileSync(configFile, configSource);
 }
 const routeSource = fs.readFileSync('assets/scripts/loadScene.ts', 'utf8');
 if (!routeSource.includes('FEED_JELLY_CRUSH_CONTENT_ID')) {
   fs.writeFileSync('assets/scripts/loadScene.ts', routeSource.replace(
-    '  FEED_HEART_CONTENT_ID,',
-    '  FEED_HEART_CONTENT_ID,\n  FEED_JELLY_CRUSH_CONTENT_ID,',
+    '  FEED_PUZZLE_LEVEL1_CONTENT_ID,',
+    '  FEED_PUZZLE_LEVEL1_CONTENT_ID,\n  FEED_JELLY_CRUSH_CONTENT_ID,',
   ).replace(
-    '    if (contentId === FEED_HEART_CONTENT_ID) {',
-    '    if (contentId === FEED_JELLY_CRUSH_CONTENT_ID) {\n      return { sceneName: GameSceneName.JellyCrushFeedGame, reason: `推荐流果冻压压乐（${contentId}）` };\n    }\n\n    if (contentId === FEED_HEART_CONTENT_ID) {',
+    '    if (contentId === FEED_PUZZLE_LEVEL1_CONTENT_ID) {',
+    '    if (contentId === FEED_JELLY_CRUSH_CONTENT_ID) {\n      return { sceneName: GameSceneName.JellyCrushFeedGame, reason: `推荐流果冻压压乐（${contentId}）` };\n    }\n\n    if (contentId === FEED_PUZZLE_LEVEL1_CONTENT_ID) {',
   ));
 }
 console.log(`Authored JellyCrushFeedGameScene ${SCENE_UUID}`);

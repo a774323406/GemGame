@@ -9,7 +9,7 @@ class Stub { clone() { return new Stub(); } }
 Stub.EventType={TOUCH_START:'touch-start'};
 Stub.WHITE = new Stub(); Stub.ONE = new Stub();
 const cc = new Proxy({ _decorator: { ccclass: () => c => c, property: (...args) => args.length >= 2 ? undefined : () => {} }, Component: Stub, sys: {localStorage} }, {get: (o,k) => o[k] ?? Stub});
-let state = {active:true, mode:'acquisition', contentId:'CONTENT16082560258', entered:false};
+let state = {active:true, mode:'acquisition', contentId:'CONTENT17554025730', entered:false};
 const feed = {init(){}, isActive:()=>state.active, isAcquisition:()=>state.mode==='acquisition', isRevisit:()=>state.mode==='revisit', getState:()=>state, getContentId:()=>state.contentId, addListener(){}, activateFromFirstTouch(){state={...state,entered:true};}};
 let scheduled = 0, cancelled = 0, validity;
 const audioCalls=[];let adBusy=false;
@@ -45,9 +45,13 @@ async function entry() {
  await scene.start();return scene;
 }
 (async()=>{
- assert.equal(new Loader().resolveFeedEntry().sceneName,'GameScene','heart content ID routes to gem game');
+ const config = load('framework/Platform/FeedRevisitConfig.ts');
+ assert(config.isConfiguredFeedAcquisitionContentId(state.contentId));
+ assert.equal(config.isConfiguredFeedAcquisitionContentId('CONTENT16082560258'), false);
+ assert.equal(new Loader().resolveFeedEntry().sceneName,'GameScene','level 1 feed routes to the puzzle');
  const scene = await entry();
- assert.equal(scene.levelIndex,8);
+ assert.equal(scene.levelIndex,1);
+ assert.equal(scene.hasPendingTutorialForCurrentLevel(),true);
  scene.node={isValid:true,on(){},off(){}};scene.feedSceneReady=true;
  scene.syncCountdownWarningState=()=>{};
  scene.applyFeedState(state);assert.equal(scheduled,0,'preview must not schedule an ad');assert.equal(audioCalls.length,0,'preview remains silent');
@@ -62,28 +66,30 @@ async function entry() {
  scene.destroying=true;assert(!validity(),'destroyed scene invalidates pending ad');scene.destroying=false;
  scene.feedMode=false;assert(!validity(),'leaving feed invalidates pending ad');scene.feedMode=true;
 
- assert.equal(storage.get('gem_sort_level'),'8');
- assert(tutorial.isCoreGuideDone() && tutorial.isTrayExpandGuideDone() && tutorial.isTrayExpandUnlocked());
+ assert.equal(storage.has('gem_sort_level'),false);
+ assert.equal(tutorial.isCoreGuideDone(),false);
+ assert.equal(tutorial.isTrayExpandUnlocked(),false);
  for(const tool of ['magic','brush','magnet']) {
-  assert(inventory.isUnlocked(tool) && inventory.isGuideDone(tool));
+  assert.equal(inventory.isUnlocked(tool),false);
   assert.equal(inventory.getCount(tool),0);
-  assert.equal(inventory.grantUnlockReward(tool),false,'no deferred free rewards');
+  assert.equal(inventory.isUnlockRewardGranted(tool),false);
  }
- assert.equal(scene.hasPendingTutorialForCurrentLevel(),false);
- scene.feedMode=false;scene.feedAcquisition=false;scene.heartFeedMode=false;scene.levelIndex=9;scene.ensureUnlocksForCurrentLevel();
- assert.equal(scene.hasPendingTutorialForCurrentLevel(),false);
- assert.deepEqual(JSON.parse(JSON.stringify(inventory.getAll())),{magic:0,brush:0,magnet:0});
  const win = await entry();
  win.levelData={};win.blocks=[{location:'board',collapsed:true}];
  win.clearTutorialPresentation=win.resetCountdownWarning=win.openPassPanel=()=>{};
- win.checkWin();assert.equal(storage.get('gem_sort_level'),'9','win persists level 9 before navigating');
+ win.checkWin();assert.equal(storage.get('gem_sort_level'),'2','first win persists level 2 before navigating');
  inventory.add('magic',2);storage.set('gem_sort_level','20');
- const veteran=await entry();assert.equal(storage.get('gem_sort_level'),'15');assert.equal(inventory.getCount('magic'),2);
+ tutorial.completeCoreGuide();
+ const veteran=await entry();
+ assert.equal(veteran.levelIndex,1);
+ assert.equal(veteran.hasPendingTutorialForCurrentLevel(),false);
+ assert.equal(storage.get('gem_sort_level'),'20','entering the feed preserves existing progress');
+ assert.equal(inventory.getCount('magic'),2);
  veteran.levelData={};veteran.blocks=[{location:'board',collapsed:true}];
  veteran.clearTutorialPresentation=veteran.resetCountdownWarning=veteran.openPassPanel=()=>{};
  veteran.checkWin();assert.equal(storage.get('gem_sort_level'),'15');
  storage.clear();state={active:false,mode:'none',contentId:''};
  const normal=await entry();assert.equal(normal.levelIndex,1);assert(!tutorial.isCoreGuideDone());assert(!inventory.isUnlocked('magic'));
  state={active:true,mode:'acquisition',contentId:'unknown'};assert.equal(new Loader().resolveFeedEntry().sceneName,'NewMainScene');
- console.log('heart feed: routing, level 8, skipped tutorials, zero gifts, later levels, repeat entry, existing inventory/progress and normal entry passed');
+ console.log('Puzzle feed checks passed for level 1, tutorial state, saved progress and the retired heart entry.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

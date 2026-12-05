@@ -1,12 +1,11 @@
-/** 爱心第 8 关获客方案。 */
-export const FEED_HEART_CONTENT_ID: string = "CONTENT16082560258";
-export const FEED_HEART_LEVEL = 8;
+/** 拼豆推荐流从第 1 关开始。 */
+export const FEED_PUZZLE_LEVEL1_CONTENT_ID: string = "CONTENT17554025730";
 
 /**
  * 颠球挑战推荐流方案 ID。
  * 加载页会根据该 ID 自动路由到 JuggleBallGameScene。
  */
-export const FEED_JUGGLE_CONTENT_ID = "CONTENT17264196866";
+export const FEED_JUGGLE_CONTENT_ID = "CONTENT16964270594";
 
 /**
  * 颠球挑战第二关推荐流方案 ID。
@@ -15,10 +14,10 @@ export const FEED_JUGGLE_CONTENT_ID = "CONTENT17264196866";
 export const FEED_JUGGLE_LEVEL2_CONTENT_ID = "CONTENT14759731202";
 
 /** 抓鸭子挑战推荐流方案，直接进入 DuckGrabFeedGameScene。 */
-export const FEED_DUCK_GRAB_CONTENT_ID = "CONTENT16851472386";
+export const FEED_DUCK_GRAB_CONTENT_ID = "CONTENT16964270338";
 
 /** 外卖精准投送推荐流方案，直接进入 FoodDeliveryFeedGameScene。 */
-export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT17042874370";
+export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT17597184258";
 /** 新增获客方案；保留原 ID 兼容已有推荐流入口。 */
 export const FEED_FOOD_DELIVERY_EXTRA_CONTENT_ID = "CONTENT15773045506";
 
@@ -111,40 +110,40 @@ export const FEED_DRIFT_CONTENT_ID: string = "CONTENT16146470658";
 export const FEED_DRIFT_EXTRA_CONTENT_ID = "CONTENT15644009218";
 
 /** 劈砖挑战推荐流方案，直接进入 BrickChopFeedGameScene。 */
-export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17298743810";
+export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17584441090";
 
 /** 双鸭跳跃推荐流方案，使用 kdzzz 专属 ID。 */
-export const FEED_ROPE_DUCK_CONTENT_ID = "CONTENT17191551234";
+export const FEED_ROPE_DUCK_CONTENT_ID = "CONTENT17584441346";
 
 /** 货车叠叠高推荐流方案，直接进入 TruckStackFeedGameScene。 */
-export const FEED_TRUCK_STACK_CONTENT_ID = "CONTENT17191550978";
+export const FEED_TRUCK_STACK_CONTENT_ID = "CONTENT17505945858";
 
 /** 果冻压压乐推荐流方案，直接进入 JellyCrushFeedGameScene。 */
-export const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17264197634";
+export const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17489819906";
 
 /** 空投救援推荐流方案，直接进入 AirdropRescueFeedGameScene。 */
-export const FEED_AIRDROP_RESCUE_CONTENT_ID: string = "CONTENT16792989698";
+export const FEED_AIRDROP_RESCUE_CONTENT_ID: string = "CONTENT17525452802";
 
 /** 弹珠入瓶推荐流方案，直接进入 MarbleBottleFeedGameScene。 */
-export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT16792989186";
+export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17539465474";
 
 /** 绝不落地推荐流方案，直接进入 KnifeClimbFeedGameScene。 */
-export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT17298743554";
+export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT17318860802";
 
-/** 果皮转转削获客方案。取得正式 Content_ID 后替换占位值。 */
-export const FEED_ORBIT_PEEL_CONTENT_ID: string = "xx";
+/** 果皮转转削推荐流方案，直接进入 OrbitPeelFeedGameScene。 */
+export const FEED_ORBIT_PEEL_CONTENT_ID: string = "CONTENT17554025474";
 
-/** 薄片小厨获客方案，取得正式 ID 后替换。 */
-export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "xx";
+/** 薄片小厨推荐流方案，直接进入 VeggieSliceFeedGameScene。 */
+export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "CONTENT17553720066";
 
-/** 点心捏捏铺获客方案，取得正式 ID 后替换。 */
-export const FEED_SNACK_PINCH_CONTENT_ID: string = "xx";
+/** 点心捏捏铺推荐流方案，直接进入 SnackPinchFeedGameScene。 */
+export const FEED_SNACK_PINCH_CONTENT_ID: string = "CONTENT17553409794";
 
 /** 正在使用的获客入口；供缺少渠道字段的推荐流预览识别，排除占位及已停用 ID。 */
 export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean {
   if (!contentId || contentId === "xx") return false;
   const configuredIds: readonly string[] = [
-    FEED_HEART_CONTENT_ID,
+    FEED_PUZZLE_LEVEL1_CONTENT_ID,
     FEED_JUGGLE_CONTENT_ID,
     FEED_JUGGLE_LEVEL2_CONTENT_ID,
     FEED_DUCK_GRAB_CONTENT_ID,

@@ -25,7 +25,7 @@ import {
   FEED_BRICK_CHOP_CONTENT_ID,
   FEED_ROPE_DUCK_CONTENT_ID,
   FEED_TRUCK_STACK_CONTENT_ID,
-  FEED_HEART_CONTENT_ID,
+  FEED_PUZZLE_LEVEL1_CONTENT_ID,
   FEED_JELLY_CRUSH_CONTENT_ID,
   FEED_AIRDROP_RESCUE_CONTENT_ID,
   FEED_MARBLE_BOTTLE_CONTENT_ID,
@@ -198,8 +198,8 @@ export class loadScene extends Component {
       };
     }
 
-    if (contentId === FEED_HEART_CONTENT_ID) {
-      return { sceneName: GameSceneName.Game, reason: `推荐流爱心第 8 关（${contentId}）` };
+    if (contentId === FEED_PUZZLE_LEVEL1_CONTENT_ID) {
+      return { sceneName: GameSceneName.Game, reason: `推荐流拼豆第 1 关（${contentId}）` };
     }
 
     if (contentId === FEED_JELLY_CRUSH_CONTENT_ID) {
