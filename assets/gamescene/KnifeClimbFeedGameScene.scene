@@ -4584,6 +4584,9 @@
       },
       {
         "__id__": 125
+      },
+      {
+        "__id__": 285
       }
     ],
     "_prefab": null,
@@ -10779,7 +10782,10 @@
     "exitButton": {
       "__id__": 270
     },
-    "_id": "knifeClimb_ed9c0HHaENUKqXwbBsa1Ij_273"
+    "_id": "knifeClimb_ed9c0HHaENUKqXwbBsa1Ij_273",
+    "wallImpactAudio": {
+      "__id__": 285
+    }
   },
   {
     "__type__": "cc.SceneGlobals",
@@ -10986,5 +10992,24 @@
     "_alignMode": 2,
     "_lockFlags": 0,
     "_id": "feedResult_KnifeClimbFeedGameScene_NextButton_Position"
+  },
+  {
+    "__type__": "cc.AudioSource",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 123
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_clip": {
+      "__uuid__": "944d5949-6b38-57b3-a485-a6e105276112",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "_volume": 1,
+    "_loop": false,
+    "_playOnAwake": false,
+    "_id": "knifeClimb_ccAudioSource_274"
   }
 ]

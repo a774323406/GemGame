@@ -17,10 +17,10 @@ class NodeStub {
     setPosition(x, y) { this.position = { x, y }; }
 }
 function makeScene(feedActive = true) {
-    const f = { music: false, restarts: 0, home: 0, scheduled: 0, cancelled: 0, completed: 0, rewards: [] };
+    const f = { music: false, restarts: 0, wallSounds: 0, home: 0, scheduled: 0, cancelled: 0, completed: 0, rewards: [] };
     const state = { active: feedActive, entered: false, exited: false };
     const audio = {
-        setSoundEvent() {}, playEffect() {}, playEffectByName() {},
+        setSoundEvent() {}, playEffect() {}, playEffectByName() {}, canPlaySound: () => true,
         playMusic() { f.music = true; }, restartMusic() { f.music = true; f.restarts++; },
         pauseBgmForVideo() { f.music = false; },
     };
@@ -38,7 +38,10 @@ function makeScene(feedActive = true) {
         Game: { EVENT_HIDE: 'hide', EVENT_SHOW: 'show' }, game: new NodeStub(),
         view: { setDesignResolutionSize() {} }, ResolutionPolicy: { FIXED_WIDTH: 1 },
     };
-    const sdk = { isRewardedVideoBusy: () => false, showRewardedVideo: () => new Promise(resolve => f.rewards.push(resolve)) };
+    const sdk = {
+        vibrateShort() {}, isRewardedVideoBusy: () => false,
+        showRewardedVideo: () => new Promise(resolve => f.rewards.push(resolve)),
+    };
     const adc = {
         onEnterGame() {}, scheduleFeedEntryInterstitial() { f.scheduled++; }, cancelFeedEntryInterstitial() { f.cancelled++; },
     };
@@ -61,6 +64,7 @@ function makeScene(feedActive = true) {
     const c = new Controller();
     for (const key of ['surface', 'food', 'apple', 'watermelon', 'world', 'flag', 'wall', 'startHint', 'hud', 'resultOverlay', 'exitOverlay']) c[key] = new NodeStub();
     c.countdownLabel = { node: new NodeStub(), string: '' };
+    c.wallImpactAudio = { clip: {}, playOneShot() { f.wallSounds++; } };
     c.hitFrames = ['redFood', 'redApple', 'redWatermelon'];
     for (const [i, node] of [c.food, c.apple, c.watermelon].entries()) node.widget.spriteFrame = 'normal' + i;
     c.blades = Array.from({ length: 35 }, () => new NodeStub());
@@ -128,6 +132,7 @@ async function main() {
     assert(Math.abs(c.round.timeLeft - 8) < 1e-8);
     advance(c, 8.1);
     assert.equal(c.round.failureReason, 'timeout');
+    assert.equal(f.wallSounds, 0, 'bouncing on an existing knife does not play the wall sound');
     assert(c.resultOverlay.active && !c.hud.active && c.reviveButton.node.active);
 
     await reward('reviveButton', false);
@@ -168,6 +173,7 @@ async function main() {
     assert.equal(flashes, 3);
     assert.equal(c.food.widget.spriteFrame, 'normal0');
     assert(impactX > c.blades[1].position.x && c.blades[1].position.x === -295);
+    assert.equal(f.wallSounds, 1, 'the knife plays the wall sound once when it finishes sliding');
     assert.equal(c.round.lockedCount, 1);
     advance(c, .15);
     assert(c.resultOverlay.active);

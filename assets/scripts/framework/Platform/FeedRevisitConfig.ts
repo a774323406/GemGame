@@ -6,7 +6,7 @@ export const FEED_HEART_LEVEL = 8;
  * 颠球挑战推荐流方案 ID。
  * 加载页会根据该 ID 自动路由到 JuggleBallGameScene。
  */
-export const FEED_JUGGLE_CONTENT_ID = "CONTENT17456671234";
+export const FEED_JUGGLE_CONTENT_ID = "CONTENT17566929922";
 
 /**
  * 颠球挑战第二关推荐流方案 ID。
@@ -15,10 +15,10 @@ export const FEED_JUGGLE_CONTENT_ID = "CONTENT17456671234";
 export const FEED_JUGGLE_LEVEL2_CONTENT_ID = "CONTENT14759731202";
 
 /** 抓鸭子挑战推荐流方案，直接进入 DuckGrabFeedGameScene。 */
-export const FEED_DUCK_GRAB_CONTENT_ID = "CONTENT17392921346";
+export const FEED_DUCK_GRAB_CONTENT_ID = "CONTENT17564162818";
 
 /** 外卖精准投送推荐流方案，直接进入 FoodDeliveryFeedGameScene。 */
-export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT17140083970";
+export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT17613620482";
 
 /** 复访方案已在抖音后台下线：暂停订阅、排期上报与奖励；获客直玩不受影响。 */
 export const FEED_REVISIT_ENABLED = false;
@@ -90,34 +90,43 @@ export function createFeedRevisitExtra(readyAt: number): string {
 }
 
 /** 劈砖挑战推荐流方案，直接进入 BrickChopFeedGameScene。 */
-export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17140083458";
+export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17599950594";
 
 /** 双鸭跳跃推荐流方案，直接进入 RopeDuckFeedGameScene。 */
-export const FEED_ROPE_DUCK_CONTENT_ID = "CONTENT17405828866";
+export const FEED_ROPE_DUCK_CONTENT_ID = "CONTENT17564163074";
 
 /** 货车叠叠高推荐流方案。 */
-export const FEED_TRUCK_STACK_CONTENT_ID = "CONTENT16964221954";
+export const FEED_TRUCK_STACK_CONTENT_ID = "CONTENT17567696898";
 
 /** 果冻压压乐推荐流方案，直接进入 JellyCrushFeedGameScene。 */
-export const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17294316034";
+export const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17604403714";
 
 /** 空投救援推荐流方案，直接进入 AirdropRescueFeedGameScene。 */
-export const FEED_AIRDROP_RESCUE_CONTENT_ID: string = "CONTENT17405673474";
+export const FEED_AIRDROP_RESCUE_CONTENT_ID: string = "CONTENT17566930178";
 
 /** 弹珠入瓶推荐流方案，直接进入 MarbleBottleFeedGameScene。 */
-export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT16818612994";
+export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17319484674";
 
 /** 绝不落地推荐流方案，直接进入 KnifeClimbFeedGameScene。 */
-export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT16964224002";
+export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT17236377858";
 
 /** 果皮转转削推荐流方案，直接进入 OrbitPeelFeedGameScene。 */
-export const FEED_ORBIT_PEEL_CONTENT_ID: string = "CONTENT17392941826";
+export const FEED_ORBIT_PEEL_CONTENT_ID: string = "CONTENT17375078402";
 
 /** 薄片小厨推荐流方案，直接进入 VeggieSliceFeedGameScene。 */
-export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "CONTENT17405701890";
+export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "CONTENT17566930434";
 
 /** 点心捏捏铺推荐流方案，直接进入 SnackPinchFeedGameScene。 */
-export const FEED_SNACK_PINCH_CONTENT_ID: string = "CONTENT17294342402";
+export const FEED_SNACK_PINCH_CONTENT_ID: string = "CONTENT17553413890";
+
+/** 辣条对决推荐流方案，直接进入 SpiceDuelFeedGameScene。 */
+export const FEED_SPICE_DUEL_CONTENT_ID: string = "CONTENT17613620738";
+
+/** 果蔬打靶摊推荐流方案，直接进入 ProduceRangeFeedGameScene。 */
+export const FEED_PRODUCE_RANGE_CONTENT_ID: string = "CONTENT17318871554";
+
+/** 冰湖捕鱼推荐流方案，直接进入 IceFishingFeedGameScene。 */
+export const FEED_ICE_FISHING_CONTENT_ID: string = "CONTENT17494433282";
 
 /** 正在使用的获客入口；供缺少渠道字段的推荐流预览识别，排除占位及已停用 ID。 */
 export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean {
@@ -138,6 +147,9 @@ export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean
     FEED_ORBIT_PEEL_CONTENT_ID,
     FEED_VEGGIE_SLICE_CONTENT_ID,
     FEED_SNACK_PINCH_CONTENT_ID,
+    FEED_SPICE_DUEL_CONTENT_ID,
+    FEED_PRODUCE_RANGE_CONTENT_ID,
+    FEED_ICE_FISHING_CONTENT_ID,
   ];
   return configuredIds.indexOf(contentId) >= 0;
 }

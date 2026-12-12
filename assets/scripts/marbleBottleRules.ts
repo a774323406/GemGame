@@ -34,6 +34,8 @@ export class MarbleBottleRound {
         launchX: 0, slot: 0, flightAge: 0,
     }));
 
+    constructor(private readonly onCueContact?: () => void) {}
+
     static previewX(index: number, elapsed: number): number {
         const x = LANE_EDGE + index * PITCH - elapsed * SPEED;
         if (x >= -LANE_EDGE) return x;
@@ -94,7 +96,9 @@ export class MarbleBottleRound {
     }
 
     private advanceFlight(ball: Marble, dt: number): void {
+        const waitingForCue = ball.flightAge < 0;
         ball.flightAge = Math.min(FLIGHT_SECONDS, ball.flightAge + dt);
+        if (waitingForCue && ball.flightAge >= 0) this.onCueContact?.();
         if (ball.flightAge <= 0) return;
         const t = ball.flightAge / FLIGHT_SECONDS;
         // Stay centered through the narrow neck, then spread out beneath the closed end.

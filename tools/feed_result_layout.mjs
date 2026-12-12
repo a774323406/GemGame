@@ -119,7 +119,12 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
   const asset = name => JSON.parse(fs.readFileSync(new URL('../assets/res/feedResult/'+name+'.png.meta', import.meta.url))).uuid + '@f9941';
   const whiteFrame=JSON.parse(fs.readFileSync(new URL('../assets/res/foodDeliveryFeed/white.png.meta',import.meta.url))).uuid+'@f9941';
   const videoFrame=JSON.parse(fs.readFileSync(new URL('../assets/res/feedShared/video-badge.png.meta',import.meta.url))).uuid+'@f9941';
-  const buttonFrame = name => asset(['KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene'].includes(sceneName) && name === 'NextButton' ? 'button-green' : 'button-orange');
+  const greenNext = ['KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'IceFishingFeedGameScene', 'ProduceRangeFeedGameScene'].includes(sceneName);
+  const buttonFrame = name => {
+    if (name === 'NextButton' && greenNext) return asset('button-green');
+    if (name === 'ReplayButton' && ['IceFishingFeedGameScene', 'ProduceRangeFeedGameScene'].includes(sceneName)) return asset('button-blue');
+    return asset('button-orange');
+  };
   for(const id of descendants) {
     const n=objects[id], name=n._name;
     if(["ResultPanel","CuteResultPanel","Panel","SuccessActions","FailureActions"].includes(name)) {
@@ -156,16 +161,28 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
       if(opacity) opacity._opacity=145;
     }
   }
+  const twoStageLayout = [
+    ["Kicker", 550, 650, 60, 42],
+    ["ResultTitle", 400, 620, 165, 104],
+    ["ResultDetail", 140, 660, 240, 40],
+    ["NextButton", -180, 470, 138],
+    ["ReviveButton", -180, 470, 138],
+    ["ReplayButton", -345, 470, 138],
+    ["HomeButton", -510, 470, 138],
+  ];
   const layouts = {
     TruckStackFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
-    KnifeClimbFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["NextButton",-180,470,138],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
-    OrbitPeelFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["NextButton",-180,470,138],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
+    KnifeClimbFeedGameScene: twoStageLayout,
+    OrbitPeelFeedGameScene: twoStageLayout,
+    ProduceRangeFeedGameScene: twoStageLayout,
+    IceFishingFeedGameScene: twoStageLayout,
     VeggieSliceFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["NextButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
     RopeDuckFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
     BrickChopFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
     DuckGrabFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
     MarbleBottleFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
     SnackPinchFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
+    SpiceDuelFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",125,660,240,42],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
     FoodDeliveryFeedGameScene: [["ResultGameTitle",550,650,60,42],["SuccessTitle",405,620,165,104],
       ["FailureTitle",405,620,165,104],["SuccessContent",170,660,210],["FailureContent",170,660,210],
       ["HomeButton",-260,470,138],["RetryButton",-425,470,138],["NextButton",-425,470,138]],
@@ -196,7 +213,8 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     if(parent===undefined || !component(parent,'cc.Button'))continue;
     if(/badge/i.test(n._name)) {
       const sprite=component(id,'cc.Sprite');if(sprite)sprite._spriteFrame={__uuid__:videoFrame,__expectedType__:'cc.SpriteFrame'};
-      n._lpos.x=-115;n._lpos.y=0;
+      // Leave room for the fishing revive caption to show the number of casts granted.
+      n._lpos.x=sceneName === 'IceFishingFeedGameScene' ? -130 : -115;n._lpos.y=0;
       component(id,'cc.UITransform')._contentSize={__type__:'cc.Size',width:72,height:52};
       for(const r of objects[parent]._children) {
         const label=component(r.__id__,'cc.Label');if(!label)continue;
@@ -242,13 +260,16 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
   const hudNames={
     TruckStackFeedGameScene:["HUD"],
     KnifeClimbFeedGameScene:["HUD"],
+    IceFishingFeedGameScene:["HUD"],
     OrbitPeelFeedGameScene:["HUD"],
+    ProduceRangeFeedGameScene:["HUD"],
     VeggieSliceFeedGameScene:["HUD"],
     RopeDuckFeedGameScene:["HUD"],
     BrickChopFeedGameScene:["HUD","HitMessage"],
     DuckGrabFeedGameScene:["HUD"],
     MarbleBottleFeedGameScene:["HUD"],
     SnackPinchFeedGameScene:["HUD"],
+    SpiceDuelFeedGameScene:["HUD"],
     JuggleBallGameScene:['HeaderPanel','GoalPanel','LevelLabel','GoalLabel','ChanceLabel','BackButton','ScoreLabel','StatusLabel','ReadyArrow','MoveHint','SlowdownButton','ExtraChanceButton'],
     FoodDeliveryFeedGameScene:['SafeArea','SlowdownButton','ChanceLabel','TapHint'],
     JellyCrushFeedGameScene:['HUD','HitMessage'],
@@ -258,6 +279,10 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
   const fields={successLift:0.075,successButtons:[],titles:titleIds.map(id=>ref(objects[id]._components.find(r=>objects[r.__id__].__type__==='cc.Label').__id__)),artworks,
     successFrame:{__uuid__:asset('title-success'),__expectedType__:'cc.SpriteFrame'},failureFrame:{__uuid__:asset('title-failure'),__expectedType__:'cc.SpriteFrame'},
     gameplayHud:objects.flatMap((o,i)=>o.__type__==='cc.Node' && !descendants.includes(i) && hudNames[sceneName]?.includes(o._name)?[ref(i)]:[])};
+  if (sceneName === 'SpiceDuelFeedGameScene') {
+    fields.successButtons = ['ReplayButton', 'HomeButton'].map(name =>
+      objects[find(name)]._components.find(r => objects[r.__id__].__type__ === 'cc.Widget'));
+  }
   const existing=component(overlayId,compressUuid(scriptUuid));
   if(existing)Object.assign(existing,fields);else addComponent(overlayId,compressUuid(scriptUuid),'Presentation',fields);
 

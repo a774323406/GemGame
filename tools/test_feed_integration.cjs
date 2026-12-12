@@ -117,9 +117,9 @@ async function main() {
   const test = (name, fn) => tests.push([name, fn]);
   test('all remaining result overlays/dims stretch to Canvas and block input', async () => {
     const { fitFeedResultOverlay, appendSceneGlobals } = await import('./feed_result_layout.mjs');
-    const names = ['JuggleBallGameScene',
-      'FoodDeliveryFeedGameScene', 'DuckGrabFeedGameScene',
-      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene'];
+    const names = ['JuggleBallGameScene', 'SpiceDuelFeedGameScene',
+      'FoodDeliveryFeedGameScene', 'DuckGrabFeedGameScene', 'ProduceRangeFeedGameScene',
+      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene', 'IceFishingFeedGameScene'];
     for (const name of names) {
       const data = JSON.parse(fs.readFileSync(`assets/gamescene/${name}.scene`, 'utf8'));
       const component = (node, type) => node._components.map(ref => data[ref.__id__]).find(x => x.__type__ === type);
@@ -157,15 +157,24 @@ async function main() {
     const loader = new (f.load('loadScene.ts').loadScene)();
     const juggle = new (f.load('juggleBallGameScene.ts').juggleBallGameScene)(); juggle.feedMode = true;
     const cases = [
-      ['CONTENT17456671234', 'JuggleBallGameScene', 1],
+      ['CONTENT17566929922', 'JuggleBallGameScene', 1],
       ['CONTENT14759731202', 'JuggleBallGameScene', 2],
       ['CONTENT15319004674', 'GameScene'],
-      ['CONTENT17140083970', 'FoodDeliveryFeedGameScene'],
-      ['CONTENT17392921346', 'DuckGrabFeedGameScene'],
-      ['CONTENT17140083458', 'BrickChopFeedGameScene'],
-      ['CONTENT17405828866', 'RopeDuckFeedGameScene'],
-      ['CONTENT16964221954', 'TruckStackFeedGameScene'],
-      ['CONTENT17294316034', 'JellyCrushFeedGameScene'],
+      ['CONTENT17613620482', 'FoodDeliveryFeedGameScene'],
+      ['CONTENT17564162818', 'DuckGrabFeedGameScene'],
+      ['CONTENT17599950594', 'BrickChopFeedGameScene'],
+      ['CONTENT17564163074', 'RopeDuckFeedGameScene'],
+      ['CONTENT17567696898', 'TruckStackFeedGameScene'],
+      ['CONTENT17604403714', 'JellyCrushFeedGameScene'],
+      ['CONTENT17566930178', 'AirdropRescueFeedGameScene'],
+      ['CONTENT17319484674', 'MarbleBottleFeedGameScene'],
+      ['CONTENT17236377858', 'KnifeClimbFeedGameScene'],
+      ['CONTENT17375078402', 'OrbitPeelFeedGameScene'],
+      ['CONTENT17566930434', 'VeggieSliceFeedGameScene'],
+      ['CONTENT17553413890', 'SnackPinchFeedGameScene'],
+      ['CONTENT17613620738', 'SpiceDuelFeedGameScene'],
+      ['CONTENT17318871554', 'ProduceRangeFeedGameScene'],
+      ['CONTENT17494433282', 'IceFishingFeedGameScene'],
       ['CONTENT14860954626', 'NewMainScene'],
     ];
     // Replaced primary and extra IDs must no longer launch the retired entry.
@@ -178,6 +187,7 @@ async function main() {
       'CONTENT15981329666','CONTENT16249091586','CONTENT16277328898','CONTENT16248468738','CONTENT16072604162',
     ]) cases.push([contentId, 'NewMainScene']);
     for (const [contentId, scene, level] of cases) {
+      assert.equal(config.isConfiguredFeedAcquisitionContentId(contentId), scene !== 'NewMainScene', contentId);
       f.setState({ contentId }); assert.equal(loader.resolveFeedEntry().sceneName, scene, contentId);
       if (level) assert.equal(juggle.resolveEntryLevel(), level);
     }
@@ -198,6 +208,18 @@ async function main() {
     config.FEED_SNACK_PINCH_CONTENT_ID = 'CONTENT_PINCH_TEST';
     f.setState({ contentId: 'CONTENT_PINCH_TEST' });
     assert.equal(loader.resolveFeedEntry().sceneName, 'SnackPinchFeedGameScene');
+    config.FEED_PRODUCE_RANGE_CONTENT_ID = 'CONTENT_PRODUCE_RANGE_TEST';
+    f.setState({ contentId: config.FEED_PRODUCE_RANGE_CONTENT_ID });
+    assert(config.isConfiguredFeedAcquisitionContentId(config.FEED_PRODUCE_RANGE_CONTENT_ID));
+    assert.equal(loader.resolveFeedEntry().sceneName, 'ProduceRangeFeedGameScene');
+    config.FEED_SPICE_DUEL_CONTENT_ID = 'CONTENT_SPICE_DUEL_TEST';
+    f.setState({ contentId: config.FEED_SPICE_DUEL_CONTENT_ID });
+    assert(config.isConfiguredFeedAcquisitionContentId(config.FEED_SPICE_DUEL_CONTENT_ID));
+    assert.equal(loader.resolveFeedEntry().sceneName, 'SpiceDuelFeedGameScene');
+    config.FEED_ICE_FISHING_CONTENT_ID = 'CONTENT_ICE_FISHING_TEST';
+    f.setState({ contentId: config.FEED_ICE_FISHING_CONTENT_ID });
+    assert(config.isConfiguredFeedAcquisitionContentId(config.FEED_ICE_FISHING_CONTENT_ID));
+    assert.equal(loader.resolveFeedEntry().sceneName, 'IceFishingFeedGameScene');
     f.setState({ contentId: 'unknown' }); assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene');
     f.setState({ mode: 'revisit', contentId: 'CONTENT14868790274' }); assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene');
   });

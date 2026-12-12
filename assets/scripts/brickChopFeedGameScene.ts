@@ -8,6 +8,7 @@ import { GameSceneBundle, GameSceneName } from './framework/GameSceneBundle';
 import { soundName } from './gamePrefabMgr';
 import AudioManager from './framework/AudioManager';
 const { ccclass, property } = _decorator;
+const MIN_BRICK_PULSE_GAP_MS = 30;
 @ccclass('brickChopFeedGameScene')
 export class brickChopFeedGameScene extends Component {
   @property(Node) surface: Node = null;
@@ -49,7 +50,8 @@ export class brickChopFeedGameScene extends Component {
   private serial = 0;
   private audioRecovered = false;
   private previewClock = 0;
-  private finishVibrationSent = false;
+  private vibratedBricks = 0;
+  private brickPulseTimer: ReturnType<typeof setTimeout> | null = null;
   private slowAction = (): void => { void this.reward('slow'); };
   private extraAction = (): void => { void this.reward('extra'); };
 
@@ -117,7 +119,7 @@ export class brickChopFeedGameScene extends Component {
     this.activate();
     if (this.blocked() || this.resultOverlay.active) return;
     if (this.round.strike()) {
-      this.finishVibrationSent = false; this.hitLabel.string = '';
+      this.vibratedBricks = 0; this.hitLabel.string = '';
       this.playFeedback(this.swingAudio, .6); this.render();
     }
   }
@@ -136,17 +138,27 @@ export class brickChopFeedGameScene extends Component {
       this.hitLabel.string = this.round.lastHit ? `1掌${this.round.lastHit}砖！` : '劈空了，蓄满力试试～';
       if (this.round.lastHit) {
         this.playFeedback(this.impactAudio, .55 + .4 * this.round.lastHit / 12);
-        SdkUtils.vibrateShort();
       }
     }
-    if (!this.finishVibrationSent && this.round.lastHit >= 8 && this.round.phase === 'striking'
-      && visibleSplitCount(this.round.strikeAge, this.round.lastHit) === this.round.lastHit) {
-      this.finishVibrationSent = true; SdkUtils.vibrateShort();
-    }
+    this.vibrateSplitBricks();
     this.render();
     if (before === 'striking' && (this.round.phase === 'success' || this.round.phase === 'failure')) {
       this.showResult();
       void AudioManager.playEffectByName(this.round.phase === 'success' ? 'up' : 'fail');
+    }
+  }
+  private vibrateSplitBricks(): void {
+    const r = this.round;
+    if (this.brickPulseTimer !== null || r.phase !== 'striking' || !r.impacted ||
+        this.vibratedBricks >= visibleSplitCount(r.strikeAge, r.lastHit) || this.blocked()) return;
+    this.vibratedBricks++;
+    SdkUtils.vibrateShort();
+    if (this.vibratedBricks < r.lastHit) {
+      // A slow frame can reveal several layers. Give each its own motor pulse.
+      this.brickPulseTimer = setTimeout(() => {
+        this.brickPulseTimer = null;
+        this.vibrateSplitBricks();
+      }, MIN_BRICK_PULSE_GAP_MS);
     }
   }
   private render(previewPower?: number): void {
@@ -215,7 +227,7 @@ export class brickChopFeedGameScene extends Component {
   }
   private replay(): void {
     if (this.disposed || this.leaving) return;
-    this.stopFeedback(); this.finishVibrationSent = false;
+    this.stopFeedback(); this.vibratedBricks = 0;
     this.serial++; this.adInFlight = false; this.previewClock = 0; this.round = new BrickChopRound();
     this.exitPaused = false; this.exitOverlay.active = false; this.resultOverlay.active = false;
     this.hud.active = true; this.hitLabel.string = ''; this.render();
@@ -238,6 +250,10 @@ export class brickChopFeedGameScene extends Component {
     source.stop(); source.volume = volume; source.play();
   }
   private stopFeedback(): void {
+    if (this.brickPulseTimer !== null) {
+      clearTimeout(this.brickPulseTimer);
+      this.brickPulseTimer = null;
+    }
     for (const source of [this.swingAudio, this.impactAudio]) if (source?.isValid) source.stop();
     if (this.impactRoot?.isValid) this.impactRoot.setPosition(0,0,0);
   }

@@ -6,7 +6,11 @@ import {
   Label,
   Node,
   ProgressBar,
+  Tween,
+  tween,
+  UIOpacity,
   UITransform,
+  isValid,
   view,
   ResolutionPolicy,
 } from "cc";
@@ -33,21 +37,28 @@ import {
   FEED_ORBIT_PEEL_CONTENT_ID,
   FEED_VEGGIE_SLICE_CONTENT_ID,
   FEED_SNACK_PINCH_CONTENT_ID,
+  FEED_SPICE_DUEL_CONTENT_ID,
+  FEED_PRODUCE_RANGE_CONTENT_ID,
+  FEED_ICE_FISHING_CONTENT_ID,
 } from "./framework/Platform/FeedRevisitConfig";
 import { SdkUtils } from "./framework/Platform/sdk/SdkUtils";
 import { adc } from "./framework/Platform/ADController";
 
 const { ccclass, property } = _decorator;
 
+const WAIT_PROGRESS = 0.9;
+const INTRO_SECONDS = 0.6;
+
 @ccclass("loadScene")
 export class loadScene extends Component {
   @property(ProgressBar)
   public loading: ProgressBar = null;
 
-  private progressTimer: any = null;
-  private currentProgress: number = 0;
-  private targetProgress: number = 0;
-  private hasEnteredNextScene: boolean = false;
+  @property(UIOpacity)
+  private loadingTextOpacity: UIOpacity | null = null;
+
+  private barTween: Tween<ProgressBar> | null = null;
+  private textTween: Tween<UIOpacity> | null = null;
   private isLoading: boolean = false;
   private loadErrorNode: Node | null = null;
 
@@ -61,35 +72,32 @@ export class loadScene extends Component {
     SdkUtils.requireSDK();
     FeedAcquisitionService.init();
     adc.initialize();
-    if (this.loading) {
-      this.loading.progress = 0;
-    }
-
-    this.startProgressTimer();
     void this.loadRes();
   }
 
-  /**
-   * 刷新真实加载进度
-   */
-  private startProgressTimer() {
-    this.clearProgressTimer();
+  private startLoadingAnimation() {
+    if (this.loading && this.loading.progress < WAIT_PROGRESS) {
+      this.barTween = tween(this.loading)
+        .to(INTRO_SECONDS, { progress: WAIT_PROGRESS }, { easing: "quadOut" })
+        .start();
+    }
 
-    this.progressTimer = setInterval(() => {
-      const realProgress = gamePrefabMgr.Instance.getLoadProgress() / 100;
+    if (this.loadingTextOpacity) {
+      this.textTween = tween(this.loadingTextOpacity)
+        .to(0.85, { opacity: 200 }, { easing: "sineInOut" })
+        .to(0.85, { opacity: 255 }, { easing: "sineInOut" })
+        .union()
+        .repeatForever()
+        .start();
+    }
+  }
 
-      if (realProgress <= 0) {
-        this.targetProgress = Math.max(this.targetProgress, 0.03);
-      } else {
-        this.targetProgress = realProgress;
-      }
-
-      this.currentProgress += (this.targetProgress - this.currentProgress) * 0.25;
-
-      if (this.loading) {
-        this.loading.progress = this.currentProgress;
-      }
-    }, 30);
+  private stopLoadingAnimation() {
+    this.barTween?.stop();
+    this.barTween = null;
+    this.textTween?.stop();
+    this.textTween = null;
+    if (this.loadingTextOpacity?.isValid) this.loadingTextOpacity.opacity = 255;
   }
 
   /**
@@ -99,15 +107,14 @@ export class loadScene extends Component {
     if (this.isLoading) return;
     this.isLoading = true;
     this.clearLoadError();
+    this.startLoadingAnimation();
 
     const maxAttempts = 3;
     let lastError: unknown = null;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      if (!isValid(this, true)) return;
       gamePrefabMgr.Instance.resetLoadState();
-      this.currentProgress = 0;
-      this.targetProgress = 0;
-      if (this.loading) this.loading.progress = 0;
 
       try {
         console.log(`[loadScene] 开始加载资源 (${attempt}/${maxAttempts})`);
@@ -129,6 +136,7 @@ export class loadScene extends Component {
        * - sound 音效
        */
         await gamePrefabMgr.Instance.loadDefaultAssets();
+        if (!isValid(this, true)) return;
 
         const isFeedDirectPlay = FeedAcquisitionService.isActive();
         const feedEntry = isFeedDirectPlay ? this.resolveFeedEntry() : null;
@@ -146,9 +154,9 @@ export class loadScene extends Component {
         this.isLoading = false;
         return;
       } catch (err) {
+        if (!isValid(this, true)) return;
         lastError = err;
         console.error(`[loadScene] 第 ${attempt} 次加载失败：`, err);
-        this.hasEnteredNextScene = false;
         if (attempt < maxAttempts) {
           await this.delay(600);
         }
@@ -156,34 +164,29 @@ export class loadScene extends Component {
     }
 
     this.isLoading = false;
-    this.clearProgressTimer();
+    this.stopLoadingAnimation();
     console.error("[loadScene] 多次加载仍失败：", lastError);
     this.showLoadError();
   }
 
-  /** 进入推荐流玩法或新的主界面。 */
-  private async enterNextScene(sceneName: GameSceneName) {
-    if (this.hasEnteredNextScene) {
-      return;
-    }
+  private async enterNextScene(sceneName: GameSceneName): Promise<void> {
+    let sceneReady = false;
+    await GameSceneBundle.loadScene(sceneName, async () => {
+      const bar = this.loading;
+      if (isValid(this, true) && bar?.isValid && bar.progress < WAIT_PROGRESS) {
+        // 缓存命中时也先显示 90%。用短定时器兼容推荐流预览降帧。
+        this.barTween?.stop();
+        bar.progress = WAIT_PROGRESS;
+        await this.delay(100);
+      }
+      if (!isValid(this, true)) throw new Error("启动页已退出");
+      sceneReady = true;
+    });
 
-    this.hasEnteredNextScene = true;
-
-    this.targetProgress = 1;
-    this.currentProgress = 1;
-
-    if (this.loading) {
-      this.loading.progress = 1;
-    }
-
-    this.clearProgressTimer();
-
-    try {
-      await GameSceneBundle.loadScene(sceneName);
-    } catch (err) {
-      this.hasEnteredNextScene = false;
-      throw err;
-    }
+    if (!sceneReady) throw new Error("其他场景正在切换");
+    // runScene 已成功排入帧末，当前启动页还能渲染一帧满格。
+    this.stopLoadingAnimation();
+    if (this.loading?.isValid) this.loading.progress = 1;
   }
 
   /** 推荐流按 Content_ID 进入对应玩法；已停用复访与未知 ID 返回大厅。 */
@@ -276,6 +279,18 @@ export class loadScene extends Component {
       return { sceneName: GameSceneName.SnackPinchFeedGame, reason: `推荐流点心捏捏铺（${contentId}）` };
     }
 
+    if (contentId && contentId !== "xx" && contentId === FEED_PRODUCE_RANGE_CONTENT_ID) {
+      return { sceneName: GameSceneName.ProduceRangeFeedGame, reason: `推荐流果蔬打靶摊（${contentId}）` };
+    }
+
+    if (contentId && contentId !== "xx" && contentId === FEED_ICE_FISHING_CONTENT_ID) {
+      return { sceneName: GameSceneName.IceFishingFeedGame, reason: `推荐流冰湖捕鱼（${contentId}）` };
+    }
+
+    if (contentId && contentId !== "xx" && contentId === FEED_SPICE_DUEL_CONTENT_ID) {
+      return { sceneName: GameSceneName.SpiceDuelFeedGame, reason: `推荐流辣条对决（${contentId}）` };
+    }
+
     this.warnUnknownFeedContentId(state.mode, contentId);
     return {
       sceneName: GameSceneName.Main,
@@ -309,10 +324,6 @@ export class loadScene extends Component {
   }
 
   private retryLoad() {
-    if (this.isLoading) return;
-    this.clearLoadError();
-    this.hasEnteredNextScene = false;
-    this.startProgressTimer();
     void this.loadRes();
   }
 
@@ -328,15 +339,8 @@ export class loadScene extends Component {
     return new Promise((resolve) => setTimeout(resolve, milliseconds));
   }
 
-  private clearProgressTimer() {
-    if (this.progressTimer) {
-      clearInterval(this.progressTimer);
-      this.progressTimer = null;
-    }
-  }
-
   onDestroy() {
-    this.clearProgressTimer();
-    this.clearLoadError();
+    this.stopLoadingAnimation();
+    if (this.loadErrorNode?.isValid && isValid(this.node, true)) this.clearLoadError();
   }
 }

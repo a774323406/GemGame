@@ -593,7 +593,7 @@
       "y": 0
     },
     "_fillStart": 0,
-    "_fillRange": 1,
+    "_fillRange": 0.2,
     "_isTrimmedMode": true,
     "_useGrayscale": false,
     "_atlas": null,
@@ -675,7 +675,7 @@
     },
     "_mode": 2,
     "_totalLength": 1,
-    "_progress": 1,
+    "_progress": 0.2,
     "_reverse": false,
     "_id": "56f5UEoftGrb31boMnFujd"
   },
@@ -695,6 +695,9 @@
       },
       {
         "__id__": 20
+      },
+      {
+        "__id__": 34
       }
     ],
     "_prefab": null,
@@ -868,6 +871,9 @@
     "__prefab": null,
     "loading": {
       "__id__": 17
+    },
+    "loadingTextOpacity": {
+      "__id__": 34
     },
     "_id": "2aOjVLpXRCG7mWFFlqCBKe"
   },
@@ -1046,5 +1052,18 @@
   {
     "__type__": "cc.PostSettingsInfo",
     "_toneMappingType": 0
+  },
+  {
+    "__type__": "cc.UIOpacity",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 18
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_opacity": 255,
+    "_id": "8d2FytFklEeqQhWykfDrJR"
   }
 ]

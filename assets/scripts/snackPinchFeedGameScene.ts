@@ -8,11 +8,12 @@ import { adc } from './framework/Platform/ADController';
 import { FeedAcquisitionService, FeedAcquisitionState } from './framework/Platform/FeedAcquisitionService';
 import { SdkUtils } from './framework/Platform/sdk/SdkUtils';
 import { soundName } from './gamePrefabMgr';
-import { SnackPinchPlayfield } from './snackPinchPlayfield';
+import { SnackPinchPlayfield, SNACK_LONG_PRESS_SECONDS } from './snackPinchPlayfield';
 
 const { ccclass, property } = _decorator;
 const SNACKS = ['奶油菠萝包', '芝士汉堡', '榛果生巧砖', '海苔烤年糕', '开心果白巧菇'] as const;
 const AUTO_ADVANCE_SECONDS = .6;
+const HOLD_PULSE_INTERVAL = .06;
 
 @ccclass('snackPinchFeedGameScene')
 export class SnackPinchFeedGameScene extends Component {
@@ -50,6 +51,7 @@ export class SnackPinchFeedGameScene extends Component {
     private audio: AudioSource;
     private hintLabel: Label;
     private soundDelay = 0;
+    private timeUntilHoldPulse = SNACK_LONG_PRESS_SECONDS;
     private useAlternateTake = false;
     private previousOpenedCells = 0;
     private playedBreakThisTouch = false;
@@ -231,7 +233,7 @@ export class SnackPinchFeedGameScene extends Component {
         this.localPoint.set(point.x, point.y, 0);
         this.fieldTransform.convertToNodeSpaceAR(this.localPoint, this.localPoint);
         const { firstContact, changed } = this.playfield.press(this.localPoint.x, this.localPoint.y);
-        if (firstContact) SdkUtils.vibrateShort();
+        if (!this.playfield.pressingFood) this.timeUntilHoldPulse = SNACK_LONG_PRESS_SECONDS;
         if (firstContact || changed) this.onPinch(firstContact, changed);
     }
 
@@ -247,6 +249,7 @@ export class SnackPinchFeedGameScene extends Component {
 
     private endPress(): void {
         this.touchId = null;
+        this.timeUntilHoldPulse = SNACK_LONG_PRESS_SECONDS;
         this.playfield.release();
     }
 
@@ -267,6 +270,13 @@ export class SnackPinchFeedGameScene extends Component {
         this.soundDelay = Math.max(0, this.soundDelay - elapsed);
         this.stepAutoAdvance(elapsed);
         if (this.playfield.step(step)) this.onPinch(false, true);
+        if (this.playfield.pressingFood) {
+            this.timeUntilHoldPulse -= step;
+            if (this.timeUntilHoldPulse <= 0) {
+                SdkUtils.vibrateShort();
+                this.timeUntilHoldPulse = HOLD_PULSE_INTERVAL;
+            }
+        }
     }
 
     private feedChanged = (state: FeedAcquisitionState): void => {

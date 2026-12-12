@@ -119,6 +119,9 @@ const expectedCards = [
   'OrbitPeelCard',
   'VeggieSliceCard',
   'SnackPinchCard',
+  'IceFishingCard',
+  'ProduceRangeCard',
+  'SpiceDuelCard',
 ];
 const contentChildren = content.entry._children.map(object).map(node => node._name);
 assert.deepEqual(contentChildren, expectedCards, 'game cards/order changed');
@@ -182,6 +185,9 @@ const buttonProperties = [
   'orbitPeelButton',
   'veggieSliceButton',
   'snackPinchButton',
+  'iceFishingButton',
+  'produceRangeButton',
+  'spiceDuelButton',
 ];
 buttonProperties.forEach((property, index) => {
   const button = object(controller[property]);

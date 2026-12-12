@@ -9,14 +9,14 @@ const url = process.argv[2] || 'http://127.0.0.1:8768/';
   const out = '/tmp/rope-duck-feed-cold-start'; fs.mkdirSync(out, { recursive: true });
   try {
     for (const [id, scene, activation] of [
-      ['CONTENT17405828866', 'RopeDuckFeedGameScene', 'touch'],
-      ['CONTENT17405828866', 'RopeDuckFeedGameScene', 'event'],
-      ['CONTENT17405828866', 'RopeDuckFeedGameScene', 'early'],
-      ['CONTENT17405828866', 'RopeDuckFeedGameScene', 'exit-during-load'],
-      ['CONTENT17405828866', 'RopeDuckFeedGameScene', 'exit-touch'],
-      ['CONTENT17405828866', 'RopeDuckFeedGameScene', 'return-touch'],
-      ['CONTENT17392921346', 'DuckGrabFeedGameScene', 'event'],
-      ['CONTENT17140083458', 'BrickChopFeedGameScene', 'event'],
+      ['CONTENT17564163074', 'RopeDuckFeedGameScene', 'touch'],
+      ['CONTENT17564163074', 'RopeDuckFeedGameScene', 'event'],
+      ['CONTENT17564163074', 'RopeDuckFeedGameScene', 'early'],
+      ['CONTENT17564163074', 'RopeDuckFeedGameScene', 'exit-during-load'],
+      ['CONTENT17564163074', 'RopeDuckFeedGameScene', 'exit-touch'],
+      ['CONTENT17564163074', 'RopeDuckFeedGameScene', 'return-touch'],
+      ['CONTENT17564162818', 'DuckGrabFeedGameScene', 'event'],
+      ['CONTENT17599950594', 'BrickChopFeedGameScene', 'event'],
     ]) {
       if (process.env.FEED_CASE && process.env.FEED_CASE !== activation) continue;
       const page = await browser.newPage({ viewport: { width: 750, height: 1334 }, hasTouch: true });

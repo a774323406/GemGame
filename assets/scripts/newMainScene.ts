@@ -77,6 +77,15 @@ export class newMainScene extends Component {
   @property(Button)
   snackPinchButton: Button = null;
 
+  @property(Button)
+  spiceDuelButton: Button = null;
+
+  @property(Button)
+  produceRangeButton: Button = null;
+
+  @property(Button)
+  iceFishingButton: Button = null;
+
   private navigating = false;
   private shareInFlight = false;
 
@@ -101,6 +110,9 @@ export class newMainScene extends Component {
     this.orbitPeelButton?.node?.on(Button.EventType.CLICK, this.openOrbitPeel, this);
     this.veggieSliceButton?.node?.on(Button.EventType.CLICK, this.openVeggieSlice, this);
     this.snackPinchButton?.node?.on(Button.EventType.CLICK, this.openSnackPinch, this);
+    this.spiceDuelButton?.node?.on(Button.EventType.CLICK, this.openSpiceDuel, this);
+    this.produceRangeButton?.node?.on(Button.EventType.CLICK, this.openProduceRange, this);
+    this.iceFishingButton?.node?.on(Button.EventType.CLICK, this.openIceFishing, this);
     game.on(Game.EVENT_SHOW, this.onGameShow, this);
 
     SidebarRewardService.addListener(this.onSidebarStateChanged);
@@ -138,6 +150,9 @@ export class newMainScene extends Component {
     this.orbitPeelButton?.node?.off(Button.EventType.CLICK, this.openOrbitPeel, this);
     this.veggieSliceButton?.node?.off(Button.EventType.CLICK, this.openVeggieSlice, this);
     this.snackPinchButton?.node?.off(Button.EventType.CLICK, this.openSnackPinch, this);
+    this.spiceDuelButton?.node?.off(Button.EventType.CLICK, this.openSpiceDuel, this);
+    this.produceRangeButton?.node?.off(Button.EventType.CLICK, this.openProduceRange, this);
+    this.iceFishingButton?.node?.off(Button.EventType.CLICK, this.openIceFishing, this);
   }
 
   private openSettings(): void {
@@ -163,6 +178,9 @@ export class newMainScene extends Component {
   private openOrbitPeel(): void { void this.enterGame(GameSceneName.OrbitPeelFeedGame); }
   private openVeggieSlice(): void { void this.enterGame(GameSceneName.VeggieSliceFeedGame); }
   private openSnackPinch(): void { void this.enterGame(GameSceneName.SnackPinchFeedGame); }
+  private openSpiceDuel(): void { void this.enterGame(GameSceneName.SpiceDuelFeedGame); }
+  private openProduceRange(): void { void this.enterGame(GameSceneName.ProduceRangeFeedGame); }
+  private openIceFishing(): void { void this.enterGame(GameSceneName.IceFishingFeedGame); }
 
   private async enterGame(sceneName: GameSceneName): Promise<void> {
     if (this.navigating || GameSceneBundle.isLoadingScene) return;
@@ -203,6 +221,9 @@ export class newMainScene extends Component {
       this.orbitPeelButton,
       this.veggieSliceButton,
       this.snackPinchButton,
+      this.spiceDuelButton,
+      this.produceRangeButton,
+      this.iceFishingButton,
     ].filter(Boolean);
   }
 
