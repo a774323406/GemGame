@@ -42,6 +42,7 @@ const TEXTURES = [
 ];
 const COMPLETE_SHARE = .92;
 const MAX_CRUMBS = 4;
+export const SNACK_LONG_PRESS_SECONDS = .32;
 
 function child(name: string, parent: Node): Node {
     const node = new Node(name);
@@ -173,6 +174,7 @@ export class SnackPinchPlayfield extends Component {
     private crumbTime = 0;
 
     get foodNode(): Node { return this.base?.node ?? null; }
+    get pressingFood(): boolean { return this.held && this.onFood; }
     get requiredPresses(): number { return TEXTURES[this.index]?.presses ?? 1; }
     get progress(): number {
         if (!this.skin) return 0;
@@ -338,9 +340,9 @@ export class SnackPinchPlayfield extends Component {
         const elapsed = Math.min(dt, .12);
         let changed = false;
         this.crumbTime = Math.max(0, this.crumbTime - elapsed);
-        if (this.held && this.onFood && !this.heldLong && !this.completed) {
+        if (this.pressingFood && !this.heldLong && !this.completed) {
             this.holdAge += elapsed;
-            if (this.holdAge >= .32) {
+            if (this.holdAge >= SNACK_LONG_PRESS_SECONDS) {
                 this.heldLong = true;
                 changed = this.carve(this.lastU, this.lastV, 1.32);
             }
@@ -349,7 +351,7 @@ export class SnackPinchPlayfield extends Component {
             this.imprintDirty = false;
             if (!this.completed) this.imprint.draw(this.skin);
         }
-        const target = this.held && this.onFood ? 1 : 0;
+        const target = this.pressingFood ? 1 : 0;
         const progress = this.progress;
         const settling = this.settledProgress !== progress;
         if (settling) {

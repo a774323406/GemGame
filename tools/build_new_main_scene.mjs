@@ -23,6 +23,9 @@ import { appendJuggleBallCard } from './juggle_ball_lobby_authoring.mjs';
 import { appendOrbitPeelCard } from './orbit_peel_authoring.mjs';
 import { appendVeggieSliceCard } from './veggie_slice_authoring.mjs';
 import { appendSnackPinchCard } from './snack_pinch_authoring.mjs';
+import { appendIceFishingCard } from './ice_fishing_authoring.mjs';
+import { appendProduceRangeCard } from './produce_range_lobby.mjs';
+import { appendSpiceDuelCard } from './spice_duel_authoring.mjs';
 import { lobbyCardTitles, standardizeAllLobbyCards } from './lobby_card_style.mjs';
 
 const SCENE_NAME = 'NewMainScene';
@@ -553,6 +556,9 @@ if (process.argv.includes('--write')) {
   appendOrbitPeelCard(outputObjects);
   appendVeggieSliceCard(outputObjects);
   appendSnackPinchCard(outputObjects);
+  appendIceFishingCard(outputObjects);
+  appendProduceRangeCard(outputObjects);
+  appendSpiceDuelCard(outputObjects);
   standardizeAllLobbyCards(outputObjects);
   writeJson(SCENE_FILE, outputObjects);
   if (!fs.existsSync(`${SCENE_FILE}.meta`)) {

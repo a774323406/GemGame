@@ -13,7 +13,8 @@ export const SCENE_UUID = uuid(SCENE);
 
 const art = name => uuid(name + '.png') + '@f9941';
 const readScene = name => JSON.parse(fs.readFileSync('assets/gamescene/' + name + '.scene', 'utf8'));
-const frame = path => JSON.parse(fs.readFileSync('assets/res/' + path + '.meta', 'utf8')).uuid + '@f9941';
+const resUuid = path => JSON.parse(fs.readFileSync('assets/res/' + path + '.meta', 'utf8')).uuid;
+const frame = path => resUuid(path) + '@f9941';
 const component = (objects, node, type) => objects[node]._components.find(r => objects[r.__id__].__type__ === type);
 const child = (objects, node, name) => objects[node]._children.find(r => objects[r.__id__]._name === name).__id__;
 
@@ -85,7 +86,7 @@ export function buildKnifeClimbScene() {
   const nextButton = author.button(next);
   const pause = copySubtree(duck, author, canvas, 'ExitConfirmation');
   const button = (parent, name) => component(objects, child(objects, parent, name), 'cc.Button');
-  author.component(canvas, compressUuid(uuid('knifeClimbFeedGameScene.ts')), {
+  const controller = author.component(canvas, compressUuid(uuid('knifeClimbFeedGameScene.ts')), {
     surface: ref(surface), world: ref(world), food: ref(food), apple: ref(apple), watermelon: ref(watermelon),
     hitFrames: ['food-hit', 'apple-hit', 'watermelon-hit'].map(name => ({ __uuid__: art(name), __expectedType__: 'cc.SpriteFrame' })),
     wall: ref(wall), flag: ref(flag), blades: blades.map(ref),
@@ -97,6 +98,10 @@ export function buildKnifeClimbScene() {
   });
   objects[1]._globals = ref(appendSceneGlobals(duck, objects));
   fitFeedResultOverlay(objects, SCENE);
+  objects[controller].wallImpactAudio = ref(author.component(wall, 'cc.AudioSource', {
+    _clip: { __uuid__: resUuid('veggieSliceFeed/chop.wav'), __expectedType__: 'cc.AudioClip' },
+    _volume: 1, _loop: false, _playOnAwake: false,
+  }));
   return objects;
 }
 

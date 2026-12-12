@@ -803,7 +803,7 @@ export class juggleBallGameScene extends Component {
       Math.min(MAX_HORIZONTAL_SPEED, nextHorizontalSpeed),
     );
     AudioManager.playEffect(soundName.pingPongHit);
-    SdkUtils.vibrateShort();
+    if (!this.appHidden) SdkUtils.vibrateShort();
     this.pulsePaddle();
     this.updateLabels("");
 

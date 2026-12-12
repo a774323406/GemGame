@@ -119,7 +119,8 @@ async function main() {
     const { fitFeedResultOverlay, appendSceneGlobals } = await import('./feed_result_layout.mjs');
     const names = ['JuggleBallGameScene',
       'FoodDeliveryFeedGameScene', 'DuckGrabFeedGameScene',
-      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene'];
+      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene',
+      'IceFishingFeedGameScene', 'ProduceRangeFeedGameScene', 'SpiceDuelFeedGameScene'];
     for (const name of names) {
       const data = JSON.parse(fs.readFileSync(`assets/gamescene/${name}.scene`, 'utf8'));
       const component = (node, type) => node._components.map(ref => data[ref.__id__]).find(x => x.__type__ === type);
@@ -189,6 +190,7 @@ async function main() {
       if (level) assert.equal(juggle.resolveEntryLevel(), level);
     }
     f.setState({ contentId: 'xx' });
+    assert.equal(config.isConfiguredFeedAcquisitionContentId('xx'), false);
     assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene', 'shared placeholder must not route');
     config.FEED_MARBLE_BOTTLE_CONTENT_ID = 'CONTENT_MARBLE_TEST';
     f.setState({ contentId: 'CONTENT_MARBLE_TEST' });
@@ -205,6 +207,17 @@ async function main() {
     config.FEED_SNACK_PINCH_CONTENT_ID = 'CONTENT_PINCH_TEST';
     f.setState({ contentId: 'CONTENT_PINCH_TEST' });
     assert.equal(loader.resolveFeedEntry().sceneName, 'SnackPinchFeedGameScene');
+    for (const [key, scene] of [
+      ['FEED_ICE_FISHING_CONTENT_ID', 'IceFishingFeedGameScene'],
+      ['FEED_PRODUCE_RANGE_CONTENT_ID', 'ProduceRangeFeedGameScene'],
+      ['FEED_SPICE_DUEL_CONTENT_ID', 'SpiceDuelFeedGameScene'],
+    ]) {
+      const contentId = config[key] === 'xx' ? 'CONTENT_TEST_' + key : config[key];
+      config[key] = contentId;
+      f.setState({ contentId });
+      assert(config.isConfiguredFeedAcquisitionContentId(contentId));
+      assert.equal(loader.resolveFeedEntry().sceneName, scene);
+    }
     f.setState({ contentId: 'unknown' }); assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene');
     f.setState({ mode: 'revisit', contentId: 'CONTENT14868790274' }); assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene');
   });

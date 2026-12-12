@@ -18,6 +18,9 @@ export const lobbyCardTitles = {
   OrbitPeelCard: '果皮转转削',
   VeggieSliceCard: '薄片小厨',
   SnackPinchCard: '点心捏捏铺',
+  SpiceDuelCard: '辣条对决',
+  ProduceRangeCard: '果蔬打靶摊',
+  IceFishingCard: '冰湖捕鱼',
 };
 
 const frame = file => `${JSON.parse(fs.readFileSync(`${file}.meta`)).uuid}@f9941`;

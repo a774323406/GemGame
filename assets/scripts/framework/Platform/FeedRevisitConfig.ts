@@ -139,6 +139,15 @@ export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "CONTENT17553720066";
 /** 点心捏捏铺推荐流方案，直接进入 SnackPinchFeedGameScene。 */
 export const FEED_SNACK_PINCH_CONTENT_ID: string = "CONTENT17553409794";
 
+/** 辣条对决推荐流方案，待配置 kdzzz 专属 ID。 */
+export const FEED_SPICE_DUEL_CONTENT_ID: string = "xx";
+
+/** 果蔬打靶摊推荐流方案，待配置 kdzzz 专属 ID。 */
+export const FEED_PRODUCE_RANGE_CONTENT_ID: string = "xx";
+
+/** 冰湖捕鱼推荐流方案，待配置 kdzzz 专属 ID。 */
+export const FEED_ICE_FISHING_CONTENT_ID: string = "xx";
+
 /** 正在使用的获客入口；供缺少渠道字段的推荐流预览识别，排除占位及已停用 ID。 */
 export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean {
   if (!contentId || contentId === "xx") return false;
@@ -158,6 +167,9 @@ export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean
     FEED_ORBIT_PEEL_CONTENT_ID,
     FEED_VEGGIE_SLICE_CONTENT_ID,
     FEED_SNACK_PINCH_CONTENT_ID,
+    FEED_SPICE_DUEL_CONTENT_ID,
+    FEED_PRODUCE_RANGE_CONTENT_ID,
+    FEED_ICE_FISHING_CONTENT_ID,
   ];
   return configuredIds.indexOf(contentId) >= 0;
 }

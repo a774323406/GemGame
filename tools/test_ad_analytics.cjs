@@ -104,6 +104,9 @@ async function main() {
       OrbitPeelFeedGameScene: '果皮转转削',
       VeggieSliceFeedGameScene: '薄片小厨',
       SnackPinchFeedGameScene: '点心捏捏铺',
+      SpiceDuelFeedGameScene: '辣条对决',
+      ProduceRangeFeedGameScene: '果蔬打靶摊',
+      IceFishingFeedGameScene: '冰湖捕鱼',
     };
     const sceneNames = Object.values(f.load('framework/GameSceneBundle.ts').GameSceneName);
     assert.deepEqual(sceneNames.sort(), Object.keys(cases).sort(), 'new scenes need an analytics name');

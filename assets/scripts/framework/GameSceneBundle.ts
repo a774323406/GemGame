@@ -20,6 +20,9 @@ export enum GameSceneName {
   OrbitPeelFeedGame = "OrbitPeelFeedGameScene",
   VeggieSliceFeedGame = "VeggieSliceFeedGameScene",
   SnackPinchFeedGame = "SnackPinchFeedGameScene",
+  SpiceDuelFeedGame = "SpiceDuelFeedGameScene",
+  ProduceRangeFeedGame = "ProduceRangeFeedGameScene",
+  IceFishingFeedGame = "IceFishingFeedGameScene",
 }
 
 const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
@@ -38,6 +41,9 @@ const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
   [GameSceneName.OrbitPeelFeedGame]: "43584f61-2d60-571c-a242-558023928b11",
   [GameSceneName.VeggieSliceFeedGame]: "b057e158-011b-5907-afe6-b979747cf6a2",
   [GameSceneName.SnackPinchFeedGame]: "71bacfbf-845e-5dc7-a901-026372e9038d",
+  [GameSceneName.SpiceDuelFeedGame]: "0c79c729-8cb0-5511-a2c3-3aab35dc6a45",
+  [GameSceneName.ProduceRangeFeedGame]: "6a04d20b-9b8e-5c9e-a075-8788b1083318",
+  [GameSceneName.IceFishingFeedGame]: "cdecaf21-0ff3-53a5-a844-d0e1450f451b",
 };
 
 /**
@@ -55,7 +61,10 @@ export class GameSceneBundle {
     await ResourceManager.ins.loadBundle(GAME_SCENE_BUNDLE);
   }
 
-  public static async loadScene(sceneName: GameSceneName): Promise<void> {
+  public static async loadScene(
+    sceneName: GameSceneName,
+    beforeLaunch?: () => Promise<void>,
+  ): Promise<void> {
     if (this.isLoadingScene) return;
     this.loadingScene = true;
 
@@ -94,6 +103,9 @@ export class GameSceneBundle {
           }
         }
       }
+
+      // 所有加载路径到这里都已拿到 SceneAsset，启动页可以收尾。
+      if (beforeLaunch) await beforeLaunch();
 
       // 仅标记下一帧的场景提交，不等待场景回调、不暂停引擎。
       this.sceneLaunchPending = true;

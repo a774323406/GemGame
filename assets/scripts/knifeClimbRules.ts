@@ -33,6 +33,7 @@ export class KnifeClimbRound {
     landed = 1;
     timeLeft = ACTION_SECONDS;
     speedMultiplier = 1;
+    private checkpointLaunchPending = true;
     private finishAge = 0;
     private fired = 1;
     readonly stage: typeof KNIFE_STAGES[number];
@@ -42,7 +43,7 @@ export class KnifeClimbRound {
     lockedCount = 1;
     hitBladeIndex = -1;
 
-    constructor(readonly stageNumber = 1) {
+    constructor(readonly stageNumber = 1, private readonly onImpact?: (kind: 'wall' | 'bounce') => void) {
         const stage = KNIFE_STAGES[stageNumber - 1];
         if (!stage) throw new RangeError(`Invalid knife climb stage: ${stageNumber}`);
         this.stage = stage;
@@ -78,6 +79,7 @@ export class KnifeClimbRound {
         this.foodX = FOOD_X;
         this.foodY = bladeY(this.landed - 1);
         this.velocityY = BOUNCE_SPEED;
+        this.checkpointLaunchPending = true;
         this.fired = this.landed;
         this.lockedCount = this.landed;
         this.blades.forEach((blade, index) => {
@@ -120,24 +122,34 @@ export class KnifeClimbRound {
 
     advanceHitBlade(dt: number): void {
         if (this.hitBladeIndex < 0) return;
-        const blade = this.blades[this.hitBladeIndex];
-        blade.x = Math.max(EXTENDED_X, blade.x - BLADE_SPEED * dt);
+        if (this.slideToWall(this.blades[this.hitBladeIndex], dt)) this.onImpact?.('wall');
+    }
+
+    private slideToWall(blade: ClimbBlade, dt: number): boolean {
+        if (blade.x === EXTENDED_X) return false;
+        blade.x -= BLADE_SPEED * dt;
+        if (blade.x > EXTENDED_X + 1e-8) return false;
+        blade.x = EXTENDED_X;
+        return true;
     }
 
     private advanceBlades(dt: number): void {
         for (let i = 0; i < this.fired; i++) {
             const blade = this.blades[i];
-            if (blade.state !== 'sliding') continue;
-            blade.x = Math.max(EXTENDED_X, blade.x - BLADE_SPEED * dt);
-            if (blade.x <= EXTENDED_X + 1e-8) {
-                blade.x = EXTENDED_X;
+            if (blade.state === 'sliding' && this.slideToWall(blade, dt)) {
                 blade.state = 'locked';
                 this.lockedCount++;
+                this.onImpact?.('wall');
             }
         }
     }
 
     private move(dt: number): void {
+        // A new stage or a revive launches directly from a blade without a landing collision.
+        if (this.checkpointLaunchPending) {
+            this.checkpointLaunchPending = false;
+            this.onImpact?.('bounce');
+        }
         const oldY = this.foodY;
         this.foodY += this.velocityY * dt - .5 * GRAVITY * dt * dt;
         this.velocityY -= GRAVITY * dt;
@@ -176,6 +188,7 @@ export class KnifeClimbRound {
             this.velocityY = FINISH_SPEED;
             this.finishAge = 0;
         }
+        this.onImpact?.('bounce');
     }
 
     private finishHop(dt: number): void {

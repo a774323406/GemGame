@@ -1,4 +1,4 @@
-import { _decorator, Button, Component, Game, game, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, view, Widget } from 'cc';
+import { _decorator, AudioSource, Button, Component, Game, game, Label, Node, ResolutionPolicy, Sprite, SpriteFrame, view, Widget } from 'cc';
 import AudioManager from './framework/AudioManager';
 import { GameSceneBundle, GameSceneName } from './framework/GameSceneBundle';
 import { adc } from './framework/Platform/ADController';
@@ -21,6 +21,7 @@ export class knifeClimbFeedGameScene extends Component {
     @property(Node) world: Node = null;
     @property(Node) flag: Node = null;
     @property(Node) wall: Node = null;
+    @property(AudioSource) wallImpactAudio: AudioSource = null;
     @property(Node) startHint: Node = null;
     @property(Node) hud: Node = null;
     @property(Node) resultOverlay: Node = null;
@@ -189,10 +190,7 @@ export class knifeClimbFeedGameScene extends Component {
         const lastLanded = this.round.landed;
         this.round.tick(step);
         this.render();
-        if (this.round.landed > lastLanded) {
-            AudioManager.playEffect(soundName.pingPongHit);
-            SdkUtils.vibrateShort();
-        }
+        if (this.round.landed > lastLanded) AudioManager.playEffect(soundName.pingPongHit);
         if (this.round.phase === 'success') {
             this.resultDelay = .4;
             AudioManager.playEffect(soundName.up);
@@ -266,7 +264,13 @@ export class knifeClimbFeedGameScene extends Component {
         this.serial++;
         this.resultDelay = 0;
         this.countdownLeft = 3;
-        this.round = new KnifeClimbRound(stageNumber);
+        this.round = new KnifeClimbRound(stageNumber, impact => {
+            if (!this.entered || this.exited) return;
+            SdkUtils.vibrateShort();
+            if (impact === 'wall' && this.wallImpactAudio?.clip && AudioManager.canPlaySound()) {
+                this.wallImpactAudio.playOneShot(this.wallImpactAudio.clip, .72);
+            }
+        });
         const characters = [this.food, this.apple, this.watermelon];
         this.character = characters[stageNumber - 1];
         this.characterSprite = this.character.getComponent(Sprite);

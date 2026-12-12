@@ -32,6 +32,9 @@ const AD_FEED_TYPES: Readonly<Record<string, string>> = {
   OrbitPeelFeedGameScene: "果皮转转削",
   VeggieSliceFeedGameScene: "薄片小厨",
   SnackPinchFeedGameScene: "点心捏捏铺",
+  SpiceDuelFeedGameScene: "辣条对决",
+  ProduceRangeFeedGameScene: "果蔬打靶摊",
+  IceFishingFeedGameScene: "冰湖捕鱼",
 };
 
 export class SdkUtils {

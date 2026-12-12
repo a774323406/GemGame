@@ -144,10 +144,7 @@ export class marbleBottleFeedGameScene extends Component {
             this.syncAudio(true);
             this.audioTouchRecovered = true;
         }
-        if (this.round.strike()) {
-            AudioManager.playEffect(soundName.pingPongHit);
-            SdkUtils.vibrateShort();
-        }
+        this.round.strike();
         this.render();
     }
 
@@ -208,7 +205,10 @@ export class marbleBottleFeedGameScene extends Component {
         this.resultDelay = 0;
         this.previewElapsed = 0;
         this.startedPlaying = this.entered && !this.exited;
-        this.round = new MarbleBottleRound();
+        this.round = new MarbleBottleRound(() => {
+            AudioManager.playEffect(soundName.pingPongHit);
+            SdkUtils.vibrateShort();
+        });
         this.round.startAtPreview(0);
         this.resultOverlay.active = false;
         this.exitOverlay.active = false;
