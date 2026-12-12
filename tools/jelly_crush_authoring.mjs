@@ -292,7 +292,7 @@ function refreshExistingJellyCrushCard(objects, cardId) {
 }
 
 export function appendJellyCrushCard(objects) {
-  const controller = objects.find(item => item?.gameList && item?.puzzleButton && item?.duckGrabButton);
+  const controller = objects.find(item => item?.gameList && item?.puzzleButton);
   if (!controller) throw new Error('NewMainScene controller is missing');
   const sourceCardId = objects[controller.puzzleButton.__id__].node.__id__;
   const contentId = objects[sourceCardId]._parent.__id__;

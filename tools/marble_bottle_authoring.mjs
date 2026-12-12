@@ -1,4 +1,4 @@
-import { lobbyCardTitles } from './lobby_card_style.mjs';
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
@@ -17,19 +17,19 @@ const component = (objects, node, type) => objects[node]._components.find(r => o
 const child = (objects, node, name) => objects[node]._children.find(r => objects[r.__id__]._name === name).__id__;
 
 export function buildMarbleBottleScene() {
-  const duck = readScene('DuckGrabFeedGameScene');
+  const base = readScene('BrickChopFeedGameScene');
   const food = readScene('FoodDeliveryFeedGameScene');
   const author = new SceneAuthor([], 'marbleBottle');
   const objects = author.objects;
-  author.add({ ...structuredClone(duck[0]), _name: SCENE });
-  author.add({ ...structuredClone(duck[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
+  author.add({ ...structuredClone(base[0]), _name: SCENE });
+  author.add({ ...structuredClone(base[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
   const screen = { w: 750, h: 1624 };
   const canvas = author.node('Canvas', 1, { ...screen, x: 375, y: 812 });
   author.widget(canvas, 45);
-  const camera = copySubtree(duck, author, canvas, 'Camera');
+  const camera = copySubtree(base, author, canvas, 'Camera');
   author.component(canvas, 'cc.Canvas', { _cameraComponent: component(objects, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
 
-  const background = author.sprite('Background', canvas, art('background'), screen);
+  const background = author.sprite('Background', canvas, frame('marbleBottleFeed/background.jpg'), screen);
   author.widget(background, 45);
   const surface = author.node('TapSurface', canvas, screen);
   author.widget(surface, 45);
@@ -43,7 +43,7 @@ export function buildMarbleBottleScene() {
 
   const hud = author.node('HUD', canvas, screen);
   author.widget(hud, 45);
-  const back = copySubtree(duck, author, hud, 'BackButton');
+  const back = copySubtree(base, author, hud, 'BackButton');
   const header = author.node('TopHUD', hud, { w: 510, h: 152, y: 642 });
   author.widget(header, 17, { _top: 94 });
   const plaque = author.sprite('TitlePlaque', header, frame('newMain/card_title_blank.png'), { y: 38, w: 340, h: 83 });
@@ -55,12 +55,18 @@ export function buildMarbleBottleScene() {
   objects[slow]._lpos = vec(0, -648);
   author.widget(slow, 20, { _bottom: 100 });
 
-  const result = copySubtree(duck, author, canvas, 'ResultOverlay');
+  const result = copySubtree(base, author, canvas, 'ResultOverlay');
   const panel = child(objects, result, 'ResultPanel');
   const resultLabel = name => component(objects, child(objects, panel, name), 'cc.Label');
   objects[resultLabel('Kicker').__id__]._string = '弹珠入瓶';
   objects[resultLabel('ResultDetail').__id__]._string = '本次入瓶 0/10';
-  const pause = copySubtree(duck, author, canvas, 'ExitConfirmation');
+  const replayCaption = child(objects, child(objects, panel, 'ReplayButton'), 'Caption');
+  objects[component(objects, replayCaption, 'cc.Label').__id__]._string = '再玩一次';
+  const pause = copySubtree(base, author, canvas, 'ExitConfirmation');
+  for (const name of ['ContinueButton', 'ExitButton']) {
+    const caption = child(objects, child(objects, pause, name), 'Caption');
+    Object.assign(objects[component(objects, caption, 'cc.UITransform').__id__]._contentSize, { width: 420, height: 90 });
+  }
   const button = (parent, name) => component(objects, child(objects, parent, name), 'cc.Button');
   author.component(canvas, compressUuid(uuid('marbleBottleFeedGameScene.ts')), {
     surface: ref(surface), cue: ref(cue), bottle: ref(bottle), balls: balls.map(ref), hud: ref(hud),
@@ -70,30 +76,11 @@ export function buildMarbleBottleScene() {
     replayButton: button(panel, 'ReplayButton'), homeButton: button(panel, 'HomeButton'),
     continueButton: button(pause, 'ContinueButton'), exitButton: button(pause, 'ExitButton'),
   });
-  objects[1]._globals = ref(appendSceneGlobals(duck, objects));
+  objects[1]._globals = ref(appendSceneGlobals(base, objects));
   fitFeedResultOverlay(objects, SCENE);
   return objects;
 }
 
 export function appendMarbleBottleCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[objects[controller.puzzleButton.__id__].node.__id__]._parent.__id__;
-  const children = objects[content]._children;
-  const existing = children.find(r => objects[r.__id__]._name === 'MarbleBottleCard');
-  if (existing) {
-    controller.marbleBottleButton = component(objects, existing.__id__, 'cc.Button');
-    return;
-  }
-  const author = new SceneAuthor(objects, 'marbleBottleLobby');
-  const index = children.length;
-  const card = copySubtree(objects, author, content, 'TruckStackCard');
-  objects[card]._name = 'MarbleBottleCard';
-  objects[card]._lpos = vec(index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294);
-  const mask = child(objects, card, 'ArtworkMask');
-  const artNode = child(objects, mask, 'Artwork');
-  objects[component(objects, artNode, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview'), __expectedType__: 'cc.SpriteFrame' };
-  const titleNode = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, titleNode, 'cc.Label').__id__]._string = lobbyCardTitles.MarbleBottleCard;
-  controller.marbleBottleButton = component(objects, card, 'cc.Button');
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
+  appendPreviewLobbyCard(objects, 'marbleBottle', 'marbleBottleFeed/preview.jpg');
 }

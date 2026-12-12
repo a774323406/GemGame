@@ -10,7 +10,7 @@ export function ensureJugglePauseMenu(objects) {
   author.serial = objects.length;
   let overlay = objects.findIndex(item => item.__type__ === 'cc.Node' && item._name === 'ExitConfirmation');
   if (overlay < 0) {
-    const source = JSON.parse(fs.readFileSync('assets/gamescene/AirdropRescueFeedGameScene.scene', 'utf8'));
+    const source = JSON.parse(fs.readFileSync('assets/gamescene/RopeDuckFeedGameScene.scene', 'utf8'));
     overlay = copySubtree(source, author, canvas, 'ExitConfirmation');
   }
   objects[overlay]._active = false;

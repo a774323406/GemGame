@@ -29,7 +29,7 @@ function fixture() {
   let feedListener, firstTouches = 0;
   const animations = [];
   const game = new Emitter(), director = new Emitter();
-  let currentScene = { name: 'DuckGrabFeedGameScene', isValid: true };
+  let currentScene = { name: 'BrickChopFeedGameScene', isValid: true };
   director.getScene = () => currentScene;
   const audio = new Proxy({}, { get: () => () => {} });
   const cc = {
@@ -118,9 +118,10 @@ async function main() {
   test('all remaining result overlays/dims stretch to Canvas and block input', async () => {
     const { fitFeedResultOverlay, appendSceneGlobals } = await import('./feed_result_layout.mjs');
     const names = ['JuggleBallGameScene',
-      'FoodDeliveryFeedGameScene', 'DuckGrabFeedGameScene',
-      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene',
-      'IceFishingFeedGameScene', 'ProduceRangeFeedGameScene', 'SpiceDuelFeedGameScene'];
+      'FoodDeliveryFeedGameScene',
+      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene',
+      'IceFishingFeedGameScene', 'ProduceRangeFeedGameScene', 'SpiceDuelFeedGameScene', 'FruitDartFeedGameScene',
+      'MeadowScopeFeedGameScene', 'RhythmHammerFeedGameScene'];
     for (const name of names) {
       const data = JSON.parse(fs.readFileSync(`assets/gamescene/${name}.scene`, 'utf8'));
       const component = (node, type) => node._components.map(ref => data[ref.__id__]).find(x => x.__type__ === type);
@@ -162,30 +163,36 @@ async function main() {
       [config.FEED_JUGGLE_LEVEL2_CONTENT_ID, 'JuggleBallGameScene', 2],
       [config.FEED_PUZZLE_LEVEL1_CONTENT_ID, 'GameScene'],
       [config.FEED_FOOD_DELIVERY_CONTENT_ID, 'FoodDeliveryFeedGameScene'],
-      [config.FEED_DUCK_GRAB_CONTENT_ID, 'DuckGrabFeedGameScene'],
       [config.FEED_BRICK_CHOP_CONTENT_ID, 'BrickChopFeedGameScene'],
       [config.FEED_ROPE_DUCK_CONTENT_ID, 'RopeDuckFeedGameScene'],
-      [config.FEED_TRUCK_STACK_CONTENT_ID, 'TruckStackFeedGameScene'],
       [config.FEED_JELLY_CRUSH_CONTENT_ID, 'JellyCrushFeedGameScene'],
-      [config.FEED_AIRDROP_RESCUE_CONTENT_ID, 'AirdropRescueFeedGameScene'],
       [config.FEED_MARBLE_BOTTLE_CONTENT_ID, 'MarbleBottleFeedGameScene'],
       [config.FEED_ORBIT_PEEL_CONTENT_ID, 'OrbitPeelFeedGameScene'],
       [config.FEED_VEGGIE_SLICE_CONTENT_ID, 'VeggieSliceFeedGameScene'],
       [config.FEED_SNACK_PINCH_CONTENT_ID, 'SnackPinchFeedGameScene'],
       [config.FEED_KNIFE_CLIMB_CONTENT_ID, 'KnifeClimbFeedGameScene'],
+      [config.FEED_RHYTHM_HAMMER_CONTENT_ID, 'RhythmHammerFeedGameScene'],
+      [config.FEED_MEADOW_SCOPE_CONTENT_ID, 'MeadowScopeFeedGameScene'],
+      [config.FEED_FRUIT_DART_CONTENT_ID, 'FruitDartFeedGameScene'],
       ['CONTENT16082560258', 'NewMainScene'],
       ['CONTENT14860954626', 'NewMainScene'],
     ];
     // Replaced primary and extra IDs must no longer launch the retired entry.
     for (const contentId of [
+      'CONTENT17489819906','CONTENT17539465474','CONTENT17554025474','CONTENT17553720066','CONTENT17553409794',
+      'CONTENT16964270594','CONTENT17318860802','CONTENT17597184258','CONTENT17584441090','CONTENT17584441346',
+      'CONTENT16964270338','CONTENT17505945858','CONTENT17525452802',
       'CONTENT14960528898','CONTENT15271990018','CONTENT15383250178',
       'CONTENT15252968962','CONTENT15773045506','CONTENT15218705666',
       'CONTENT15687335682','CONTENT15441408514','CONTENT15644009218',
       'CONTENT15740648962','CONTENT15740674562',
       'CONTENT16249041666','CONTENT15825828354','CONTENT15960888834','CONTENT15936572162','CONTENT15897954818','CONTENT15927306754','CONTENT15927307010','CONTENT15825829378',
       'CONTENT15981329666','CONTENT16249091586','CONTENT16277328898','CONTENT16248468738','CONTENT16072604162',
-    ]) cases.push([contentId, 'NewMainScene']);
+    ]) {
+      cases.push([contentId, 'NewMainScene']);
+    }
     for (const [contentId, scene, level] of cases) {
+      assert.equal(config.isConfiguredFeedAcquisitionContentId(contentId), scene !== 'NewMainScene', contentId);
       f.setState({ contentId }); assert.equal(loader.resolveFeedEntry().sceneName, scene, contentId);
       if (level) assert.equal(juggle.resolveEntryLevel(), level);
     }

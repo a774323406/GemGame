@@ -28,14 +28,4 @@ export function fitFeedScreenControls(objects, sceneName) {
   }
  }
  if(sceneName==='JellyCrushFeedGameScene')anchor('BackButton',9,{_top:105,_left:24},true);
- if(sceneName==='AirdropRescueFeedGameScene') {
-  const back=find('BackButton'),hud=find('HUD');
-  // Keep the return button under HUD so pause/results hide it with the other controls.
-  if(back>=0&&hud>=0&&objects[back]._parent.__id__!==hud) {
-   const old=objects[back]._parent.__id__;
-   objects[old]._children=objects[old]._children.filter(r=>r.__id__!==back);
-   objects[hud]._children.push(ref(back));objects[back]._parent=ref(hud);
-  }
-  anchor('BackButton',9,{_top:80,_left:24});
- }
 }

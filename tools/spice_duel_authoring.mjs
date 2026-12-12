@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
-import { lobbyCardTitles } from './lobby_card_style.mjs';
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 
 export const SCENE = 'SpiceDuelFeedGameScene';
 export const SCENE_UUID = '0c79c729-8cb0-5511-a2c3-3aab35dc6a45';
@@ -12,15 +12,15 @@ const component = (o, id, type) => o[id]._components.find(r => o[r.__id__].__typ
 const child = (o, id, name) => o[id]._children.find(r => o[r.__id__]._name === name).__id__;
 
 export function buildSpiceDuelScene() {
-  const duck = read('assets/gamescene/DuckGrabFeedGameScene.scene');
-  const airdrop = read('assets/gamescene/AirdropRescueFeedGameScene.scene');
+  const base = read('assets/gamescene/MarbleBottleFeedGameScene.scene');
+  const resultSource = read('assets/gamescene/RopeDuckFeedGameScene.scene');
   const a = new SceneAuthor([], 'spiceDuel'), o = a.objects;
-  a.add({ ...structuredClone(duck[0]), _name: SCENE });
-  a.add({ ...structuredClone(duck[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
+  a.add({ ...structuredClone(base[0]), _name: SCENE });
+  a.add({ ...structuredClone(base[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
   const screen = { w: 750, h: 1624 };
   const canvas = a.node('Canvas', 1, { ...screen, x: 375, y: 812 });
   a.widget(canvas, 45);
-  const camera = copySubtree(duck, a, canvas, 'Camera');
+  const camera = copySubtree(base, a, canvas, 'Camera');
   a.component(canvas, 'cc.Canvas', { _cameraComponent: component(o, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
   const counter = a.sprite('SnackCounter', canvas, art('counter.jpg'), screen);
   a.widget(counter, 45);
@@ -78,7 +78,7 @@ export function buildSpiceDuelScene() {
   a.widget(hud, 45);
   const ink = rgba(52, 44, 40), cream = rgba(255, 252, 237);
   const label = (name, parent, text, opts) => a.label(name, parent, text, { color: ink, outline: false, ...opts });
-  const back = copySubtree(duck, a, hud, 'BackButton');
+  const back = copySubtree(base, a, hud, 'BackButton');
   const rule = label('Rule', hud, '拿到最后一根辣条就赢', { y: 400, w: 665, h: 69, size: 40 });
   a.widget(rule.node, 18, { _verticalCenter: .25, _isAbsVerticalCenter: false });
   const controls = a.node('TakeControls', hud, { w: 180, h: 264, x: 256, y: -209 });
@@ -93,7 +93,7 @@ export function buildSpiceDuelScene() {
     takeButtons.push(ref(a.button(button)));
   }
 
-  const stepUndo = copySubtree(duck, a, hud, 'SlowdownButton');
+  const stepUndo = copySubtree(base, a, hud, 'SlowdownButton');
   o[stepUndo]._name = 'StepUndoButton';
   o[component(o, stepUndo, 'cc.Sprite').__id__]._spriteFrame.__uuid__ = art('step-undo.png');
   const caption = child(o, stepUndo, 'Label');
@@ -112,7 +112,7 @@ export function buildSpiceDuelScene() {
   o[stepUndoButton]._interactable = false;
   o[stepUndoOpacity]._opacity = 145;
 
-  const result = copySubtree(airdrop, a, canvas, 'ResultOverlay');
+  const result = copySubtree(resultSource, a, canvas, 'ResultOverlay');
   const panel = child(o, result, 'ResultPanel');
   const resultLabel = name => component(o, child(o, panel, name), 'cc.Label');
   const button = node => component(o, node, 'cc.Button');
@@ -121,8 +121,8 @@ export function buildSpiceDuelScene() {
   o[resultLabel('Kicker').__id__]._string = '辣条对决';
   o[resultLabel('ResultTitle').__id__]._string = '挑战成功';
   o[resultLabel('ResultDetail').__id__]._string = '你拿到了最后一根辣条';
-  const pause = copySubtree(duck, a, canvas, 'ExitConfirmation');
-  const pauseBack = copySubtree(duck, a, pause, 'BackButton');
+  const pause = copySubtree(base, a, canvas, 'ExitConfirmation');
+  const pauseBack = copySubtree(base, a, pause, 'BackButton');
   o[pauseBack]._name = 'PauseBackButton';
   const script = read('assets/scripts/spiceDuelFeedGameScene.ts.meta').uuid;
   a.component(canvas, compressUuid(script), {
@@ -135,30 +135,11 @@ export function buildSpiceDuelScene() {
     replayButton: button(child(o, panel, 'ReplayButton')), homeButton: button(child(o, panel, 'HomeButton')),
     winDetail: '你拿到了最后一根辣条', loseDetail: '机械手拿到了最后一根辣条',
   });
-  o[1]._globals = ref(appendSceneGlobals(duck, o));
+  o[1]._globals = ref(appendSceneGlobals(base, o));
   fitFeedResultOverlay(o, SCENE);
   return o;
 }
 
-export function appendSpiceDuelCard(o) {
-  const controller = o.find(item => item.gameList && item.puzzleButton);
-  const contentId = o[controller.gameList.__id__]._content.__id__;
-  const children = o[contentId]._children;
-  let card = children.find(r => o[r.__id__]._name === 'SpiceDuelCard')?.__id__;
-  const layout = o[component(o, contentId, 'cc.Layout').__id__];
-  const rowHeight = layout._cellSize.height + layout._spacingY;
-  if (card === undefined) {
-    const first = o[children[0].__id__]._lpos, index = children.length;
-    card = copySubtree(o, new SceneAuthor(o, 'spiceDuelLobby'), contentId, 'TruckStackCard');
-    o[card]._name = 'SpiceDuelCard';
-    o[card]._lpos = vec(first.x + index % layout._constraintNum * (layout._cellSize.width + layout._spacingX),
-      first.y - Math.floor(index / layout._constraintNum) * rowHeight);
-  }
-  const artNode = child(o, child(o, card, 'ArtworkMask'), 'Artwork');
-  o[component(o, artNode, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview.jpg'), __expectedType__: 'cc.SpriteFrame' };
-  const titleNode = child(o, child(o, card, 'TitlePlaque'), 'GameName');
-  o[component(o, titleNode, 'cc.Label').__id__]._string = lobbyCardTitles.SpiceDuelCard;
-  controller.spiceDuelButton = component(o, card, 'cc.Button');
-  o[component(o, contentId, 'cc.UITransform').__id__]._contentSize.height =
-    layout._paddingTop + Math.ceil(children.length / layout._constraintNum) * rowHeight - layout._spacingY + layout._paddingBottom;
+export function appendSpiceDuelCard(objects) {
+  appendPreviewLobbyCard(objects, 'spiceDuel', 'spiceDuelFeed/preview.jpg');
 }

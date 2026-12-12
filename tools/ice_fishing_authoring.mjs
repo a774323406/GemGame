@@ -1,3 +1,4 @@
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
@@ -29,15 +30,15 @@ const schools = [
 ];
 
 export function buildIceFishingScene() {
-  const duck = read('gamescene/DuckGrabFeedGameScene.scene');
+  const base = read('gamescene/MarbleBottleFeedGameScene.scene');
   const author = new SceneAuthor([], 'iceFishing');
   const objects = author.objects;
-  author.add({ ...structuredClone(duck[0]), _name: SCENE });
-  author.add({ ...structuredClone(duck[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
+  author.add({ ...structuredClone(base[0]), _name: SCENE });
+  author.add({ ...structuredClone(base[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
   const screen = { w: 750, h: 1624 };
   const canvas = author.node('Canvas', 1, { ...screen, x: screen.w / 2, y: screen.h / 2 });
   author.widget(canvas, 45);
-  const camera = copySubtree(duck, author, canvas, 'Camera');
+  const camera = copySubtree(base, author, canvas, 'Camera');
   const comp = (node, type) => component(objects, node, type);
   author.component(canvas, 'cc.Canvas', { _cameraComponent: comp(camera, 'cc.Camera'), _alignCanvasWithScreen: true });
   const sfx = author.component(canvas, 'cc.AudioSource', { _clip: null, _volume: 1, _loop: false, _playOnAwake: false });
@@ -81,7 +82,7 @@ export function buildIceFishingScene() {
   const headerY = screen.h / 2 - 143;
   const stage = label('Stage', hud, '第1关', { y: headerY, w: 296, h: 82, size: 54, outlineWidth: 6 });
   author.widget(stage.node, 17, { _top: 102 });
-  const back = copySubtree(duck, author, hud, 'BackButton');
+  const back = copySubtree(base, author, hud, 'BackButton');
   objects[back]._lpos = vec(-313, headerY);
 
   const shoreScore = author.node('ShoreScore', hud, { x: -267, y: .222 * screen.h, w: 164, h: 110 });
@@ -129,7 +130,7 @@ export function buildIceFishingScene() {
     y: headerY - 62, w: 260, h: 42, size: 27, outlineColor: ink, outlineWidth: 3,
   });
   author.widget(hint.node, 17, { _top: 184 });
-  const slow = copySubtree(duck, author, hud, 'SlowdownButton');
+  const slow = copySubtree(base, author, hud, 'SlowdownButton');
   objects[slow]._lpos = vec(0, -screen.h / 2 + 144);
   Object.assign(objects[comp(slow, 'cc.Widget').__id__], { _alignFlags: 20, _bottom: 80 });
   const slowCaption = child(objects, slow, 'Label');
@@ -147,7 +148,7 @@ export function buildIceFishingScene() {
   objects[comp(child(objects, revive, 'Caption'), 'cc.Label').__id__]._string = '复活 +2叉';
   objects[next]._active = true;
   objects[revive]._active = false;
-  const pause = copySubtree(duck, author, canvas, 'ExitConfirmation');
+  const pause = copySubtree(base, author, canvas, 'ExitConfirmation');
   const button = node => comp(node, 'cc.Button');
   const clips = ['cast.wav', 'catch.wav', 'haul.wav'].map(name => ({ __uuid__: uuid(name), __expectedType__: 'cc.AudioClip' }));
   author.component(canvas, compressUuid(uuid('iceFishingFeedGameScene.ts')), {
@@ -159,35 +160,11 @@ export function buildIceFishingScene() {
     nextButton: button(next), reviveButton: button(revive), replayButton: button(child(objects, panel, 'ReplayButton')),
     homeButton: button(child(objects, panel, 'HomeButton')), sfx: ref(sfx), clips,
   });
-  objects[1]._globals = ref(appendSceneGlobals(duck, objects));
+  objects[1]._globals = ref(appendSceneGlobals(base, objects));
   fitFeedResultOverlay(objects, SCENE);
   return objects;
 }
 
 export function appendIceFishingCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[controller.gameList.__id__]._content.__id__;
-  const children = objects[content]._children;
-  const layout = objects[component(objects, content, 'cc.Layout').__id__];
-  const rowHeight = layout._cellSize.height + layout._spacingY;
-  let card = children.find(r => objects[r.__id__]._name === 'IceFishingCard')?.__id__;
-  if (card === undefined) {
-    const index = children.length;
-    const origin = objects[children[0].__id__]._lpos;
-    const author = new SceneAuthor(objects, 'iceFishingLobby');
-    card = copySubtree(objects, author, content, 'TruckStackCard');
-    objects[card]._name = 'IceFishingCard';
-    objects[card]._lpos = vec(
-      origin.x + (index % layout._constraintNum) * (layout._cellSize.width + layout._spacingX),
-      origin.y - Math.floor(index / layout._constraintNum) * rowHeight,
-    );
-  }
-  const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
-  objects[component(objects, artwork, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview.jpg'), __expectedType__: 'cc.SpriteFrame' };
-  const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, title, 'cc.Label').__id__]._string = gameTitle;
-  controller.iceFishingButton = component(objects, card, 'cc.Button');
-  const rows = Math.ceil(children.length / layout._constraintNum);
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height =
-    layout._paddingTop + rows * rowHeight - layout._spacingY + layout._paddingBottom;
+  appendPreviewLobbyCard(objects, 'iceFishing', 'iceFishingFeed/preview.jpg');
 }

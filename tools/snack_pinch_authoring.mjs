@@ -1,7 +1,7 @@
-import { lobbyCardTitles } from './lobby_card_style.mjs';
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
+import { SceneAuthor, compressUuid, copySubtree, ref, rgba } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
 
 export const SCENE = 'SnackPinchFeedGameScene';
@@ -32,15 +32,15 @@ export const pinchAudio = {
 };
 
 export function buildSnackPinchScene() {
-  const duck = readScene('DuckGrabFeedGameScene');
+  const base = readScene('MarbleBottleFeedGameScene');
   const author = new SceneAuthor([], 'snackPinch');
   const objects = author.objects;
-  author.add({ ...structuredClone(duck[0]), _name: SCENE });
-  author.add({ ...structuredClone(duck[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
+  author.add({ ...structuredClone(base[0]), _name: SCENE });
+  author.add({ ...structuredClone(base[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
   const screen = { w: 750, h: 1624 };
   const canvas = author.node('Canvas', 1, { ...screen, x: 375, y: 812 });
   author.widget(canvas, 45);
-  const camera = copySubtree(duck, author, canvas, 'Camera');
+  const camera = copySubtree(base, author, canvas, 'Camera');
   author.component(canvas, 'cc.Canvas', { _cameraComponent: component(objects, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
   author.component(canvas, 'cc.AudioSource', { _clip: null, _loop: false, _playOnAwake: false, _volume: 1 });
 
@@ -88,7 +88,7 @@ export function buildSnackPinchScene() {
   for (const x of [-175, 175]) {
     plate(x < 0 ? 'LeftStud' : 'RightStud', shop, gold, { x, w: 10, h: 10 });
   }
-  const back = copySubtree(duck, author, hud, 'BackButton');
+  const back = copySubtree(base, author, hud, 'BackButton');
 
   const displayLabels = author.node('CounterLabels', hud, displaySize);
   author.widget(displayLabels, 18, displayAnchor);
@@ -119,14 +119,14 @@ export function buildSnackPinchScene() {
   print('FinishCaption', finish, '完成', { w: 180, h: 60, size: 37, color: paper });
   const finishButton = author.button(finish);
 
-  const result = copySubtree(duck, author, canvas, 'ResultOverlay');
+  const result = copySubtree(base, author, canvas, 'ResultOverlay');
   const panel = child(objects, result, 'ResultPanel');
   const label = (parent, name) => component(objects, child(objects, parent, name), 'cc.Label');
   objects[label(panel, 'Kicker').__id__]._string = '点心捏捏铺';
   objects[label(panel, 'ResultTitle').__id__]._string = '挑战成功';
   objects[label(panel, 'ResultDetail').__id__]._string = '五款点心都捏好了！';
   objects[label(child(objects, panel, 'ReplayButton'), 'Caption').__id__]._string = '再捏一次';
-  const pause = copySubtree(duck, author, canvas, 'ExitConfirmation');
+  const pause = copySubtree(base, author, canvas, 'ExitConfirmation');
   const button = (parent, name) => component(objects, child(objects, parent, name), 'cc.Button');
   const spriteFrame = filename => ({ __uuid__: art(filename), __expectedType__: 'cc.SpriteFrame' });
   author.component(canvas, compressUuid(uuid('snackPinchFeedGameScene.ts')), {
@@ -142,29 +142,11 @@ export function buildSnackPinchScene() {
     replayButton: button(panel, 'ReplayButton'), homeButton: button(panel, 'HomeButton'),
     exitOverlay: ref(pause), continueButton: button(pause, 'ContinueButton'), exitButton: button(pause, 'ExitButton'),
   });
-  objects[1]._globals = ref(appendSceneGlobals(duck, objects));
+  objects[1]._globals = ref(appendSceneGlobals(base, objects));
   fitFeedResultOverlay(objects, SCENE);
   return objects;
 }
 
 export function appendSnackPinchCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[objects[controller.puzzleButton.__id__].node.__id__]._parent.__id__;
-  const children = objects[content]._children;
-  const existing = children.find(r => objects[r.__id__]._name === 'SnackPinchCard');
-  if (existing) {
-    controller.snackPinchButton = component(objects, existing.__id__, 'cc.Button');
-    return;
-  }
-  const author = new SceneAuthor(objects, 'snackPinchLobby');
-  const index = children.length;
-  const card = copySubtree(objects, author, content, 'TruckStackCard');
-  objects[card]._name = 'SnackPinchCard';
-  objects[card]._lpos = vec(index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294);
-  const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
-  objects[component(objects, artwork, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview.jpg'), __expectedType__: 'cc.SpriteFrame' };
-  const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, title, 'cc.Label').__id__]._string = lobbyCardTitles.SnackPinchCard;
-  controller.snackPinchButton = component(objects, card, 'cc.Button');
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
+  appendPreviewLobbyCard(objects, 'snackPinch', 'snackPinchFeed/preview.jpg');
 }

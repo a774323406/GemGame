@@ -1,4 +1,4 @@
-import { lobbyCardTitles } from './lobby_card_style.mjs';
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
@@ -19,18 +19,18 @@ const component = (objects, node, type) => objects[node]._components.find(r => o
 const child = (objects, node, name) => objects[node]._children.find(r => objects[r.__id__]._name === name).__id__;
 
 export function buildKnifeClimbScene() {
-  const duck = readScene('DuckGrabFeedGameScene');
+  const base = readScene('MarbleBottleFeedGameScene');
   const author = new SceneAuthor([], 'knifeClimb');
   const objects = author.objects;
-  author.add({ ...structuredClone(duck[0]), _name: SCENE });
-  author.add({ ...structuredClone(duck[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
+  author.add({ ...structuredClone(base[0]), _name: SCENE });
+  author.add({ ...structuredClone(base[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
   const screen = { w: 750, h: 1624 };
   const canvas = author.node('Canvas', 1, { ...screen, x: 375, y: 812 });
   author.widget(canvas, 45);
-  const camera = copySubtree(duck, author, canvas, 'Camera');
+  const camera = copySubtree(base, author, canvas, 'Camera');
   author.component(canvas, 'cc.Canvas', { _cameraComponent: component(objects, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
 
-  const background = author.sprite('Background', canvas, art('background'), screen);
+  const background = author.sprite('Background', canvas, frame('knifeClimbFeed/background.jpg'), screen);
   author.widget(background, 45);
   const surface = author.node('TapSurface', canvas, screen);
   author.widget(surface, 45);
@@ -58,7 +58,7 @@ export function buildKnifeClimbScene() {
 
   const hud = author.node('HUD', canvas, screen);
   author.widget(hud, 45);
-  const back = copySubtree(duck, author, hud, 'BackButton');
+  const back = copySubtree(base, author, hud, 'BackButton');
   const header = author.node('TopHUD', hud, { w: 460, h: 148, y: 650 });
   author.widget(header, 17, { _top: 88 });
   const plaque = author.sprite('TitlePlaque', header, frame('juggleBallGame/title-plaque.png'), { y: 34, w: 430, h: 100 });
@@ -84,7 +84,7 @@ export function buildKnifeClimbScene() {
   const next = author.sprite('NextButton', panel, frame('feedResult/button-green.png'), { y: -180, w: 470, h: 138, active: false });
   author.label('Caption', next, '下一关', { w: 390, h: 86, size: 52 });
   const nextButton = author.button(next);
-  const pause = copySubtree(duck, author, canvas, 'ExitConfirmation');
+  const pause = copySubtree(base, author, canvas, 'ExitConfirmation');
   const button = (parent, name) => component(objects, child(objects, parent, name), 'cc.Button');
   const controller = author.component(canvas, compressUuid(uuid('knifeClimbFeedGameScene.ts')), {
     surface: ref(surface), world: ref(world), food: ref(food), apple: ref(apple), watermelon: ref(watermelon),
@@ -96,7 +96,7 @@ export function buildKnifeClimbScene() {
     nextButton: ref(nextButton), reviveButton: button(panel, 'ReviveButton'), replayButton: button(panel, 'ReplayButton'), homeButton: button(panel, 'HomeButton'),
     exitOverlay: ref(pause), continueButton: button(pause, 'ContinueButton'), exitButton: button(pause, 'ExitButton'),
   });
-  objects[1]._globals = ref(appendSceneGlobals(duck, objects));
+  objects[1]._globals = ref(appendSceneGlobals(base, objects));
   fitFeedResultOverlay(objects, SCENE);
   objects[controller].wallImpactAudio = ref(author.component(wall, 'cc.AudioSource', {
     _clip: { __uuid__: resUuid('veggieSliceFeed/chop.wav'), __expectedType__: 'cc.AudioClip' },
@@ -106,23 +106,5 @@ export function buildKnifeClimbScene() {
 }
 
 export function appendKnifeClimbCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[objects[controller.puzzleButton.__id__].node.__id__]._parent.__id__;
-  const children = objects[content]._children;
-  const existing = children.find(r => objects[r.__id__]._name === 'KnifeClimbCard');
-  if (existing) {
-    controller.knifeClimbButton = component(objects, existing.__id__, 'cc.Button');
-    return;
-  }
-  const author = new SceneAuthor(objects, 'knifeClimbLobby');
-  const index = children.length;
-  const card = copySubtree(objects, author, content, 'TruckStackCard');
-  objects[card]._name = 'KnifeClimbCard';
-  objects[card]._lpos = vec(index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294);
-  const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
-  objects[component(objects, artwork, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview'), __expectedType__: 'cc.SpriteFrame' };
-  const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, title, 'cc.Label').__id__]._string = lobbyCardTitles.KnifeClimbCard;
-  controller.knifeClimbButton = component(objects, card, 'cc.Button');
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
+  appendPreviewLobbyCard(objects, 'knifeClimb', 'knifeClimbFeed/preview.jpg');
 }

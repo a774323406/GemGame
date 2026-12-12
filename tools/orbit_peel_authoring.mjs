@@ -1,4 +1,4 @@
-import { lobbyCardTitles } from './lobby_card_style.mjs';
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
@@ -18,15 +18,15 @@ const component = (objects, node, type) => objects[node]._components.find(r => o
 const child = (objects, node, name) => objects[node]._children.find(r => objects[r.__id__]._name === name).__id__;
 
 export function buildOrbitPeelScene() {
-  const duck = readScene('DuckGrabFeedGameScene');
+  const base = readScene('MarbleBottleFeedGameScene');
   const author = new SceneAuthor([], 'orbitPeel');
   const objects = author.objects;
-  author.add({ ...structuredClone(duck[0]), _name: SCENE });
-  author.add({ ...structuredClone(duck[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
+  author.add({ ...structuredClone(base[0]), _name: SCENE });
+  author.add({ ...structuredClone(base[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
   const screen = { w: 750, h: 1624 };
   const canvas = author.node('Canvas', 1, { ...screen, x: 375, y: 812 });
   author.widget(canvas, 45);
-  const camera = copySubtree(duck, author, canvas, 'Camera');
+  const camera = copySubtree(base, author, canvas, 'Camera');
   author.component(canvas, 'cc.Canvas', { _cameraComponent: component(objects, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
 
   const background = author.sprite('KitchenCounter', canvas, art('background.jpg'), screen);
@@ -73,7 +73,7 @@ export function buildOrbitPeelScene() {
   });
   const score = print('Score', '得分 0', { x: 269, y: -93, w: 148, h: 44, size: 32, ax: 1, align: 2 });
   const combo = print('Combo', '', { x: 273, y: 33, w: 180, h: 36, size: 24, ax: 1, align: 2, color: tomatoInk, active: false });
-  const back = copySubtree(duck, author, hud, 'BackButton');
+  const back = copySubtree(base, author, hud, 'BackButton');
   const hint = author.node('OpeningHint', hud, { y: -463, w: 322, h: 54 });
   const hintOpacity = author.opacity(hint);
   const hintPlate = author.sprite('HintPlate', hint, frame('newMain/card_round.png'), { w: 322, h: 54, color: rgba(255, 244, 220) });
@@ -89,7 +89,7 @@ export function buildOrbitPeelScene() {
   const resultLabel = name => component(objects, child(objects, panel, name), 'cc.Label');
   objects[resultLabel('Kicker').__id__]._string = '果皮转转削';
   objects[resultLabel('ResultDetail').__id__]._string = '已削 0/8';
-  const pause = copySubtree(duck, author, canvas, 'ExitConfirmation');
+  const pause = copySubtree(base, author, canvas, 'ExitConfirmation');
   const button = (parent, name) => component(objects, child(objects, parent, name), 'cc.Button');
   const spriteFrame = filename => ({ __uuid__: art(filename), __expectedType__: 'cc.SpriteFrame' });
   author.component(canvas, compressUuid(uuid('orbitPeelFeedGameScene.ts')), {
@@ -105,29 +105,11 @@ export function buildOrbitPeelScene() {
     replayButton: button(panel, 'ReplayButton'), homeButton: button(panel, 'HomeButton'),
     exitOverlay: ref(pause), continueButton: button(pause, 'ContinueButton'), exitButton: button(pause, 'ExitButton'),
   });
-  objects[1]._globals = ref(appendSceneGlobals(duck, objects));
+  objects[1]._globals = ref(appendSceneGlobals(base, objects));
   fitFeedResultOverlay(objects, SCENE);
   return objects;
 }
 
 export function appendOrbitPeelCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[objects[controller.puzzleButton.__id__].node.__id__]._parent.__id__;
-  const children = objects[content]._children;
-  const existing = children.find(r => objects[r.__id__]._name === 'OrbitPeelCard');
-  if (existing) {
-    controller.orbitPeelButton = component(objects, existing.__id__, 'cc.Button');
-    return;
-  }
-  const author = new SceneAuthor(objects, 'orbitPeelLobby');
-  const index = children.length;
-  const card = copySubtree(objects, author, content, 'TruckStackCard');
-  objects[card]._name = 'OrbitPeelCard';
-  objects[card]._lpos = vec(index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294);
-  const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
-  objects[component(objects, artwork, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview.png'), __expectedType__: 'cc.SpriteFrame' };
-  const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, title, 'cc.Label').__id__]._string = lobbyCardTitles.OrbitPeelCard;
-  controller.orbitPeelButton = component(objects, card, 'cc.Button');
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
+  appendPreviewLobbyCard(objects, 'orbitPeel', 'orbitPeelFeed/preview.jpg');
 }

@@ -21,7 +21,6 @@ function contentId(name) {
       [contentId('FEED_ROPE_DUCK_CONTENT_ID'), 'RopeDuckFeedGameScene', 'exit-during-load'],
       [contentId('FEED_ROPE_DUCK_CONTENT_ID'), 'RopeDuckFeedGameScene', 'exit-touch'],
       [contentId('FEED_ROPE_DUCK_CONTENT_ID'), 'RopeDuckFeedGameScene', 'return-touch'],
-      [contentId('FEED_DUCK_GRAB_CONTENT_ID'), 'DuckGrabFeedGameScene', 'event'],
       [contentId('FEED_BRICK_CHOP_CONTENT_ID'), 'BrickChopFeedGameScene', 'event'],
     ]) {
       if (process.env.FEED_CASE && process.env.FEED_CASE !== activation) continue;

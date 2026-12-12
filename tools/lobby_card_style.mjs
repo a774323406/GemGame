@@ -1,17 +1,14 @@
 // Upgrade appended lobby cards to the shared card chrome without changing their
 // root/Button references or the surrounding editor-authored scene layout.
 import fs from 'node:fs';
-import { SceneAuthor, ref, rgba, vec } from './feed_scene_authoring.mjs';
+import { SceneAuthor, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
 
 export const lobbyCardTitles = {
   PuzzleGameCard: '拼豆手作铺',
-  DuckGrabCard: '庙会抓鸭摊',
   FoodDeliveryCard: '小店送外卖',
   BrickChopCard: '夜市劈砖擂台',
   RopeDuckCard: '双鸭赶大集',
   JellyCrushCard: '果冻解压铺',
-  TruckStackCard: '进货叠叠高',
-  AirdropRescueCard: '小猪补给站',
   MarbleBottleCard: '街角弹珠摊',
   KnifeClimbCard: '小吃不落地',
   JuggleBallCard: '乒乓颠球摊',
@@ -21,6 +18,9 @@ export const lobbyCardTitles = {
   SpiceDuelCard: '辣条对决',
   ProduceRangeCard: '果蔬打靶摊',
   IceFishingCard: '冰湖捕鱼',
+  FruitDartCard: '飞镖射水果',
+  MeadowScopeCard: '山野靶场',
+  RhythmHammerCard: '节奏锤子',
 };
 
 const frame = file => `${JSON.parse(fs.readFileSync(`${file}.meta`)).uuid}@f9941`;
@@ -30,9 +30,42 @@ const component = (objects, node, type) => objects[node]._components
 const child = (objects, node, name) => objects[node]._children
   .map(r => r.__id__).find(id => objects[id]._name === name);
 
+export function appendPreviewLobbyCard(objects, game, previewFile) {
+  const name = game[0].toUpperCase() + game.slice(1) + 'Card';
+  const controller = objects.find(o => o.gameList && o.puzzleButton);
+  const content = objects[controller.gameList.__id__]._content.__id__;
+  const children = objects[content]._children;
+  const layout = component(objects, content, 'cc.Layout');
+  const rowHeight = layout._cellSize.height + layout._spacingY;
+  let card = child(objects, content, name);
+  if (card === undefined) {
+    const slot = children.length;
+    const origin = objects[children[0].__id__]._lpos;
+    const author = new SceneAuthor(objects, game + 'Lobby');
+    card = copySubtree(objects, author, content, 'PuzzleGameCard');
+    objects[card]._name = name;
+    // The card keeps its own identity even if the source of its artwork changes.
+    objects[card]._id = game + 'Lobby_Card_1';
+    objects[card]._lpos = vec(
+      origin.x + slot % layout._constraintNum * (layout._cellSize.width + layout._spacingX),
+      origin.y - Math.floor(slot / layout._constraintNum) * rowHeight,
+    );
+  }
+  const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
+  const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
+  const meta = JSON.parse(fs.readFileSync(new URL('../assets/res/' + previewFile + '.meta', import.meta.url), 'utf8'));
+  component(objects, artwork, 'cc.Sprite')._spriteFrame = {
+    __uuid__: meta.subMetas.f9941.uuid, __expectedType__: 'cc.SpriteFrame',
+  };
+  component(objects, title, 'cc.Label')._string = lobbyCardTitles[name];
+  controller[game + 'Button'] = ref(objects.indexOf(component(objects, card, 'cc.Button')));
+  const rows = Math.ceil(children.length / layout._constraintNum);
+  component(objects, content, 'cc.UITransform')._contentSize.height =
+    layout._paddingTop + rows * rowHeight - layout._spacingY + layout._paddingBottom;
+}
+
 function applySharedTitleBar(objects, plaque, a, title) {
-  // Use the same plaque and label treatment as the duck challenge card. Old
-  // game-specific title art and the extra fill sprite are no longer needed.
+  // All cards use the same plaque, with a single editable title label.
   const plaqueSprite = component(objects, plaque, 'cc.Sprite');
   if (plaqueSprite) plaqueSprite._spriteFrame = {
     __uuid__: frame(titlePlaqueFile), __expectedType__: 'cc.SpriteFrame',

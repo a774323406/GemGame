@@ -9,12 +9,9 @@ export enum GameSceneName {
   Game = "GameScene",
   JuggleBallGame = "JuggleBallGameScene",
   RopeDuckFeedGame = "RopeDuckFeedGameScene",
-  TruckStackFeedGame = "TruckStackFeedGameScene",
   BrickChopFeedGame = "BrickChopFeedGameScene",
-  DuckGrabFeedGame = "DuckGrabFeedGameScene",
   FoodDeliveryFeedGame = "FoodDeliveryFeedGameScene",
   JellyCrushFeedGame = "JellyCrushFeedGameScene",
-  AirdropRescueFeedGame = "AirdropRescueFeedGameScene",
   MarbleBottleFeedGame = "MarbleBottleFeedGameScene",
   KnifeClimbFeedGame = "KnifeClimbFeedGameScene",
   OrbitPeelFeedGame = "OrbitPeelFeedGameScene",
@@ -23,6 +20,9 @@ export enum GameSceneName {
   SpiceDuelFeedGame = "SpiceDuelFeedGameScene",
   ProduceRangeFeedGame = "ProduceRangeFeedGameScene",
   IceFishingFeedGame = "IceFishingFeedGameScene",
+  MeadowScopeFeedGame = "MeadowScopeFeedGameScene",
+  FruitDartFeedGame = "FruitDartFeedGameScene",
+  RhythmHammerFeedGame = "RhythmHammerFeedGameScene",
 }
 
 const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
@@ -30,12 +30,9 @@ const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
   [GameSceneName.Game]: "f1b4dce3-df3d-4fdd-b734-66899ef83623",
   [GameSceneName.JuggleBallGame]: "222c590e-82b2-4778-b62d-acf4b3829c0b",
   [GameSceneName.RopeDuckFeedGame]: "442f9dd3-9660-556d-af7a-0736c0cf27d6",
-  [GameSceneName.TruckStackFeedGame]: "1041e48a-92da-5dd8-a772-1803195c24e9",
   [GameSceneName.BrickChopFeedGame]: "b3c0567c-f955-53eb-a799-7318d480bf2d",
-  [GameSceneName.DuckGrabFeedGame]: "2bd73f08-2520-51f8-ae71-abb501645730",
   [GameSceneName.FoodDeliveryFeedGame]: "fccc8a6c-9bab-5757-a411-a8bf4c40935b",
   [GameSceneName.JellyCrushFeedGame]: "da36427c-0c6e-504e-a0f7-1db5ce7b2342",
-  [GameSceneName.AirdropRescueFeedGame]: "ebc8b234-afc1-5bbb-a741-17d4c251dfd8",
   [GameSceneName.MarbleBottleFeedGame]: "d4c65195-d6af-592d-a729-43934d9d090b",
   [GameSceneName.KnifeClimbFeedGame]: "d8ed0e37-bbcd-5992-a390-fbe2dfb13e21",
   [GameSceneName.OrbitPeelFeedGame]: "43584f61-2d60-571c-a242-558023928b11",
@@ -44,6 +41,9 @@ const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
   [GameSceneName.SpiceDuelFeedGame]: "0c79c729-8cb0-5511-a2c3-3aab35dc6a45",
   [GameSceneName.ProduceRangeFeedGame]: "6a04d20b-9b8e-5c9e-a075-8788b1083318",
   [GameSceneName.IceFishingFeedGame]: "cdecaf21-0ff3-53a5-a844-d0e1450f451b",
+  [GameSceneName.MeadowScopeFeedGame]: "23071d0a-ba43-506a-a7f8-9bea144e7901",
+  [GameSceneName.FruitDartFeedGame]: "57643b63-d53c-53c5-a1c8-07a1b950e65e",
+  [GameSceneName.RhythmHammerFeedGame]: "ad87b97b-dc07-5898-a61a-d6419e69b904",
 };
 
 /**

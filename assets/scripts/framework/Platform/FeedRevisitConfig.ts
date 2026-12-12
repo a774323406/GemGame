@@ -5,7 +5,7 @@ export const FEED_PUZZLE_LEVEL1_CONTENT_ID: string = "CONTENT17554025730";
  * 颠球挑战推荐流方案 ID。
  * 加载页会根据该 ID 自动路由到 JuggleBallGameScene。
  */
-export const FEED_JUGGLE_CONTENT_ID = "CONTENT16964270594";
+export const FEED_JUGGLE_CONTENT_ID = "CONTENT17932033538";
 
 /**
  * 颠球挑战第二关推荐流方案 ID。
@@ -13,11 +13,8 @@ export const FEED_JUGGLE_CONTENT_ID = "CONTENT16964270594";
  */
 export const FEED_JUGGLE_LEVEL2_CONTENT_ID = "CONTENT14759731202";
 
-/** 抓鸭子挑战推荐流方案，直接进入 DuckGrabFeedGameScene。 */
-export const FEED_DUCK_GRAB_CONTENT_ID = "CONTENT16964270338";
-
 /** 外卖精准投送推荐流方案，直接进入 FoodDeliveryFeedGameScene。 */
-export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT17597184258";
+export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT17553463042";
 /** 新增获客方案；保留原 ID 兼容已有推荐流入口。 */
 export const FEED_FOOD_DELIVERY_EXTRA_CONTENT_ID = "CONTENT15773045506";
 
@@ -110,34 +107,28 @@ export const FEED_DRIFT_CONTENT_ID: string = "CONTENT16146470658";
 export const FEED_DRIFT_EXTRA_CONTENT_ID = "CONTENT15644009218";
 
 /** 劈砖挑战推荐流方案，直接进入 BrickChopFeedGameScene。 */
-export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17584441090";
+export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17932033794";
 
 /** 双鸭跳跃推荐流方案，使用 kdzzz 专属 ID。 */
-export const FEED_ROPE_DUCK_CONTENT_ID = "CONTENT17584441346";
-
-/** 货车叠叠高推荐流方案，直接进入 TruckStackFeedGameScene。 */
-export const FEED_TRUCK_STACK_CONTENT_ID = "CONTENT17505945858";
+export const FEED_ROPE_DUCK_CONTENT_ID = "CONTENT17375180802";
 
 /** 果冻压压乐推荐流方案，直接进入 JellyCrushFeedGameScene。 */
-export const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT17489819906";
-
-/** 空投救援推荐流方案，直接进入 AirdropRescueFeedGameScene。 */
-export const FEED_AIRDROP_RESCUE_CONTENT_ID: string = "CONTENT17525452802";
+export const FEED_JELLY_CRUSH_CONTENT_ID = "CONTENT18008986882";
 
 /** 弹珠入瓶推荐流方案，直接进入 MarbleBottleFeedGameScene。 */
-export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17539465474";
+export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17237997314";
 
 /** 绝不落地推荐流方案，直接进入 KnifeClimbFeedGameScene。 */
-export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT17318860802";
+export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT17375180546";
 
 /** 果皮转转削推荐流方案，直接进入 OrbitPeelFeedGameScene。 */
-export const FEED_ORBIT_PEEL_CONTENT_ID: string = "CONTENT17554025474";
+export const FEED_ORBIT_PEEL_CONTENT_ID: string = "CONTENT18008987138";
 
 /** 薄片小厨推荐流方案，直接进入 VeggieSliceFeedGameScene。 */
-export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "CONTENT17553720066";
+export const FEED_VEGGIE_SLICE_CONTENT_ID: string = "CONTENT17979348226";
 
 /** 点心捏捏铺推荐流方案，直接进入 SnackPinchFeedGameScene。 */
-export const FEED_SNACK_PINCH_CONTENT_ID: string = "CONTENT17553409794";
+export const FEED_SNACK_PINCH_CONTENT_ID: string = "CONTENT17934802178";
 
 /** 辣条对决推荐流方案，待配置 kdzzz 专属 ID。 */
 export const FEED_SPICE_DUEL_CONTENT_ID: string = "xx";
@@ -148,6 +139,15 @@ export const FEED_PRODUCE_RANGE_CONTENT_ID: string = "xx";
 /** 冰湖捕鱼推荐流方案，待配置 kdzzz 专属 ID。 */
 export const FEED_ICE_FISHING_CONTENT_ID: string = "xx";
 
+/** 山野靶场推荐流方案，使用 kdzzz 专属 ID。 */
+export const FEED_MEADOW_SCOPE_CONTENT_ID: string = "CONTENT17924815874";
+
+/** 飞镖射水果推荐流方案，使用 kdzzz 专属 ID。 */
+export const FEED_FRUIT_DART_CONTENT_ID: string = "CONTENT17699678722";
+
+/** 节奏锤子推荐流方案，使用 kdzzz 专属 ID。 */
+export const FEED_RHYTHM_HAMMER_CONTENT_ID: string = "CONTENT18017588738";
+
 /** 正在使用的获客入口；供缺少渠道字段的推荐流预览识别，排除占位及已停用 ID。 */
 export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean {
   if (!contentId || contentId === "xx") return false;
@@ -155,13 +155,10 @@ export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean
     FEED_PUZZLE_LEVEL1_CONTENT_ID,
     FEED_JUGGLE_CONTENT_ID,
     FEED_JUGGLE_LEVEL2_CONTENT_ID,
-    FEED_DUCK_GRAB_CONTENT_ID,
     FEED_FOOD_DELIVERY_CONTENT_ID,
     FEED_BRICK_CHOP_CONTENT_ID,
     FEED_ROPE_DUCK_CONTENT_ID,
-    FEED_TRUCK_STACK_CONTENT_ID,
     FEED_JELLY_CRUSH_CONTENT_ID,
-    FEED_AIRDROP_RESCUE_CONTENT_ID,
     FEED_MARBLE_BOTTLE_CONTENT_ID,
     FEED_KNIFE_CLIMB_CONTENT_ID,
     FEED_ORBIT_PEEL_CONTENT_ID,
@@ -170,6 +167,9 @@ export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean
     FEED_SPICE_DUEL_CONTENT_ID,
     FEED_PRODUCE_RANGE_CONTENT_ID,
     FEED_ICE_FISHING_CONTENT_ID,
+    FEED_MEADOW_SCOPE_CONTENT_ID,
+    FEED_FRUIT_DART_CONTENT_ID,
+    FEED_RHYTHM_HAMMER_CONTENT_ID,
   ];
   return configuredIds.indexOf(contentId) >= 0;
 }

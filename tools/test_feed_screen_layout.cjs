@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
-for(const name of ['JuggleBall','DuckGrabFeed','FoodDeliveryFeed','BrickChopFeed','RopeDuckFeed','TruckStackFeed','JellyCrushFeed']) {
+for(const name of ['JuggleBall','MarbleBottleFeed','FoodDeliveryFeed','BrickChopFeed','RopeDuckFeed','JellyCrushFeed']) {
  const o=JSON.parse(fs.readFileSync(`assets/gamescene/${name}GameScene.scene`));
  const node=n=>o.find(v=>v.__type__==='cc.Node'&&v._name===n),comp=(n,t)=>n._components.map(r=>o[r.__id__]).find(v=>v.__type__===t);
  for(const height of [1334,1624]) {
@@ -9,6 +9,6 @@ for(const name of ['JuggleBall','DuckGrabFeed','FoodDeliveryFeed','BrickChopFeed
    assert(height/2+w._verticalCenter*height-size.height/2>=80,`${name} ${n._name} bottom margin ${height}`);
   }
  }
- if(name==='DuckGrabFeed')assert(comp(node('SlowdownButton'),'cc.Widget')._bottom>=80);
+ if(name==='MarbleBottleFeed')assert(comp(node('SlowdownButton'),'cc.Widget')._bottom>=80);
  console.log('PASS supported portrait sizes:',name);
 }

@@ -25,13 +25,10 @@ import {
   FEED_FOOD_DELIVERY_CONTENT_ID,
   FEED_JUGGLE_CONTENT_ID,
   FEED_JUGGLE_LEVEL2_CONTENT_ID,
-  FEED_DUCK_GRAB_CONTENT_ID,
   FEED_BRICK_CHOP_CONTENT_ID,
   FEED_ROPE_DUCK_CONTENT_ID,
-  FEED_TRUCK_STACK_CONTENT_ID,
   FEED_PUZZLE_LEVEL1_CONTENT_ID,
   FEED_JELLY_CRUSH_CONTENT_ID,
-  FEED_AIRDROP_RESCUE_CONTENT_ID,
   FEED_MARBLE_BOTTLE_CONTENT_ID,
   FEED_KNIFE_CLIMB_CONTENT_ID,
   FEED_ORBIT_PEEL_CONTENT_ID,
@@ -40,6 +37,9 @@ import {
   FEED_SPICE_DUEL_CONTENT_ID,
   FEED_PRODUCE_RANGE_CONTENT_ID,
   FEED_ICE_FISHING_CONTENT_ID,
+  FEED_RHYTHM_HAMMER_CONTENT_ID,
+  FEED_MEADOW_SCOPE_CONTENT_ID,
+  FEED_FRUIT_DART_CONTENT_ID,
 } from "./framework/Platform/FeedRevisitConfig";
 import { SdkUtils } from "./framework/Platform/sdk/SdkUtils";
 import { adc } from "./framework/Platform/ADController";
@@ -230,32 +230,14 @@ export class loadScene extends Component {
       return { sceneName: GameSceneName.RopeDuckFeedGame, reason: `推荐流双鸭跳跃（${contentId}）` };
     }
 
-    if (FEED_TRUCK_STACK_CONTENT_ID && contentId === FEED_TRUCK_STACK_CONTENT_ID) {
-      return { sceneName: GameSceneName.TruckStackFeedGame, reason: `推荐流货车叠叠高（${contentId}）` };
-    }
-
     if (FEED_BRICK_CHOP_CONTENT_ID && contentId === FEED_BRICK_CHOP_CONTENT_ID) {
       return { sceneName: GameSceneName.BrickChopFeedGame, reason: `推荐流劈砖挑战方案（${contentId}）` };
-    }
-
-    if (FEED_DUCK_GRAB_CONTENT_ID && contentId === FEED_DUCK_GRAB_CONTENT_ID) {
-      return {
-        sceneName: GameSceneName.DuckGrabFeedGame,
-        reason: `推荐流抓鸭子挑战方案（${contentId}）`,
-      };
     }
 
     if (FEED_FOOD_DELIVERY_CONTENT_ID && contentId === FEED_FOOD_DELIVERY_CONTENT_ID) {
       return {
         sceneName: GameSceneName.FoodDeliveryFeedGame,
         reason: "外卖精准投送获客玩法",
-      };
-    }
-
-    if (FEED_AIRDROP_RESCUE_CONTENT_ID && FEED_AIRDROP_RESCUE_CONTENT_ID !== "xx" && contentId === FEED_AIRDROP_RESCUE_CONTENT_ID) {
-      return {
-        sceneName: GameSceneName.AirdropRescueFeedGame,
-        reason: `推荐流空投救援（${contentId}）`,
       };
     }
 
@@ -287,8 +269,20 @@ export class loadScene extends Component {
       return { sceneName: GameSceneName.IceFishingFeedGame, reason: `推荐流冰湖捕鱼（${contentId}）` };
     }
 
+    if (contentId && contentId !== "xx" && contentId === FEED_MEADOW_SCOPE_CONTENT_ID) {
+      return { sceneName: GameSceneName.MeadowScopeFeedGame, reason: `推荐流山野靶场（${contentId}）` };
+    }
+
+    if (contentId && contentId !== "xx" && contentId === FEED_FRUIT_DART_CONTENT_ID) {
+      return { sceneName: GameSceneName.FruitDartFeedGame, reason: `推荐流飞镖射水果（${contentId}）` };
+    }
+
     if (contentId && contentId !== "xx" && contentId === FEED_SPICE_DUEL_CONTENT_ID) {
       return { sceneName: GameSceneName.SpiceDuelFeedGame, reason: `推荐流辣条对决（${contentId}）` };
+    }
+
+    if (contentId && contentId !== "xx" && contentId === FEED_RHYTHM_HAMMER_CONTENT_ID) {
+      return { sceneName: GameSceneName.RhythmHammerFeedGame, reason: `推荐流节奏锤子（${contentId}）` };
     }
 
     this.warnUnknownFeedContentId(state.mode, contentId);

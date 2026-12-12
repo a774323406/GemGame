@@ -119,10 +119,11 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
   const asset = name => JSON.parse(fs.readFileSync(new URL('../assets/res/feedResult/'+name+'.png.meta', import.meta.url))).uuid + '@f9941';
   const whiteFrame=JSON.parse(fs.readFileSync(new URL('../assets/res/foodDeliveryFeed/white.png.meta',import.meta.url))).uuid+'@f9941';
   const videoFrame=JSON.parse(fs.readFileSync(new URL('../assets/res/feedShared/video-badge.png.meta',import.meta.url))).uuid+'@f9941';
-  const greenNext = ['KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'IceFishingFeedGameScene', 'ProduceRangeFeedGameScene'].includes(sceneName);
+  const blueReplay = ['IceFishingFeedGameScene', 'ProduceRangeFeedGameScene', 'MeadowScopeFeedGameScene', 'FruitDartFeedGameScene', 'RhythmHammerFeedGameScene'].includes(sceneName);
+  const greenNext = blueReplay || ['KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene'].includes(sceneName);
   const buttonFrame = name => {
     if (name === 'NextButton' && greenNext) return asset('button-green');
-    if (name === 'ReplayButton' && ['IceFishingFeedGameScene', 'ProduceRangeFeedGameScene'].includes(sceneName)) return asset('button-blue');
+    if (name === 'ReplayButton' && blueReplay) return asset('button-blue');
     return asset('button-orange');
   };
   for(const id of descendants) {
@@ -171,15 +172,16 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     ["HomeButton", -510, 470, 138],
   ];
   const layouts = {
-    TruckStackFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
+    RhythmHammerFeedGameScene: twoStageLayout,
     KnifeClimbFeedGameScene: twoStageLayout,
     OrbitPeelFeedGameScene: twoStageLayout,
     ProduceRangeFeedGameScene: twoStageLayout,
+    FruitDartFeedGameScene: twoStageLayout,
+    MeadowScopeFeedGameScene: twoStageLayout,
     IceFishingFeedGameScene: twoStageLayout,
     VeggieSliceFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["NextButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
     RopeDuckFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
     BrickChopFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
-    DuckGrabFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
     MarbleBottleFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
     SnackPinchFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
     SpiceDuelFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",125,660,240,42],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
@@ -187,9 +189,6 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
       ["FailureTitle",405,620,165,104],["SuccessContent",170,660,210],["FailureContent",170,660,210],
       ["HomeButton",-260,470,138],["RetryButton",-425,470,138],["NextButton",-425,470,138]],
     JellyCrushFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],
-      ["ResultDetail",125,660,240,42],["ReviveButton",-180,470,138],
-      ["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
-    AirdropRescueFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],
       ["ResultDetail",125,660,240,42],["ReviveButton",-180,470,138],
       ["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
     JuggleBallGameScene: [["ResultTitle",395,620,165,104],["ResultDetail",185,650,190,44],
@@ -258,28 +257,28 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     artworks.push(ref(objects[artworkId]._components.find(r=>objects[r.__id__].__type__==='cc.Sprite').__id__));
   }
   const hudNames={
-    TruckStackFeedGameScene:["HUD"],
+    RhythmHammerFeedGameScene:["HUD"],
     KnifeClimbFeedGameScene:["HUD"],
     IceFishingFeedGameScene:["HUD"],
     OrbitPeelFeedGameScene:["HUD"],
     ProduceRangeFeedGameScene:["HUD"],
+    FruitDartFeedGameScene:["HUD"],
+    MeadowScopeFeedGameScene:["HUD"],
     VeggieSliceFeedGameScene:["HUD"],
     RopeDuckFeedGameScene:["HUD"],
     BrickChopFeedGameScene:["HUD","HitMessage"],
-    DuckGrabFeedGameScene:["HUD"],
     MarbleBottleFeedGameScene:["HUD"],
     SnackPinchFeedGameScene:["HUD"],
     SpiceDuelFeedGameScene:["HUD"],
     JuggleBallGameScene:['HeaderPanel','GoalPanel','LevelLabel','GoalLabel','ChanceLabel','BackButton','ScoreLabel','StatusLabel','ReadyArrow','MoveHint','SlowdownButton','ExtraChanceButton'],
     FoodDeliveryFeedGameScene:['SafeArea','SlowdownButton','ChanceLabel','TapHint'],
     JellyCrushFeedGameScene:['HUD','HitMessage'],
-    AirdropRescueFeedGameScene:['HUD'],
   };
   const scriptUuid=JSON.parse(fs.readFileSync(new URL('../assets/scripts/feedResultPresentation.ts.meta',import.meta.url))).uuid;
   const fields={successLift:0.075,successButtons:[],titles:titleIds.map(id=>ref(objects[id]._components.find(r=>objects[r.__id__].__type__==='cc.Label').__id__)),artworks,
     successFrame:{__uuid__:asset('title-success'),__expectedType__:'cc.SpriteFrame'},failureFrame:{__uuid__:asset('title-failure'),__expectedType__:'cc.SpriteFrame'},
     gameplayHud:objects.flatMap((o,i)=>o.__type__==='cc.Node' && !descendants.includes(i) && hudNames[sceneName]?.includes(o._name)?[ref(i)]:[])};
-  if (sceneName === 'SpiceDuelFeedGameScene') {
+  if (['SpiceDuelFeedGameScene', 'RhythmHammerFeedGameScene'].includes(sceneName)) {
     fields.successButtons = ['ReplayButton', 'HomeButton'].map(name =>
       objects[find(name)]._components.find(r => objects[r.__id__].__type__ === 'cc.Widget'));
   }

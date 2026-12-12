@@ -17,7 +17,7 @@ class Emitter {
 }
 function fixture() {
   let now = 1_700_000_000_000, serial = 0, timers = [], busy = false;
-  let scene = { name: 'DuckGrabFeedGameScene', isValid: true };
+  let scene = { name: 'MarbleBottleFeedGameScene', isValid: true };
   const requests = [], game = new Emitter(), director = new Emitter();
   const feed = { active: false, entered: false, exited: false, mode: 'acquisition', contentId: '', sceneReadyReported: true };
   const config = { showAd: true }, bundle = { isLoadingScene: false };
@@ -26,7 +26,7 @@ function fixture() {
   director.pause = director.resume = () => assert.fail('interstitial must not change engine pause');
   const sceneNames = Object.fromEntries([
     'NewMainScene', 'GameScene', 'JuggleBallGameScene',
-    'DuckGrabFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene', 'FoodDeliveryFeedGameScene', 'JellyCrushFeedGameScene',
+    'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'KnifeClimbFeedGameScene', 'FoodDeliveryFeedGameScene', 'JellyCrushFeedGameScene',
   ].map(name => [name, name]));
   sceneNames.Main = 'NewMainScene';
   const sdk = {
@@ -90,7 +90,7 @@ function fixture() {
 }
 const tests = [];
 const test = (name, run) => tests.push([name, run]);
-for(const [name,contentId] of [['TruckStackFeedGameScene','CONTENT17505945858'],['BrickChopFeedGameScene','CONTENT17584441090'],['RopeDuckFeedGameScene','CONTENT17584441346']])
+for(const [name,contentId] of [['KnifeClimbFeedGameScene','CONTENT17375180546'],['BrickChopFeedGameScene','CONTENT17932033794'],['RopeDuckFeedGameScene','CONTENT17375180802']])
 test(`${name} ${contentId} waits for readiness, repeats, retries after 60s and stops on exit`, () => {
   const f=fixture();f.scene({name,isValid:true});
   Object.assign(f.feed,{active:true,contentId,sceneReadyReported:false});
@@ -148,7 +148,7 @@ test('gameplay and result pages share cooldown; feed completion does not stop ad
   const f = fixture(); f.enter(); f.advance(31_000); f.requests[0].show(); f.requests[0].close();
   f.adc.cancelFeedEntryInterstitial(); f.feed.active = false;
   for (const name of ['NewMainScene', 'GameScene', 'JuggleBallGameScene',
-    'DuckGrabFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene',
+    'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'KnifeClimbFeedGameScene',
     'FoodDeliveryFeedGameScene', 'JellyCrushFeedGameScene']) {
     f.scene({ name, isValid: true }); f.adc.onLevelResult(1, 'pass', { eligible: false });
     f.advance(1_000);
@@ -175,7 +175,7 @@ test('loading screen, bundle loading, scene swaps and destroyed scenes cannot di
   f.advance(50_000); assert.equal(f.requests.length, 0);
   f.scene({ name: 'NewMainScene', isValid: true }); f.bundle.isLoadingScene = true;
   f.advance(50_000); assert.equal(f.requests.length, 0);
-  f.bundle.isLoadingScene = false; f.scene({ name: 'DuckGrabFeedGameScene', isValid: true });
+  f.bundle.isLoadingScene = false; f.scene({ name: 'MarbleBottleFeedGameScene', isValid: true });
   f.advance(649); assert.equal(f.requests.length, 0);
   f.advance(1); assert.equal(f.requests.length, 1);
   f.scene({ name: 'JuggleBallGameScene', isValid: true });
@@ -203,7 +203,7 @@ test('disabled ads do not request; an invalid feed entry callback only blocks th
 test('lobby and unready gameplay never request; a stale ready callback cannot unlock a new scene', () => {
   const f = fixture(); f.scene({ name: 'NewMainScene', isValid: true });
   f.advance(120_000); assert.equal(f.requests.length, 0);
-  const old = { name: 'DuckGrabFeedGameScene', isValid: true };
+  const old = { name: 'MarbleBottleFeedGameScene', isValid: true };
   f.scene(old, false); f.adc.onEnterGame(); f.adc.onLevelResult(1, 'pass'); f.advance(120_000); assert.equal(f.requests.length, 0);
   f.scene({ name: 'FoodDeliveryFeedGameScene', isValid: true }, false);
   f.adc.onEnterGame({ isValid: true, scene: old });
@@ -216,7 +216,7 @@ test('feed entry waits for rendered scene readiness as well as the 2-second entr
   f.feed.sceneReadyReported = true; f.advance(1_000); assert.equal(f.requests.length, 1);
 });
 test('each current gameplay can repeat after readiness without a per-game quota', () => {
-  for (const name of ['GameScene', 'JuggleBallGameScene', 'DuckGrabFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'TruckStackFeedGameScene',
+  for (const name of ['GameScene', 'JuggleBallGameScene', 'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'KnifeClimbFeedGameScene',
     'FoodDeliveryFeedGameScene', 'JellyCrushFeedGameScene']) {
     const f = fixture(); f.scene({ name, isValid: true }); f.advance(31_000);
     for (let i = 0; i < 3; i++) {

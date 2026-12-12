@@ -133,11 +133,11 @@ async function main() {
     .map(reference => reference.__id__)
     .find(id => menuScene[id].__type__ === 'cc.UITransform');
   const controllerId = menuScene.findIndex(item =>
-    item?.puzzleButton && item?.duckGrabButton && item?.gameList);
+    item?.puzzleButton && item?.gameList);
   assert(content._children.some(ref => menuScene[ref.__id__]._name === 'FoodDeliveryCard'),
     'the formal scene must serialize the food-delivery card');
-  // Simulate the two-card lobby while keeping forward references from its card labels valid.
-  content._children = content._children.slice(0, 2);
+  // Simulate the initial puzzle-only lobby while keeping forward references from its card labels valid.
+  content._children = content._children.slice(0, 1);
   menuScene[transformId]._contentSize.height = 888;
   delete menuScene[controllerId].foodDeliveryButton;
   const originalLength = menuScene.length;
@@ -148,15 +148,15 @@ async function main() {
   const buttonId = appendFoodDeliveryCard(menuScene);
   assert(buttonId >= originalLength, 'homepage append must return the new serialized Button index');
   assert.equal(menuScene[buttonId].__type__, 'cc.Button');
-  assert.equal(content._children.length, 3);
+  assert.equal(content._children.length, 2);
   const cardId = content._children.at(-1).__id__;
   assert.equal(menuScene[cardId]._name, 'FoodDeliveryCard');
   assert.deepEqual(
     [menuScene[cardId]._lpos.x, menuScene[cardId]._lpos.y],
-    [-139, -446],
-    'the third card must start the second row without moving existing cards',
+    [139, -152],
+    'food delivery must complete the first row without moving the puzzle card',
   );
-  assert.equal(menuScene[transformId]._contentSize.height, 594);
+  assert.equal(menuScene[transformId]._contentSize.height, 300);
   assert.equal(menuScene[controllerId].foodDeliveryButton.__id__, buttonId);
   const titlePlaqueId = menuScene[cardId]._children
     .map(reference => reference.__id__)

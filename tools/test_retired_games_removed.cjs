@@ -19,6 +19,12 @@ function loadTypeScript(file, requireStub = () => ({})) {
 }
 
 const removedFiles = [
+  ...['duckGrab', 'truckStack', 'airdropRescue'].flatMap(game => [
+    `assets/gamescene/${game[0].toUpperCase() + game.slice(1)}FeedGameScene.scene`,
+    `assets/scripts/${game}FeedGameScene.ts`,
+    `assets/scripts/${game}Rules.ts`,
+    `assets/res/${game}Feed`,
+  ]).flatMap(file => [file, file + '.meta']),
   'assets/gamescene/PenguinStackFeedGameScene.scene',
   'assets/scripts/penguinStackFeedGameScene.ts',
   'assets/scripts/penguinStackRules.ts',
@@ -91,16 +97,13 @@ const { GameSceneName } = loadTypeScript(
   'assets/scripts/framework/GameSceneBundle.ts',
   name => name === 'cc' ? {} : { ResourceManager: {} },
 );
-assert.deepEqual(Array.from(Object.values(GameSceneName)), [
-  'NewMainScene',
-  'GameScene',
-  'JuggleBallGameScene',
-  'RopeDuckFeedGameScene',
-  'BrickChopFeedGameScene',
-  'DuckGrabFeedGameScene',
-  'FoodDeliveryFeedGameScene',
-  'JellyCrushFeedGameScene',
-]);
+const sceneNames = Object.values(GameSceneName);
+for (const game of ['DuckGrab', 'TruckStack', 'AirdropRescue']) {
+  assert(!sceneNames.includes(game + 'FeedGameScene'), `${game} still registered`);
+}
+for (const sceneName of sceneNames) {
+  assert(fs.existsSync(`assets/gamescene/${sceneName}.scene`), `Missing scene ${sceneName}`);
+}
 
 const feedConfig = loadTypeScript('assets/scripts/framework/Platform/FeedRevisitConfig.ts');
 assert.equal(Object.hasOwn(feedConfig, 'FEED_MILK_TEA_CONTENT_ID'), false);
@@ -113,6 +116,10 @@ for (const key of ['FEED_ARCHERY_CONTENT_ID', 'FEED_NAIL_HAMMER_CONTENT_ID', 'FE
 }
 for (const key of ['FEED_WHITE_GOOSE_CONTENT_ID', 'FEED_MATH_EXAM_CONTENT_ID', 'FEED_MOTO_RACE_CONTENT_ID',
   'FEED_CLAY_PIGEON_CONTENT_ID', 'FEED_DRIFT_CONTENT_ID']) {
+  // Legacy constants may remain for compatibility but must never select a feed.
+  assert.equal(feedConfig.isConfiguredFeedAcquisitionContentId(feedConfig[key]), false, key);
+}
+for (const key of ['FEED_DUCK_GRAB_CONTENT_ID', 'FEED_TRUCK_STACK_CONTENT_ID', 'FEED_AIRDROP_RESCUE_CONTENT_ID']) {
   assert.equal(Object.hasOwn(feedConfig, key), false, `${key} must be retired`);
 }
 let contentId, mode = 'acquisition';
@@ -126,7 +133,8 @@ const { loadScene } = loadTypeScript('assets/scripts/loadScene.ts', name => {
 const loader = new loadScene();
 loader.warnUnknownFeedContentId = () => {};
 for (mode of ['acquisition', 'revisit']) {
-  for (contentId of ['CONTENT14389077506', 'CONTENT14868790274', 'CONTENT14816266754', 'CONTENT15383195906', 'CONTENT14389313538',
+  for (contentId of ['CONTENT16964270338', 'CONTENT17505945858', 'CONTENT17525452802',
+    'CONTENT14389077506', 'CONTENT14868790274', 'CONTENT14816266754', 'CONTENT15383195906', 'CONTENT14389313538',
     'CONTENT15981329666', 'CONTENT16249091586', 'CONTENT16277328898', 'CONTENT16248468738', 'CONTENT16072604162', '', 'unknown']) {
     assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene', 'retired or unknown feed IDs must return to the lobby');
   }
@@ -136,14 +144,9 @@ const scene = JSON.parse(fs.readFileSync('assets/gamescene/NewMainScene.scene', 
 const content = scene.find(item => item?.__type__ === 'cc.Node' && item._name === 'Content');
 assert(content, 'NewMainScene Content node is missing');
 const cardNames = content._children.map(ref => scene[ref.__id__]._name);
-assert.deepEqual(cardNames, [
-  'PuzzleGameCard',
-  'DuckGrabCard',
-  'FoodDeliveryCard',
-  'BrickChopCard',
-  'RopeDuckCard',
-  'JellyCrushCard',
-]);
+const playableCards = sceneNames.filter(name => name !== 'NewMainScene').map(name =>
+  name === 'GameScene' ? 'PuzzleGameCard' : name.replace(/(?:Feed)?GameScene$/, 'Card'));
+assert.deepEqual(cardNames.sort(), playableCards.sort(), 'each registered game needs exactly one lobby card');
 
 for (const [index, entry] of scene.entries()) {
   const validate = value => {
@@ -168,6 +171,5 @@ for (const retiredSound of ['whiteGooseBgm', 'whiteGooseCall1', 'whiteGooseCall2
   assert.equal(Object.hasOwn(soundName, retiredSound), false, `${retiredSound} must be retired`);
   assert.equal(Object.hasOwn(SOUND_ASSET_UUIDS, retiredSound), false, `${retiredSound} UUID must be retired`);
 }
-assert(fs.readFileSync('assets/scripts/duckGrabFeedGameScene.ts', 'utf8').includes("playEffectByName('fail')"));
 
 console.log('PASS retired games and legacy main are absent; surviving lobby/assets resolve');

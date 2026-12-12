@@ -379,7 +379,7 @@ export function appendFoodDeliveryCard(objects) {
   }
 
   const controller = objects.find(item =>
-    item?.node?.__id__ === canvasId && item?.puzzleButton && item?.duckGrabButton && item?.gameList);
+    item?.node?.__id__ === canvasId && item?.puzzleButton && item?.gameList);
   if (!controller) throw new Error('NewMainScene controller is missing');
 
   const content = objects[contentId];

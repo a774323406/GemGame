@@ -92,13 +92,10 @@ async function main() {
     const cases = {
       NewMainScene: '玩法大厅', GameScene: '拼豆排序',
       JuggleBallGameScene: '乒乓球第一关',
-      DuckGrabFeedGameScene: '抓鸭子挑战',
       BrickChopFeedGameScene: '劈砖挑战',
       RopeDuckFeedGameScene: '双鸭跳跃',
-      TruckStackFeedGameScene: '货车叠叠高',
       FoodDeliveryFeedGameScene: '外卖精准投送',
       JellyCrushFeedGameScene: '果冻压压乐',
-      AirdropRescueFeedGameScene: '空投救援',
       MarbleBottleFeedGameScene: '弹珠入瓶',
       KnifeClimbFeedGameScene: '绝不落地',
       OrbitPeelFeedGameScene: '果皮转转削',
@@ -107,6 +104,9 @@ async function main() {
       SpiceDuelFeedGameScene: '辣条对决',
       ProduceRangeFeedGameScene: '果蔬打靶摊',
       IceFishingFeedGameScene: '冰湖捕鱼',
+      MeadowScopeFeedGameScene: '山野靶场',
+      FruitDartFeedGameScene: '飞镖射水果',
+      RhythmHammerFeedGameScene: '节奏锤子',
     };
     const sceneNames = Object.values(f.load('framework/GameSceneBundle.ts').GameSceneName);
     assert.deepEqual(sceneNames.sort(), Object.keys(cases).sort(), 'new scenes need an analytics name');

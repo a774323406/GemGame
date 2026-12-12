@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
-import { lobbyCardTitles } from './lobby_card_style.mjs';
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 
 export const SCENE = 'VeggieSliceFeedGameScene';
 export function uuid(name) {
@@ -18,15 +18,15 @@ const child = (o, parent, name) => o[parent]._children.find(r => o[r.__id__]._na
 const comp = (o, node, type) => o[node]._components.find(r => o[r.__id__].__type__ === type);
 
 export function buildVeggieSliceScene() {
-  const duck = readScene('DuckGrabFeedGameScene');
+  const base = readScene('MarbleBottleFeedGameScene');
   const author = new SceneAuthor([], 'veggieSlice');
   const o = author.objects;
-  author.add({ ...structuredClone(duck[0]), _name: SCENE });
-  author.add({ ...structuredClone(duck[1]), _name: SCENE, _id: uuid(SCENE), _children: [], _components: [], _globals: null });
+  author.add({ ...structuredClone(base[0]), _name: SCENE });
+  author.add({ ...structuredClone(base[1]), _name: SCENE, _id: uuid(SCENE), _children: [], _components: [], _globals: null });
   const screen = { w: 750, h: 1624 };
   const canvas = author.node('Canvas', 1, { ...screen, x: 375, y: 812 });
   author.widget(canvas, 45);
-  const camera = copySubtree(duck, author, canvas, 'Camera');
+  const camera = copySubtree(base, author, canvas, 'Camera');
   author.component(canvas, 'cc.Canvas', { _cameraComponent: comp(o, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
   const background = author.sprite('Kitchen', canvas, veggie('kitchen.jpg'), screen);
   author.widget(background, 45);
@@ -51,7 +51,7 @@ export function buildVeggieSliceScene() {
 
   const hud = author.node('HUD', canvas, screen);
   author.widget(hud, 45);
-  const back = copySubtree(duck, author, hud, 'BackButton');
+  const back = copySubtree(base, author, hud, 'BackButton');
   const green = rgba(46, 83, 61), cream = rgba(255, 246, 214), ink = rgba(68, 53, 34);
   const header = author.node('Order', hud, { y: 636, w: 420, h: 132 });
   author.widget(header, 17, { _top: 105 });
@@ -72,15 +72,15 @@ export function buildVeggieSliceScene() {
   const slowStatus = label('SlowStatus', hud, '降速中', { w: 270, h: 50, y: -550, size: 29, color: cream, outline: true, outlineColor: green, active: false });
   author.widget(o[slowStatus.__id__].node.__id__, 20, { _bottom: 228 });
 
-  const result = copySubtree(duck, author, canvas, 'ResultOverlay');
+  const result = copySubtree(base, author, canvas, 'ResultOverlay');
   const panel = child(o, result, 'ResultPanel');
   const next = copySubtree(readScene('KnifeClimbFeedGameScene'), author, panel, 'NextButton');
   const panelLabel = name => comp(o, child(o, panel, name), 'cc.Label');
   const btn = node => comp(o, node, 'cc.Button');
   o[panelLabel('Kicker').__id__]._string = '薄片小厨';
   o[panelLabel('ResultDetail').__id__]._string = '切了 0 刀　得分 0';
-  const pause = copySubtree(duck, author, canvas, 'ExitConfirmation');
-  const pauseBack = copySubtree(duck, author, pause, 'BackButton');
+  const pause = copySubtree(base, author, canvas, 'ExitConfirmation');
+  const pauseBack = copySubtree(base, author, pause, 'BackButton');
   o[pauseBack]._name = 'PauseBackButton';
   author.component(canvas, compressUuid(uuid('veggieSliceFeedGameScene.ts')), {
     surface: ref(surface), food: foodSprite, sliceLayer: ref(slices), shadow: ref(shadow), knife: ref(knife), chopAudio: ref(audio),
@@ -91,27 +91,11 @@ export function buildVeggieSliceScene() {
     resultOverlay: ref(result), resultTitle: panelLabel('ResultTitle'), resultDetail: panelLabel('ResultDetail'),
     nextButton: btn(next), replayButton: btn(child(o, panel, 'ReplayButton')), homeButton: btn(child(o, panel, 'HomeButton')),
   });
-  o[1]._globals = ref(appendSceneGlobals(duck, o));
+  o[1]._globals = ref(appendSceneGlobals(base, o));
   fitFeedResultOverlay(o, SCENE);
   return o;
 }
 
-export function appendVeggieSliceCard(o) {
-  const controller = o.find(x => x.gameList && x.puzzleButton);
-  const content = o[o[controller.puzzleButton.__id__].node.__id__]._parent.__id__;
-  const children = o[content]._children;
-  const index = children.length;
-  let card = children.find(r => o[r.__id__]._name === 'VeggieSliceCard')?.__id__;
-  if (card === undefined) {
-    const author = new SceneAuthor(o, 'veggieSliceLobby');
-    card = copySubtree(o, author, content, 'TruckStackCard');
-    o[card]._name = 'VeggieSliceCard';
-    o[card]._lpos = vec(index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294);
-  }
-  const artwork = child(o, child(o, card, 'ArtworkMask'), 'Artwork');
-  o[comp(o, artwork, 'cc.Sprite').__id__]._spriteFrame = spriteRef(veggie('preview.jpg'));
-  const title = child(o, child(o, card, 'TitlePlaque'), 'GameName');
-  o[comp(o, title, 'cc.Label').__id__]._string = lobbyCardTitles.VeggieSliceCard;
-  controller.veggieSliceButton = comp(o, card, 'cc.Button');
-  o[comp(o, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
+export function appendVeggieSliceCard(objects) {
+  appendPreviewLobbyCard(objects, 'veggieSlice', 'veggieSliceFeed/preview.jpg');
 }

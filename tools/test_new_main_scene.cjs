@@ -106,13 +106,10 @@ assert.equal(layout._constraintNum, 2);
 
 const expectedCardTitles = {
   PuzzleGameCard: '拼豆手作铺',
-  DuckGrabCard: '庙会抓鸭摊',
   FoodDeliveryCard: '小店送外卖',
   BrickChopCard: '夜市劈砖擂台',
   RopeDuckCard: '双鸭赶大集',
   JellyCrushCard: '果冻解压铺',
-  TruckStackCard: '进货叠叠高',
-  AirdropRescueCard: '小猪补给站',
   MarbleBottleCard: '街角弹珠摊',
   KnifeClimbCard: '小吃不落地',
   JuggleBallCard: '乒乓颠球摊',
@@ -122,6 +119,9 @@ const expectedCardTitles = {
   IceFishingCard: '冰湖捕鱼',
   ProduceRangeCard: '果蔬打靶摊',
   SpiceDuelCard: '辣条对决',
+  FruitDartCard: '飞镖射水果',
+  MeadowScopeCard: '山野靶场',
+  RhythmHammerCard: '节奏锤子',
 };
 const expectedCards = Object.keys(expectedCardTitles);
 const contentChildren = content.entry._children.map(object).map(node => node._name);
@@ -129,22 +129,17 @@ assert.deepEqual(contentChildren, expectedCards, 'game cards/order changed');
 const contentTransform = component(content.id, 'cc.UITransform');
 assert.equal(contentTransform._contentSize.height, 18 + Math.ceil(contentChildren.length / 2) * 294 - 26 + 14,
   'all two-column rows must be fully scrollable');
-assert.deepEqual(
-  [nodeByName('FoodDeliveryCard').entry._lpos.x, nodeByName('FoodDeliveryCard').entry._lpos.y],
-  [-139, -446],
-  'the third card must start the second row',
-);
-assert.deepEqual(
-  [nodeByName('BrickChopCard').entry._lpos.x, nodeByName('BrickChopCard').entry._lpos.y],
-  [139, -446],
-  'the fourth card must complete the second row',
-);
+expectedCards.forEach((name, index) => {
+  const { x, y } = nodeByName(name).entry._lpos;
+  assert.deepEqual([x, y], [index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294],
+    `${name} must occupy its two-column slot without gaps`);
+});
 
 const buildSource = read('tools/build_new_main_scene.mjs');
 const visibleStrings = scene
   .filter(item => typeof item?._string === 'string')
   .map(item => item._string);
-for (const oldTitle of ['奶茶接接乐', '神箭手', '气球转盘']) {
+for (const oldTitle of ['奶茶接接乐', '神箭手', '气球转盘', '庙会抓鸭摊', '进货叠叠高', '小猪补给站']) {
   assert(!visibleStrings.includes(oldTitle) && !buildSource.includes(`title: '${oldTitle}'`),
     `old lobby title remains: ${oldTitle}`);
 }
@@ -173,13 +168,10 @@ for (const { id } of artworkOutlines) {
 
 const buttonProperties = [
   'puzzleButton',
-  'duckGrabButton',
   'foodDeliveryButton',
   'brickChopButton',
   'ropeDuckButton',
   'jellyCrushButton',
-  'truckStackButton',
-  'airdropRescueButton',
   'marbleBottleButton',
   'knifeClimbButton',
   'juggleButton',
@@ -189,6 +181,9 @@ const buttonProperties = [
   'iceFishingButton',
   'produceRangeButton',
   'spiceDuelButton',
+  'fruitDartButton',
+  'meadowScopeButton',
+  'rhythmHammerButton',
 ];
 buttonProperties.forEach((property, index) => {
   const button = object(controller[property]);
@@ -210,13 +205,17 @@ for (const cardName of sharedStyleCards) {
   assert.equal(labels.length, 1, `${cardName} must have one shared title label`);
   const label = component(scene.indexOf(labels[0]), 'cc.Label');
   assert.equal(label._string, expectedCardTitles[cardName], `${cardName} must display its shop name`);
-  assert.equal(label._fontSize, 30, `${cardName} title font must match DuckGrabCard`);
+  assert.equal(label._fontSize, 30, `${cardName} title font must match the shared card style`);
   assert.deepEqual(label._outlineColor, { __type__: 'cc.Color', r: 67, g: 42, b: 31, a: 255 });
-  assert.equal(label._outlineWidth, 3, `${cardName} title outline must match DuckGrabCard`);
+  assert.equal(label._outlineWidth, 3, `${cardName} title outline must match the shared card style`);
 }
 const foodMask = foodCard.entry._children.map(object).find(child => child._name === 'ArtworkMask');
 const foodArtNames = foodMask._children.map(object).map(child => child._name);
 assert.deepEqual(foodArtNames, ['Artwork', 'CourierPreview', 'OrderPreview']);
+const meadowMask = nodeByName('MeadowScopeCard').entry._children.map(object).find(node => node._name === 'ArtworkMask');
+const meadowArt = meadowMask._children.map(object).find(node => node._name === 'Artwork');
+const meadowPreview = JSON.parse(read('assets/res/meadowScopeFeed/preview.jpg.meta')).subMetas.f9941.uuid;
+assert.equal(component(scene.indexOf(meadowArt), 'cc.Sprite')._spriteFrame.__uuid__, meadowPreview);
 for (const property of ['settingButton', 'shareButton', 'sidebarButton']) {
   assert.equal(object(controller[property]).__type__, 'cc.Button', `${property} is not bound`);
 }
@@ -242,7 +241,9 @@ assert(!bundleSource.includes('LegacyMain'));
 
 const controllerSource = read('assets/scripts/newMainScene.ts');
 assert(controllerSource.includes('view.setDesignResolutionSize(750, 1624, ResolutionPolicy.FIXED_WIDTH)'), 'Lobby must reset fixed-width policy on cold start and return');
-for (const retiredName of ['whiteGooseButton', 'mathExamButton', 'motoRaceButton', 'clayPigeonButton', 'driftButton']) {
+for (const retiredName of ['whiteGooseButton', 'mathExamButton', 'motoRaceButton', 'clayPigeonButton', 'driftButton',
+  'duckGrabButton', 'truckStackButton', 'airdropRescueButton']) {
+  assert(!Object.hasOwn(controller, retiredName), `${retiredName} remains in the serialized controller`);
   assert(!controllerSource.includes(retiredName), `${retiredName} remains in the lobby controller`);
 }
 
@@ -258,7 +259,7 @@ const rasterBytes = rasterFiles.reduce((total, filename) =>
 assert(rasterBytes < 1024 * 1024, `new lobby images exceed 1 MiB: ${rasterBytes}`);
 
 const previewFiles = rasterFiles.filter(filename => /^preview_.*\.jpg$/i.test(filename));
-assert.equal(previewFiles.length, 1, 'duck preview reuses gameplay art');
+assert.deepEqual(previewFiles, ['preview_puzzle.jpg']);
 for (const filename of previewFiles) {
   const meta = JSON.parse(read(`assets/res/newMain/${filename}.meta`));
   const frame = meta.subMetas.f9941.userData;

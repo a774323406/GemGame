@@ -1,7 +1,5 @@
 import { appendRopeDuckCard } from './rope_duck_authoring.mjs';
-import { appendTruckStackCard } from './truck_stack_authoring.mjs';
 import { appendBrickChopCard } from './brick_chop_authoring.mjs';
-import {replaceLobbyCard} from "./duck_grab_authoring.mjs";
 // Offline scene authoring for the replacement lobby. Fixed UI is serialized
 // into NewMainScene.scene so it remains editable in Cocos Creator.
 import fs from 'node:fs';
@@ -16,7 +14,6 @@ import {
 import { appendSceneGlobals } from './feed_result_layout.mjs';
 import { appendFoodDeliveryCard } from './food_delivery_authoring.mjs';
 import { appendJellyCrushCard } from './jelly_crush_authoring.mjs';
-import { appendAirdropRescueCard } from './airdrop_rescue_authoring.mjs';
 import { appendMarbleBottleCard } from './marble_bottle_authoring.mjs';
 import { appendKnifeClimbCard } from './knife_climb_authoring.mjs';
 import { appendJuggleBallCard } from './juggle_ball_lobby_authoring.mjs';
@@ -26,7 +23,8 @@ import { appendSnackPinchCard } from './snack_pinch_authoring.mjs';
 import { appendIceFishingCard } from './ice_fishing_authoring.mjs';
 import { appendProduceRangeCard } from './produce_range_lobby.mjs';
 import { appendSpiceDuelCard } from './spice_duel_authoring.mjs';
-import { lobbyCardTitles, standardizeAllLobbyCards } from './lobby_card_style.mjs';
+import { appendMeadowScopeCard } from './meadow_scope_lobby.mjs';
+import { appendPreviewLobbyCard, lobbyCardTitles, standardizeAllLobbyCards } from './lobby_card_style.mjs';
 
 const SCENE_NAME = 'NewMainScene';
 const SCENE_UUID = 'e2f66be5-60ce-4ebc-90a4-d99841dd2b9a';
@@ -383,23 +381,11 @@ a.component(content, 'cc.Layout', {
   _isAlign: true,
 });
 
-const cards = [];
-cards.push(addCard({
+const puzzle = addCard({
   nodeName: 'PuzzleGameCard',
   preview: mask => fullArtwork(mask, art.previewPuzzle),
-}));
-cards.push(addCard({
-  nodeName: 'DuckGrabCard',
-  preview: mask => fullArtwork(mask, JSON.parse(fs.readFileSync('assets/res/duckGrabFeed/meadow.jpg.meta')).uuid+'@f9941'),
-}));
-
-// Seed the exact editor positions as well as Layout settings. Creator can
-// immediately display the intended grid before or after Layout recalculation.
-cards.forEach(({ card }, index) => {
-  const column = index % 2;
-  const row = Math.floor(index / 2);
-  objects[card]._lpos = vec(column === 0 ? -139 : 139, -152 - row * 294, 0);
 });
+objects[puzzle.card]._lpos = vec(-139, -152, 0);
 
 const gameList = a.component(gameListNode, 'cc.ScrollView', {
   _content: ref(content),
@@ -429,8 +415,7 @@ a.component(canvas, compressUuid(SCRIPT_UUID), {
   sidebarButton: ref(sidebarButton),
   shareRedDot: ref(shareRedDot),
   gameList: ref(gameList),
-  puzzleButton: ref(cards[0].button),
-  duckGrabButton: ref(cards[1].button),
+  puzzleButton: ref(puzzle.button),
 });
 
 objects[1]._globals = ref(appendSceneGlobals(sourceScene, objects));
@@ -543,13 +528,10 @@ if (process.argv.includes('--write')) {
   const outputObjects = fs.existsSync(SCENE_FILE)
     ? JSON.parse(fs.readFileSync(SCENE_FILE, 'utf8'))
     : objects;
-  replaceLobbyCard(outputObjects);
   appendFoodDeliveryCard(outputObjects);
   appendBrickChopCard(outputObjects);
   appendRopeDuckCard(outputObjects);
-  appendTruckStackCard(outputObjects);
   appendJellyCrushCard(outputObjects);
-  appendAirdropRescueCard(outputObjects);
   appendMarbleBottleCard(outputObjects);
   appendKnifeClimbCard(outputObjects);
   appendJuggleBallCard(outputObjects);
@@ -559,6 +541,9 @@ if (process.argv.includes('--write')) {
   appendIceFishingCard(outputObjects);
   appendProduceRangeCard(outputObjects);
   appendSpiceDuelCard(outputObjects);
+  appendPreviewLobbyCard(outputObjects, 'fruitDart', 'fruitDartFeed/preview.jpg');
+  appendMeadowScopeCard(outputObjects);
+  appendPreviewLobbyCard(outputObjects, 'rhythmHammer', 'rhythmHammerFeed/preview.jpg');
   standardizeAllLobbyCards(outputObjects);
   writeJson(SCENE_FILE, outputObjects);
   if (!fs.existsSync(`${SCENE_FILE}.meta`)) {
