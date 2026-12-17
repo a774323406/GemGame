@@ -109,15 +109,9 @@ const expectedCards = [
   'DuckGrabCard',
   'FoodDeliveryCard',
   'BrickChopCard',
-  'RopeDuckCard',
-  'JellyCrushCard',
-  'TruckStackCard',
-  'AirdropRescueCard',
   'MarbleBottleCard',
   'KnifeClimbCard',
-  'JuggleBallCard',
   'OrbitPeelCard',
-  'VeggieSliceCard',
   'SnackPinchCard',
   'IceFishingCard',
   'ProduceRangeCard',
@@ -128,16 +122,11 @@ assert.deepEqual(contentChildren, expectedCards, 'game cards/order changed');
 const contentTransform = component(content.id, 'cc.UITransform');
 assert.equal(contentTransform._contentSize.height, 18 + Math.ceil(contentChildren.length / 2) * 294 - 26 + 14,
   'all two-column rows must be fully scrollable');
-assert.deepEqual(
-  [nodeByName('FoodDeliveryCard').entry._lpos.x, nodeByName('FoodDeliveryCard').entry._lpos.y],
-  [-139, -446],
-  'the third card must start the second row',
-);
-assert.deepEqual(
-  [nodeByName('BrickChopCard').entry._lpos.x, nodeByName('BrickChopCard').entry._lpos.y],
-  [139, -446],
-  'the fourth card must complete the second row',
-);
+expectedCards.forEach((name, index) => {
+  const { x, y } = nodeByName(name).entry._lpos;
+  assert.deepEqual([x, y], [index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294],
+    name + ' must occupy its two-column slot without gaps');
+});
 
 const buildSource = read('tools/build_new_main_scene.mjs');
 const visibleStrings = scene
@@ -175,15 +164,9 @@ const buttonProperties = [
   'duckGrabButton',
   'foodDeliveryButton',
   'brickChopButton',
-  'ropeDuckButton',
-  'jellyCrushButton',
-  'truckStackButton',
-  'airdropRescueButton',
   'marbleBottleButton',
   'knifeClimbButton',
-  'juggleButton',
   'orbitPeelButton',
-  'veggieSliceButton',
   'snackPinchButton',
   'iceFishingButton',
   'produceRangeButton',

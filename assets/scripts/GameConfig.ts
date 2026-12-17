@@ -1,6 +1,15 @@
 import { EnvTool } from "./framework/Platform/sdk/EnvTool";
 
 export const GameConfig = {
+  // 仅点心捏捏铺使用这份推荐流配置。抖音读 OSS，编辑器默认读 res Bundle。
+  isRemoteConfig: EnvTool.isByteDanceMiniGame(),
+  cdnOrigin: "https://chrzfc888888.com",
+  remoteConfigPath: "yddbjd/testconfig/config.json",
+  localConfigBundleName: "res",
+  localConfigPath: "config", // JsonAsset 路径不带 .json
+  // 预览时补收稍后到达的推荐流 ID，并为远程配置请求附加时间戳。
+  feedDiagnosticsEnabled: true,
+
   debugLogEnabled: EnvTool.isByteDanceMiniGame() ? false : true,
   showAd: EnvTool.isByteDanceMiniGame() ? true : false, // 是否显示广告
   // 抖音开放平台「分享管理」中的素材 ID。当前素材审核通过后即可直接生效。

@@ -72,8 +72,7 @@ function actionButton(author, parent, name, caption, x, y, width = 250) {
 }
 
 export function buildFoodDeliveryScene() {
-  const source = JSON.parse(fs.readFileSync('assets/gamescene/JuggleBallGameScene.scene', 'utf8'));
-  const juggleSource = JSON.parse(fs.readFileSync('assets/gamescene/JuggleBallGameScene.scene', 'utf8'));
+  const source = JSON.parse(fs.readFileSync('assets/gamescene/DuckGrabFeedGameScene.scene', 'utf8'));
   const author = new SceneAuthor([], 'foodDelivery');
   const objects = author.objects;
   makeSceneRoot(author);
@@ -184,17 +183,18 @@ export function buildFoodDeliveryScene() {
   });
   author.opacity(hint.node);
 
-  const sourceSlowdownId = juggleSource.findIndex(item =>
+  const sourceSlowdownId = source.findIndex(item =>
     item?.__type__ === 'cc.Node' && item._name === 'SlowdownButton');
-  if (sourceSlowdownId < 0) throw new Error('JuggleBallGameScene SlowdownButton is missing');
-  const slowdown = cloneExternalNodeSubtree(juggleSource, objects, sourceSlowdownId, 'foodDeliverySlowdown');
+  if (sourceSlowdownId < 0) throw new Error('DuckGrabFeedGameScene SlowdownButton is missing');
+  // Keep the delivery scene's position instead of the duck HUD's bottom anchor.
+  const template = source[sourceSlowdownId];
+  template._components = template._components.filter(r => source[r.__id__].__type__ !== 'cc.Widget');
+  const slowdown = cloneExternalNodeSubtree(source, objects, sourceSlowdownId, 'foodDeliverySlowdown');
   const slowdownNode = objects[slowdown.rootId];
   slowdownNode._parent = ref(gameplay);
   slowdownNode._lpos = vec(-280, -570, 0);
   objects[gameplay]._children.push(ref(slowdown.rootId));
   const slowdownButton = componentId(objects, slowdown.rootId, 'cc.Button');
-  const slowdownBadge = directChildId(objects, slowdown.rootId, 'AdBadge');
-  objects[slowdownBadge]._name = 'SlowdownAdBadge';
 
   const chanceLabel = author.label('ChanceLabel', gameplay, '机会 ×3', {
     x: 185, y: 574, w: 220, h: 58, size: 34,
@@ -387,9 +387,6 @@ export function appendFoodDeliveryCard(objects) {
     .map(item => item.__id__)
     .find(id => objects[id]?._name === 'FoodDeliveryCard');
   if (Number.isInteger(existingCardId)) {
-    const titlePlaqueId = directChildId(objects, existingCardId, 'TitlePlaque');
-    setSpriteFrame(objects, titlePlaqueId, FOOD_DELIVERY_TITLE_FRAME);
-    objects[titlePlaqueId]._children = [];
     const existingButtonId = componentId(objects, existingCardId, 'cc.Button');
     controller.foodDeliveryButton = ref(existingButtonId);
     return existingButtonId;

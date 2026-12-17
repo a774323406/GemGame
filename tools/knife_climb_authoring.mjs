@@ -1,7 +1,8 @@
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
-import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
+import { appendReviveButton, appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
 
 const SCENE = 'KnifeClimbFeedGameScene';
 export function uuid(name) {
@@ -29,7 +30,7 @@ export function buildKnifeClimbScene() {
   const camera = copySubtree(duck, author, canvas, 'Camera');
   author.component(canvas, 'cc.Canvas', { _cameraComponent: component(objects, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
 
-  const background = author.sprite('Background', canvas, art('background'), screen);
+  const background = author.sprite('Background', canvas, frame('knifeClimbFeed/background.jpg'), screen);
   author.widget(background, 45);
   const surface = author.node('TapSurface', canvas, screen);
   author.widget(surface, 45);
@@ -60,7 +61,7 @@ export function buildKnifeClimbScene() {
   const back = copySubtree(duck, author, hud, 'BackButton');
   const header = author.node('TopHUD', hud, { w: 460, h: 148, y: 650 });
   author.widget(header, 17, { _top: 88 });
-  const plaque = author.sprite('TitlePlaque', header, frame('juggleBallGame/title-plaque.png'), { y: 34, w: 430, h: 100 });
+  const plaque = author.sprite('TitlePlaque', header, frame('feedShared/title-plaque.png'), { y: 34, w: 430, h: 100 });
   const stage = author.label('GameTitle', plaque, '第1关 烤苕皮', { w: 350, h: 80, size: 48, color: rgba(255, 255, 250), outlineWidth: 5 });
   const timer = author.label('Timer', header, '操作时间：8秒', { x: -95, y: -49, w: 245, h: 51, size: 29 });
   const progress = author.label('Progress', header, '已插刀 1/12', { x: 125, y: -49, w: 170, h: 51, size: 27 });
@@ -75,10 +76,14 @@ export function buildKnifeClimbScene() {
   objects[slow]._lpos = vec(287, -708);
   author.widget(slow, 36, { _right: 24, _bottom: 40 });
 
-  const result = copySubtree(readScene('RopeDuckFeedGameScene'), author, canvas, 'ResultOverlay');
+  const result = copySubtree(duck, author, canvas, 'ResultOverlay');
   const panel = child(objects, result, 'ResultPanel');
   const resultLabel = name => component(objects, child(objects, panel, name), 'cc.Label');
+  appendReviveButton(author, panel, '复活继续');
+  const replayCaption = child(objects, child(objects, panel, 'ReplayButton'), 'Caption');
+  objects[component(objects, replayCaption, 'cc.Label').__id__]._string = '重新挑战';
   objects[resultLabel('Kicker').__id__]._string = '绝不落地';
+  objects[resultLabel('ResultTitle').__id__]._string = '挑战失败';
   objects[resultLabel('ResultDetail').__id__]._string = '已插刀 1/12';
   const next = author.sprite('NextButton', panel, frame('feedResult/button-green.png'), { y: -180, w: 470, h: 138, active: false });
   author.label('Caption', next, '下一关', { w: 390, h: 86, size: 52 });
@@ -98,30 +103,12 @@ export function buildKnifeClimbScene() {
   objects[1]._globals = ref(appendSceneGlobals(duck, objects));
   fitFeedResultOverlay(objects, SCENE);
   objects[controller].wallImpactAudio = ref(author.component(wall, 'cc.AudioSource', {
-    _clip: { __uuid__: resUuid('veggieSliceFeed/chop.wav'), __expectedType__: 'cc.AudioClip' },
+    _clip: { __uuid__: resUuid('knifeClimbFeed/chop.wav'), __expectedType__: 'cc.AudioClip' },
     _volume: 1, _loop: false, _playOnAwake: false,
   }));
   return objects;
 }
 
 export function appendKnifeClimbCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[objects[controller.puzzleButton.__id__].node.__id__]._parent.__id__;
-  const children = objects[content]._children;
-  const existing = children.find(r => objects[r.__id__]._name === 'KnifeClimbCard');
-  if (existing) {
-    controller.knifeClimbButton = component(objects, existing.__id__, 'cc.Button');
-    return;
-  }
-  const author = new SceneAuthor(objects, 'knifeClimbLobby');
-  const index = children.length;
-  const card = copySubtree(objects, author, content, 'TruckStackCard');
-  objects[card]._name = 'KnifeClimbCard';
-  objects[card]._lpos = vec(index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294);
-  const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
-  objects[component(objects, artwork, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview'), __expectedType__: 'cc.SpriteFrame' };
-  const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, title, 'cc.Label').__id__]._string = '绝不落地';
-  controller.knifeClimbButton = component(objects, card, 'cc.Button');
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
+  appendPreviewLobbyCard(objects, 'knifeClimb', 'knifeClimbFeed/preview.jpg');
 }

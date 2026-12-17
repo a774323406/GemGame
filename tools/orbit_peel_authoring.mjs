@@ -1,4 +1,4 @@
-import { lobbyCardTitles } from './lobby_card_style.mjs';
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
@@ -111,23 +111,5 @@ export function buildOrbitPeelScene() {
 }
 
 export function appendOrbitPeelCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[objects[controller.puzzleButton.__id__].node.__id__]._parent.__id__;
-  const children = objects[content]._children;
-  const existing = children.find(r => objects[r.__id__]._name === 'OrbitPeelCard');
-  if (existing) {
-    controller.orbitPeelButton = component(objects, existing.__id__, 'cc.Button');
-    return;
-  }
-  const author = new SceneAuthor(objects, 'orbitPeelLobby');
-  const index = children.length;
-  const card = copySubtree(objects, author, content, 'TruckStackCard');
-  objects[card]._name = 'OrbitPeelCard';
-  objects[card]._lpos = vec(index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294);
-  const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
-  objects[component(objects, artwork, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview.png'), __expectedType__: 'cc.SpriteFrame' };
-  const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, title, 'cc.Label').__id__]._string = lobbyCardTitles.OrbitPeelCard;
-  controller.orbitPeelButton = component(objects, card, 'cc.Button');
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
+  appendPreviewLobbyCard(objects, 'orbitPeel', 'orbitPeelFeed/preview.jpg');
 }

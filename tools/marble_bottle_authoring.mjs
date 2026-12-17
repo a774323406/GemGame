@@ -1,3 +1,4 @@
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
@@ -28,7 +29,7 @@ export function buildMarbleBottleScene() {
   const camera = copySubtree(duck, author, canvas, 'Camera');
   author.component(canvas, 'cc.Canvas', { _cameraComponent: component(objects, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
 
-  const background = author.sprite('Background', canvas, art('background'), screen);
+  const background = author.sprite('Background', canvas, frame('marbleBottleFeed/background.jpg'), screen);
   author.widget(background, 45);
   const surface = author.node('TapSurface', canvas, screen);
   author.widget(surface, 45);
@@ -75,24 +76,5 @@ export function buildMarbleBottleScene() {
 }
 
 export function appendMarbleBottleCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[objects[controller.puzzleButton.__id__].node.__id__]._parent.__id__;
-  const children = objects[content]._children;
-  const existing = children.find(r => objects[r.__id__]._name === 'MarbleBottleCard');
-  if (existing) {
-    controller.marbleBottleButton = component(objects, existing.__id__, 'cc.Button');
-    return;
-  }
-  const author = new SceneAuthor(objects, 'marbleBottleLobby');
-  const index = children.length;
-  const card = copySubtree(objects, author, content, 'TruckStackCard');
-  objects[card]._name = 'MarbleBottleCard';
-  objects[card]._lpos = vec(index % 2 ? 139 : -139, -152 - Math.floor(index / 2) * 294);
-  const mask = child(objects, card, 'ArtworkMask');
-  const artNode = child(objects, mask, 'Artwork');
-  objects[component(objects, artNode, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview'), __expectedType__: 'cc.SpriteFrame' };
-  const titleNode = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, titleNode, 'cc.Label').__id__]._string = '弹珠入瓶';
-  controller.marbleBottleButton = component(objects, card, 'cc.Button');
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height = 18 + Math.ceil(children.length / 2) * 294 - 26 + 14;
+  appendPreviewLobbyCard(objects, 'marbleBottle', 'marbleBottleFeed/preview.jpg');
 }

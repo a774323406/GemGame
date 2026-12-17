@@ -1,5 +1,3 @@
-import { appendRopeDuckCard } from './rope_duck_authoring.mjs';
-import { appendTruckStackCard } from './truck_stack_authoring.mjs';
 import { appendBrickChopCard } from './brick_chop_authoring.mjs';
 import {replaceLobbyCard} from "./duck_grab_authoring.mjs";
 // Offline scene authoring for the replacement lobby. Fixed UI is serialized
@@ -15,13 +13,9 @@ import {
 } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals } from './feed_result_layout.mjs';
 import { appendFoodDeliveryCard } from './food_delivery_authoring.mjs';
-import { appendJellyCrushCard } from './jelly_crush_authoring.mjs';
-import { appendAirdropRescueCard } from './airdrop_rescue_authoring.mjs';
 import { appendMarbleBottleCard } from './marble_bottle_authoring.mjs';
 import { appendKnifeClimbCard } from './knife_climb_authoring.mjs';
-import { appendJuggleBallCard } from './juggle_ball_lobby_authoring.mjs';
 import { appendOrbitPeelCard } from './orbit_peel_authoring.mjs';
-import { appendVeggieSliceCard } from './veggie_slice_authoring.mjs';
 import { appendSnackPinchCard } from './snack_pinch_authoring.mjs';
 import { appendSpiceDuelCard } from './spice_duel_authoring.mjs';
 import { appendIceFishingCard } from './ice_fishing_authoring.mjs';
@@ -73,7 +67,7 @@ const art = {
 };
 
 const sourceScene = JSON.parse(
-  fs.readFileSync('assets/gamescene/JuggleBallGameScene.scene', 'utf8'),
+  fs.readFileSync('assets/gamescene/DuckGrabFeedGameScene.scene', 'utf8'),
 );
 const a = new SceneAuthor([], 'newMain');
 const objects = a.objects;
@@ -555,15 +549,9 @@ if (process.argv.includes('--write')) {
   replaceLobbyCard(outputObjects);
   appendFoodDeliveryCard(outputObjects);
   appendBrickChopCard(outputObjects);
-  appendRopeDuckCard(outputObjects);
-  appendTruckStackCard(outputObjects);
-  appendJellyCrushCard(outputObjects);
-  appendAirdropRescueCard(outputObjects);
   appendMarbleBottleCard(outputObjects);
   appendKnifeClimbCard(outputObjects);
-  appendJuggleBallCard(outputObjects);
   appendOrbitPeelCard(outputObjects);
-  appendVeggieSliceCard(outputObjects);
   appendSnackPinchCard(outputObjects);
   appendIceFishingCard(outputObjects);
   appendProduceRangeCard(outputObjects);

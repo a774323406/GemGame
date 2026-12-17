@@ -23,20 +23,12 @@ import {
 } from "./framework/Platform/FeedAcquisitionService";
 import {
   FEED_FOOD_DELIVERY_CONTENT_ID,
-  FEED_JUGGLE_CONTENT_ID,
-  FEED_JUGGLE_LEVEL2_CONTENT_ID,
   FEED_DUCK_GRAB_CONTENT_ID,
   FEED_BRICK_CHOP_CONTENT_ID,
-  FEED_ROPE_DUCK_CONTENT_ID,
-  FEED_TRUCK_STACK_CONTENT_ID,
   FEED_HEART_CONTENT_ID,
-  FEED_JELLY_CRUSH_CONTENT_ID,
-  FEED_AIRDROP_RESCUE_CONTENT_ID,
   FEED_MARBLE_BOTTLE_CONTENT_ID,
   FEED_KNIFE_CLIMB_CONTENT_ID,
   FEED_ORBIT_PEEL_CONTENT_ID,
-  FEED_VEGGIE_SLICE_CONTENT_ID,
-  FEED_SNACK_PINCH_CONTENT_ID,
   FEED_SPICE_DUEL_CONTENT_ID,
   FEED_PRODUCE_RANGE_CONTENT_ID,
   FEED_ICE_FISHING_CONTENT_ID,
@@ -70,7 +62,7 @@ export class loadScene extends Component {
 
   start() {
     SdkUtils.requireSDK();
-    FeedAcquisitionService.init();
+    FeedAcquisitionService.beginStartup();
     adc.initialize();
     void this.loadRes();
   }
@@ -120,24 +112,14 @@ export class loadScene extends Component {
         console.log(`[loadScene] 开始加载资源 (${attempt}/${maxAttempts})`);
 
         await gamePrefabMgr.Instance.loadBundle("res");
+        // 复用启动时已发出的远程请求；本地预览在这里读取 res 中的 JSON。
+        const entryConfig = FeedAcquisitionService.loadEntryConfig();
         await gamePrefabMgr.Instance.loadBundle("gamescene");
-
-      /**
-       * 如果以后有其他 bundle，就继续写：
-       *
-       * await gamePrefabMgr.Instance.loadBundle("config");
-       * await gamePrefabMgr.Instance.loadBundle("puzzle");
-       * await gamePrefabMgr.Instance.loadBundle("find");
-       */
-
-      /**
-       * 加载默认资源：
-       * - UI prefab
-       * - sound 音效
-       */
         await gamePrefabMgr.Instance.loadDefaultAssets();
+        const config = await entryConfig;
         if (!isValid(this, true)) return;
 
+        FeedAcquisitionService.resolveSnackPinchEntry(config);
         const isFeedDirectPlay = FeedAcquisitionService.isActive();
         const feedEntry = isFeedDirectPlay ? this.resolveFeedEntry() : null;
         const nextScene = feedEntry?.sceneName ?? GameSceneName.Main;
@@ -201,37 +183,15 @@ export class loadScene extends Component {
       };
     }
 
+    if (state.mode === "acquisition" && state.snackPinchVariant) {
+      return {
+        sceneName: GameSceneName.SnackPinchFeedGame,
+        reason: `推荐流点心捏捏铺（${state.snackPinchVariant}，${contentId}）`,
+      };
+    }
+
     if (contentId === FEED_HEART_CONTENT_ID) {
       return { sceneName: GameSceneName.Game, reason: `推荐流爱心第 8 关（${contentId}）` };
-    }
-
-    if (contentId === FEED_JELLY_CRUSH_CONTENT_ID) {
-      return { sceneName: GameSceneName.JellyCrushFeedGame, reason: `推荐流果冻压压乐（${contentId}）` };
-    }
-
-    if (contentId === FEED_JUGGLE_CONTENT_ID) {
-      return {
-        sceneName: GameSceneName.JuggleBallGame,
-        reason: `推荐流颠球挑战第一关方案（${contentId}）`,
-      };
-    }
-
-    if (
-      FEED_JUGGLE_LEVEL2_CONTENT_ID &&
-      contentId === FEED_JUGGLE_LEVEL2_CONTENT_ID
-    ) {
-      return {
-        sceneName: GameSceneName.JuggleBallGame,
-        reason: `推荐流颠球挑战第二关方案（${contentId}）`,
-      };
-    }
-
-    if (FEED_ROPE_DUCK_CONTENT_ID && contentId === FEED_ROPE_DUCK_CONTENT_ID) {
-      return { sceneName: GameSceneName.RopeDuckFeedGame, reason: `推荐流双鸭跳跃（${contentId}）` };
-    }
-
-    if (FEED_TRUCK_STACK_CONTENT_ID && contentId === FEED_TRUCK_STACK_CONTENT_ID) {
-      return { sceneName: GameSceneName.TruckStackFeedGame, reason: `推荐流货车叠叠高（${contentId}）` };
     }
 
     if (FEED_BRICK_CHOP_CONTENT_ID && contentId === FEED_BRICK_CHOP_CONTENT_ID) {
@@ -252,13 +212,6 @@ export class loadScene extends Component {
       };
     }
 
-    if (FEED_AIRDROP_RESCUE_CONTENT_ID && FEED_AIRDROP_RESCUE_CONTENT_ID !== "xx" && contentId === FEED_AIRDROP_RESCUE_CONTENT_ID) {
-      return {
-        sceneName: GameSceneName.AirdropRescueFeedGame,
-        reason: `推荐流空投救援（${contentId}）`,
-      };
-    }
-
     if (contentId && contentId !== "xx" && contentId === FEED_MARBLE_BOTTLE_CONTENT_ID) {
       return { sceneName: GameSceneName.MarbleBottleFeedGame, reason: `推荐流弹珠入瓶（${contentId}）` };
     }
@@ -269,14 +222,6 @@ export class loadScene extends Component {
 
     if (contentId && contentId !== "xx" && contentId === FEED_ORBIT_PEEL_CONTENT_ID) {
       return { sceneName: GameSceneName.OrbitPeelFeedGame, reason: `推荐流果皮转转削（${contentId}）` };
-    }
-
-    if (contentId && contentId !== "xx" && contentId === FEED_VEGGIE_SLICE_CONTENT_ID) {
-      return { sceneName: GameSceneName.VeggieSliceFeedGame, reason: `推荐流薄片小厨（${contentId}）` };
-    }
-
-    if (contentId && contentId !== "xx" && contentId === FEED_SNACK_PINCH_CONTENT_ID) {
-      return { sceneName: GameSceneName.SnackPinchFeedGame, reason: `推荐流点心捏捏铺（${contentId}）` };
     }
 
     if (contentId && contentId !== "xx" && contentId === FEED_PRODUCE_RANGE_CONTENT_ID) {
@@ -340,6 +285,7 @@ export class loadScene extends Component {
   }
 
   onDestroy() {
+    FeedAcquisitionService.endStartup();
     this.stopLoadingAnimation();
     if (this.loadErrorNode?.isValid && isValid(this.node, true)) this.clearLoadError();
   }

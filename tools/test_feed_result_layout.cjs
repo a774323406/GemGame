@@ -1,6 +1,17 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const names=['JuggleBallGameScene','DuckGrabFeedGameScene','BrickChopFeedGameScene','RopeDuckFeedGameScene','TruckStackFeedGameScene','FoodDeliveryFeedGameScene','JellyCrushFeedGameScene'];
+const games = [
+  'DuckGrab',
+  'FoodDelivery',
+  'BrickChop',
+  'MarbleBottle',
+  'KnifeClimb',
+  'OrbitPeel',
+  'SnackPinch',
+  'IceFishing',
+  'ProduceRange',
+  'SpiceDuel',
+];
 function check(o,name) {
  const id=n=>o.findIndex(v=>v.__type__==='cc.Node'&&v._name===n);
  const comp=(i,t)=>o[i]._components.map(r=>o[r.__id__]).find(v=>v.__type__===t);
@@ -10,7 +21,6 @@ function check(o,name) {
  assert(comp(overlay,'cc.BlockInputEvents'),name+' must block gameplay input');
  const stretch=i=>{const w=comp(i,'cc.Widget');assert(w?._enabled&&w._alignFlags===45,name+' must stretch');for(const k of ['_left','_right','_top','_bottom'])assert.equal(w[k],0);};
  stretch(overlay);
- if(name==='JuggleBallGameScene'){assert(!comp(overlay,'cc.Sprite')._enabled,'dim must not fade result children');assert.equal(o[o[overlay]._children[0].__id__]._name,'ResultDim');}
  const descendants=[];function visit(i){descendants.push(i);for(const r of o[i]._children||[])visit(r.__id__);}visit(overlay);
  for(const i of descendants){
   if(['ResultPanel','CuteResultPanel','Panel'].includes(o[i]._name)){
@@ -42,7 +52,17 @@ function check(o,name) {
 }
 (async()=>{
  const {fitFeedResultOverlay}=await import('./feed_result_layout.mjs');
- for(const name of names.filter(name=>!process.argv.includes('--maintained-only')||!['JuggleBallGameScene'].includes(name))){const o=JSON.parse(fs.readFileSync(`assets/gamescene/${name}.scene`));check(o,name);const before=JSON.stringify(o);fitFeedResultOverlay(o,name);assert.equal(JSON.stringify(o),before,name+' authoring must be idempotent');console.log('PASS '+name);}
- for(const [file,fn,name] of [['rope_duck','buildRopeDuckScene','RopeDuckFeedGameScene'],['truck_stack','buildTruckStackScene','TruckStackFeedGameScene'],['brick_chop','buildBrickChopScene','BrickChopFeedGameScene'],['duck_grab','buildDuckGrabScene','DuckGrabFeedGameScene'],['food_delivery','buildFoodDeliveryScene','FoodDeliveryFeedGameScene'],['jelly_crush','buildJellyCrushScene','JellyCrushFeedGameScene']]){const mod=await import(`./${file}_authoring.mjs`);check(mod[fn](),name);}
+ for (const game of games) {
+  const name = game + 'FeedGameScene';
+  const objects = JSON.parse(fs.readFileSync('assets/gamescene/' + name + '.scene'));
+  check(objects, name);
+  const before = JSON.stringify(objects);
+  fitFeedResultOverlay(objects, name);
+  assert.equal(JSON.stringify(objects), before, name + ' authoring must be idempotent');
+  const file = game.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+  const mod = await import('./' + file + '_authoring.mjs');
+  check(mod['build' + game + 'Scene'](), name);
+  console.log('PASS ' + name);
+ }
  console.log('PASS rebuilt layouts and retained actions');
 })().catch(e=>{console.error(e);process.exitCode=1;});

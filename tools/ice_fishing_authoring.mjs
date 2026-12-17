@@ -1,3 +1,4 @@
+import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
@@ -165,29 +166,5 @@ export function buildIceFishingScene() {
 }
 
 export function appendIceFishingCard(objects) {
-  const controller = objects.find(o => o.gameList && o.puzzleButton);
-  const content = objects[controller.gameList.__id__]._content.__id__;
-  const children = objects[content]._children;
-  const layout = objects[component(objects, content, 'cc.Layout').__id__];
-  const rowHeight = layout._cellSize.height + layout._spacingY;
-  let card = children.find(r => objects[r.__id__]._name === 'IceFishingCard')?.__id__;
-  if (card === undefined) {
-    const index = children.length;
-    const origin = objects[children[0].__id__]._lpos;
-    const author = new SceneAuthor(objects, 'iceFishingLobby');
-    card = copySubtree(objects, author, content, 'TruckStackCard');
-    objects[card]._name = 'IceFishingCard';
-    objects[card]._lpos = vec(
-      origin.x + (index % layout._constraintNum) * (layout._cellSize.width + layout._spacingX),
-      origin.y - Math.floor(index / layout._constraintNum) * rowHeight,
-    );
-  }
-  const artwork = child(objects, child(objects, card, 'ArtworkMask'), 'Artwork');
-  objects[component(objects, artwork, 'cc.Sprite').__id__]._spriteFrame = { __uuid__: art('preview.jpg'), __expectedType__: 'cc.SpriteFrame' };
-  const title = child(objects, child(objects, card, 'TitlePlaque'), 'GameName');
-  objects[component(objects, title, 'cc.Label').__id__]._string = gameTitle;
-  controller.iceFishingButton = component(objects, card, 'cc.Button');
-  const rows = Math.ceil(children.length / layout._constraintNum);
-  objects[component(objects, content, 'cc.UITransform').__id__]._contentSize.height =
-    layout._paddingTop + rows * rowHeight - layout._spacingY + layout._paddingBottom;
+  appendPreviewLobbyCard(objects, 'iceFishing', 'iceFishingFeed/preview.jpg');
 }

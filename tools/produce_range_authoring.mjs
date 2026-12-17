@@ -67,11 +67,11 @@ export function buildProduceRangeScene() {
   const hud = a.node('HUD', canvas, screen);
   a.widget(hud, 45);
   const back = copy('BackButton', hud);
-  o[sprite(back).__id__]._spriteFrame = frameRef(frame('juggleBallGame/back-button.png'));
+  o[sprite(back).__id__]._spriteFrame = frameRef(frame('feedShared/back-button.png'));
   o[back]._lpos = vec(-313, 669);
   const header = a.node('RoundHeader', hud, { w: 500, h: 213, y: 627 });
   a.widget(header, 17, { _top: .048, _isAbsTop: false });
-  const banner = a.sprite('StageBanner', header, frame('juggleBallGame/title-plaque.png'), { w: 474, h: 108, y: 51 });
+  const banner = a.sprite('StageBanner', header, frame('feedShared/title-plaque.png'), { w: 474, h: 108, y: 51 });
   const stageLabel = print('Stage', banner, '第1关　水果打靶', {
     w: 429, h: 78, size: 46, outlineColor: dark, outlineWidth: 5,
   });

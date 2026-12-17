@@ -147,7 +147,7 @@
         "_value": false
       },
       "spine": {
-        "_value": true,
+        "_value": false,
         "_flags": {
           "spine": {
             "LOAD_SPINE_MANUALLY": false
@@ -189,7 +189,6 @@
       "intersection-2d",
       "particle-2d",
       "profiler",
-      "spine",
       "tween",
       "ui"
     ],
@@ -197,8 +196,6 @@
       "value": false,
       "version": ""
     },
-    "flags": {
-      "LOAD_SPINE_MANUALLY": false
-    }
+    "flags": {}
   }
 }

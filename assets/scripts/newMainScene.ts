@@ -45,19 +45,7 @@ export class newMainScene extends Component {
   brickChopButton: Button = null;
 
   @property(Button)
-  ropeDuckButton: Button = null;
-
-  @property(Button)
-  truckStackButton: Button = null;
-
-  @property(Button)
   foodDeliveryButton: Button = null;
-
-  @property(Button)
-  jellyCrushButton: Button = null;
-
-  @property(Button)
-  airdropRescueButton: Button = null;
 
   @property(Button)
   marbleBottleButton: Button = null;
@@ -66,13 +54,7 @@ export class newMainScene extends Component {
   knifeClimbButton: Button = null;
 
   @property(Button)
-  juggleButton: Button = null;
-
-  @property(Button)
   orbitPeelButton: Button = null;
-
-  @property(Button)
-  veggieSliceButton: Button = null;
 
   @property(Button)
   snackPinchButton: Button = null;
@@ -97,18 +79,12 @@ export class newMainScene extends Component {
     this.shareButton?.node?.on(Button.EventType.CLICK, this.onShareClicked, this);
     this.sidebarButton?.node?.on(Button.EventType.CLICK, this.openSidebarReward, this);
     this.puzzleButton?.node?.on(Button.EventType.CLICK, this.openPuzzle, this);
-    this.ropeDuckButton?.node?.on(Button.EventType.CLICK, this.openRopeDuck, this);
-    this.truckStackButton?.node?.on(Button.EventType.CLICK, this.openTruckStack, this);
     this.brickChopButton?.node?.on(Button.EventType.CLICK, this.openBrickChop, this);
     this.duckGrabButton?.node?.on(Button.EventType.CLICK, this.openDuckGrab, this);
     this.foodDeliveryButton?.node?.on(Button.EventType.CLICK, this.openFoodDelivery, this);
-    this.jellyCrushButton?.node?.on(Button.EventType.CLICK, this.openJellyCrush, this);
-    this.airdropRescueButton?.node?.on(Button.EventType.CLICK, this.openAirdropRescue, this);
     this.marbleBottleButton?.node?.on(Button.EventType.CLICK, this.openMarbleBottle, this);
     this.knifeClimbButton?.node?.on(Button.EventType.CLICK, this.openKnifeClimb, this);
-    this.juggleButton?.node?.on(Button.EventType.CLICK, this.openJuggle, this);
     this.orbitPeelButton?.node?.on(Button.EventType.CLICK, this.openOrbitPeel, this);
-    this.veggieSliceButton?.node?.on(Button.EventType.CLICK, this.openVeggieSlice, this);
     this.snackPinchButton?.node?.on(Button.EventType.CLICK, this.openSnackPinch, this);
     this.spiceDuelButton?.node?.on(Button.EventType.CLICK, this.openSpiceDuel, this);
     this.produceRangeButton?.node?.on(Button.EventType.CLICK, this.openProduceRange, this);
@@ -137,18 +113,12 @@ export class newMainScene extends Component {
     this.shareButton?.node?.off(Button.EventType.CLICK, this.onShareClicked, this);
     this.sidebarButton?.node?.off(Button.EventType.CLICK, this.openSidebarReward, this);
     this.puzzleButton?.node?.off(Button.EventType.CLICK, this.openPuzzle, this);
-    this.ropeDuckButton?.node?.off(Button.EventType.CLICK, this.openRopeDuck, this);
-    this.truckStackButton?.node?.off(Button.EventType.CLICK, this.openTruckStack, this);
     this.brickChopButton?.node?.off(Button.EventType.CLICK, this.openBrickChop, this);
     this.duckGrabButton?.node?.off(Button.EventType.CLICK, this.openDuckGrab, this);
     this.foodDeliveryButton?.node?.off(Button.EventType.CLICK, this.openFoodDelivery, this);
-    this.jellyCrushButton?.node?.off(Button.EventType.CLICK, this.openJellyCrush, this);
-    this.airdropRescueButton?.node?.off(Button.EventType.CLICK, this.openAirdropRescue, this);
     this.marbleBottleButton?.node?.off(Button.EventType.CLICK, this.openMarbleBottle, this);
     this.knifeClimbButton?.node?.off(Button.EventType.CLICK, this.openKnifeClimb, this);
-    this.juggleButton?.node?.off(Button.EventType.CLICK, this.openJuggle, this);
     this.orbitPeelButton?.node?.off(Button.EventType.CLICK, this.openOrbitPeel, this);
-    this.veggieSliceButton?.node?.off(Button.EventType.CLICK, this.openVeggieSlice, this);
     this.snackPinchButton?.node?.off(Button.EventType.CLICK, this.openSnackPinch, this);
     this.spiceDuelButton?.node?.off(Button.EventType.CLICK, this.openSpiceDuel, this);
     this.produceRangeButton?.node?.off(Button.EventType.CLICK, this.openProduceRange, this);
@@ -164,19 +134,12 @@ export class newMainScene extends Component {
   }
 
   private openPuzzle(): void { void this.enterGame(GameSceneName.Game); }
-  private openRopeDuck(): void { void this.enterGame(GameSceneName.RopeDuckFeedGame); }
-  private openTruckStack(): void { void this.enterGame(GameSceneName.TruckStackFeedGame); }
-
   private openBrickChop(): void { void this.enterGame(GameSceneName.BrickChopFeedGame); }
   private openDuckGrab(): void { void this.enterGame(GameSceneName.DuckGrabFeedGame); }
   private openFoodDelivery(): void { void this.enterGame(GameSceneName.FoodDeliveryFeedGame); }
-  private openJellyCrush(): void { void this.enterGame(GameSceneName.JellyCrushFeedGame); }
-  private openAirdropRescue(): void { void this.enterGame(GameSceneName.AirdropRescueFeedGame); }
   private openMarbleBottle(): void { void this.enterGame(GameSceneName.MarbleBottleFeedGame); }
   private openKnifeClimb(): void { void this.enterGame(GameSceneName.KnifeClimbFeedGame); }
-  private openJuggle(): void { void this.enterGame(GameSceneName.JuggleBallGame); }
   private openOrbitPeel(): void { void this.enterGame(GameSceneName.OrbitPeelFeedGame); }
-  private openVeggieSlice(): void { void this.enterGame(GameSceneName.VeggieSliceFeedGame); }
   private openSnackPinch(): void { void this.enterGame(GameSceneName.SnackPinchFeedGame); }
   private openSpiceDuel(): void { void this.enterGame(GameSceneName.SpiceDuelFeedGame); }
   private openProduceRange(): void { void this.enterGame(GameSceneName.ProduceRangeFeedGame); }
@@ -210,16 +173,10 @@ export class newMainScene extends Component {
       this.puzzleButton,
       this.duckGrabButton,
       this.brickChopButton,
-      this.ropeDuckButton,
-      this.truckStackButton,
       this.foodDeliveryButton,
-      this.jellyCrushButton,
-      this.airdropRescueButton,
       this.marbleBottleButton,
       this.knifeClimbButton,
-      this.juggleButton,
       this.orbitPeelButton,
-      this.veggieSliceButton,
       this.snackPinchButton,
       this.spiceDuelButton,
       this.produceRangeButton,

@@ -1,6 +1,9 @@
 import { director, Director, Node, Sprite, UITransform } from "cc";
+import { PREVIEW } from "cc/env";
 import { EnvTool } from "./sdk/EnvTool";
-import { isConfiguredFeedAcquisitionContentId } from "./FeedRevisitConfig";
+import { isConfiguredFeedAcquisitionContentId, isValidFeedContentId } from "./FeedRevisitConfig";
+import { FeedConfigMgr } from "./FeedConfigMgr";
+import type { FeedConfigResult, SnackPinchVariant } from "./FeedConfigMgr";
 
 export interface FeedAcquisitionState {
   active: boolean;
@@ -11,10 +14,19 @@ export interface FeedAcquisitionState {
   sceneReadyReported: boolean;
   feedScene: number;
   contentId: string;
+  snackPinchVariant: SnackPinchVariant | null;
   extra: string;
 }
 
 export type FeedDirectPlayMode = "none" | "acquisition" | "revisit";
+
+interface FeedLaunchInfo {
+  source: string;
+  contentId: string;
+  feedScene: string;
+  feedChannel: string;
+  compatible: boolean;
+}
 
 type FeedStateListener = (state: FeedAcquisitionState) => void;
 
@@ -49,34 +61,92 @@ export class FeedAcquisitionService {
   private static sceneReadyReported = false;
   private static feedScene = -1;
   private static contentId = "";
+  private static snackPinchVariant: SnackPinchVariant | null = null;
   private static extra = "";
+  /** 仅带 ID 的预览需等待配置确认，期间先接收进入和离开事件。 */
+  private static pendingPreview: { contentId: string; extra: string } | null = null;
+  // 保留启动时的场景和渠道，供补收推荐流 ID 时匹配。
+  private static launchInfo: FeedLaunchInfo = {
+    source: "无启动接口", contentId: "", feedScene: "", feedChannel: "", compatible: true,
+  };
+  private static startupShowHandler: ((options: any) => void) | null = null;
   private static statusChangeHandler: ((result: any) => void) | null = null;
   private static sceneReadyReportAttempts = 0;
   private static sceneReadyRetryTimer: any = null;
   private static listeners = new Set<FeedStateListener>();
+
+  /** 先接收推荐流事件，再并行加载捏捏配置和场景资源。 */
+  public static beginStartup(): void {
+    this.init();
+    if (this.shouldLoadEntryConfig()) FeedConfigMgr.preloadRemote();
+    if (!FeedConfigMgr.diagnosticsEnabled || this.launchInfo.contentId || !this.launchInfo.compatible) return;
+
+    // 只在启动加载期间补收宿主稍后给出的入口，避免从后台恢复时打断玩法。
+    const api = this.getDouyinApi();
+    if (!api?.onShow || !api.offShow || this.startupShowHandler) return;
+    this.startupShowHandler = options => {
+      if (this.startupShowHandler) this.captureMissingId(options, "onShow");
+    };
+    try {
+      api.onShow(this.startupShowHandler);
+    } catch (err) {
+      this.startupShowHandler = null;
+      console.warn("[FeedConfig] 监听启动参数失败", err);
+    }
+  }
+
+  public static endStartup(): void {
+    if (!this.startupShowHandler) return;
+    try {
+      this.getDouyinApi()?.offShow?.(this.startupShowHandler);
+    } catch (err) {
+      console.warn("[FeedConfig] 取消启动监听失败", err);
+    }
+    this.startupShowHandler = null;
+  }
+
+  public static getLaunchInfo(): Readonly<FeedLaunchInfo> {
+    return this.launchInfo;
+  }
 
   public static init() {
     if (this.initialized) return;
     this.initialized = true;
 
     const api = this.getDouyinApi();
-    if (!api) return;
+    if (!api) {
+      if (PREVIEW && typeof window !== "undefined") {
+        this.readLaunchContext({ query: window.location?.search }, "编辑器");
+      }
+      return;
+    }
 
     let launchOptions: any = null;
     try {
       launchOptions = api.getLaunchOptionsSync?.();
     } catch (err) {
+      this.launchInfo.source = "启动参数读取失败";
       console.warn("[FeedAcquisition] 获取启动参数失败", err);
       return;
     }
 
-    this.readLaunchContext(launchOptions);
-    if (!this.active) return;
+    this.readLaunchContext(launchOptions, "启动参数");
+    this.bindFeedStatus(api);
+  }
+
+  private static captureMissingId(options: any, source: string): void {
+    if (!options || this.launchInfo.contentId || !this.launchInfo.compatible) return;
+    this.readLaunchContext(options, source, true);
+    this.bindFeedStatus(this.getDouyinApi());
+  }
+
+  private static bindFeedStatus(api: any): void {
+    if (!api || this.statusChangeHandler || (!this.active && !this.pendingPreview)) return;
 
     this.statusApiSupported = typeof api.onFeedStatusChange === "function";
     if (this.statusApiSupported) {
       this.statusChangeHandler = (result: any) => {
-        if (!this.active) return;
+        if (!this.active && !this.pendingPreview) return;
 
         const rawType =
           typeof result === "string" ? result : result?.type ?? result?.feedStatus ?? result?.status;
@@ -87,11 +157,11 @@ export class FeedAcquisitionService {
         if (type === "feedenter") {
           this.entered = true;
           this.exited = false;
-          this.notify();
+          if (this.active) this.notify();
         } else if (type === "feedexit") {
           this.entered = false;
           this.exited = true;
-          this.notify();
+          if (this.active) this.notify();
         }
       };
       try {
@@ -104,9 +174,53 @@ export class FeedAcquisitionService {
       }
     }
 
-    console.log(
-      `[FeedDirectPlay] 已进入抖音推荐流${this.mode === "revisit" ? "复访" : "获客"}预加载模式`,
-    );
+    if (this.active) console.log("[FeedDirectPlay] 已进入推荐流预加载模式", this.mode);
+  }
+
+  /** 固定入口不依赖网络。诊断版还需为可能稍后补发的 ID 准备配置。 */
+  private static shouldLoadEntryConfig(): boolean {
+    const id = this.pendingPreview?.contentId ?? (this.mode === "acquisition" ? this.contentId : "");
+    if (isConfiguredFeedAcquisitionContentId(id)) return false;
+    return isValidFeedContentId(id) || FeedConfigMgr.diagnosticsEnabled;
+  }
+
+  public static loadEntryConfig(): Promise<FeedConfigResult | null> {
+    this.init();
+    return this.shouldLoadEntryConfig() ? FeedConfigMgr.load() : Promise.resolve(null);
+  }
+
+  /** 配置和场景资源都就绪后才决定落点。 */
+  public static resolveSnackPinchEntry(config: FeedConfigResult | null): void {
+    this.endStartup();
+    if (!config || this.snackPinchVariant) return;
+    if (FeedConfigMgr.diagnosticsEnabled && !this.launchInfo.contentId && this.launchInfo.compatible) {
+      const api = this.getDouyinApi();
+      try {
+        this.captureMissingId(api?.getEnterOptionsSync?.() ?? api?.getLaunchOptionsSync?.(), "进入参数");
+      } catch (err) {
+        console.warn("[FeedConfig] 补读进入参数失败", err);
+      }
+    }
+    const pending = this.pendingPreview;
+    const id = pending?.contentId ?? (this.mode === "acquisition" ? this.contentId : "");
+    if (isConfiguredFeedAcquisitionContentId(id)) return;
+    const variant = FeedConfigMgr.matchSnackPinchVariant(id, config.ids);
+    if (pending) {
+      if (!variant) {
+        this.completeSession();
+        return;
+      }
+      this.pendingPreview = null;
+      this.active = true;
+      this.mode = "acquisition";
+      this.feedScene = 0;
+      this.contentId = id;
+      this.extra = pending.extra;
+    }
+    if (!this.active || this.contentId !== id || !variant) return;
+    this.snackPinchVariant = variant;
+    console.info("[FeedConfig] 命中点心捏捏铺推荐流入口", variant, id);
+    this.notify();
   }
 
   public static getState(): FeedAcquisitionState {
@@ -114,12 +228,13 @@ export class FeedAcquisitionService {
     return {
       active: this.active,
       mode: this.mode,
-      entered: this.entered,
-      exited: this.exited,
-      statusApiSupported: this.statusApiSupported,
+      entered: this.active && this.entered,
+      exited: this.active && this.exited,
+      statusApiSupported: this.active && this.statusApiSupported,
       sceneReadyReported: this.sceneReadyReported,
       feedScene: this.feedScene,
       contentId: this.contentId,
+      snackPinchVariant: this.snackPinchVariant,
       extra: this.extra,
     };
   }
@@ -173,7 +288,7 @@ export class FeedAcquisitionService {
    * 玩家离开本次获客体验后关闭运行时开关，避免随后从主页正常开局仍走获客流程。
    */
   public static completeSession() {
-    if (!this.active) return;
+    if (!this.active && !this.pendingPreview) return;
 
     const api = this.getDouyinApi();
     if (this.statusChangeHandler && typeof api?.offFeedStatusChange === "function") {
@@ -185,6 +300,8 @@ export class FeedAcquisitionService {
     }
 
     this.active = false;
+    this.pendingPreview = null;
+    this.snackPinchVariant = null;
     this.mode = "none";
     this.entered = false;
     this.exited = false;
@@ -345,36 +462,38 @@ export class FeedAcquisitionService {
     return new Promise((resolve) => setTimeout(resolve, milliseconds));
   }
 
-  private static readLaunchContext(options: any) {
+  private static readLaunchContext(options: any, source: string, supplement = false) {
     const scene = String(options?.scene ?? "");
     const query = this.getFeedLaunchQuery(options);
+    const contentId = this.normalizeContentId(
+      query.feed_game_content_id ?? query.feedGameContentId ?? query.feed_game_contentID ??
+      query.feed_game_contentId ?? query.feedGameContentID ?? query.contentId ?? query.content_id ?? query.contentID,
+    );
+    if (supplement && !contentId) return;
+    // 部分预览启动时只给了场景和渠道，稍后才通过 onShow 补发 ID。
     const feedSceneText = String(
       query.feed_game_scene ?? query.feedGameScene ?? query.feedScene ?? "",
-    ).trim();
+    ).trim() || (supplement ? this.launchInfo.feedScene : "");
     const feedChannelText = String(
       query.feed_game_channel ?? query.feedGameChannel ?? query.feedChannel ?? "",
-    ).trim();
+    ).trim() || (supplement ? this.launchInfo.feedChannel : "");
     const feedScene = feedSceneText ? Number(feedSceneText) : NaN;
     const feedChannel = feedChannelText ? Number(feedChannelText) : NaN;
-    const contentId = this.normalizeContentId(
-      query.feed_game_content_id ??
-        query.feedGameContentId ??
-        query.feed_game_contentID ??
-        query.contentId ??
-        query.content_id ??
-        query.contentID,
-    );
     const hasAcquisitionMarkers = feedScene === 0 && feedChannel === 2;
     // Only infer missing fields for a live, configured acquisition ID. Explicit
     // revisit markers or another channel retain their original interpretation.
     const hasConfiguredAcquisitionId = isConfiguredFeedAcquisitionContentId(contentId);
-    const canInferAcquisition = hasConfiguredAcquisitionId &&
-      (!feedSceneText || feedScene === 0) && (!feedChannelText || feedChannel === 2);
+    const compatiblePreview = (!feedSceneText || feedScene === 0) && (!feedChannelText || feedChannel === 2);
+    this.launchInfo = { source, contentId, feedScene: feedSceneText, feedChannel: feedChannelText, compatible: compatiblePreview };
+    const extra = String(query.feed_game_extra ?? query.feedGameExtra ?? (supplement ? this.extra : ""));
 
-    if (hasAcquisitionMarkers || canInferAcquisition) {
+    if (hasAcquisitionMarkers || (hasConfiguredAcquisitionId && compatiblePreview)) {
       this.mode = "acquisition";
     } else if (feedScene === 3 && feedChannel === 1) {
       this.mode = "revisit";
+    } else if (compatiblePreview && isValidFeedContentId(contentId)) {
+      this.pendingPreview = { contentId, extra };
+      return;
     } else {
       console.log(
         `[FeedDirectPlay] 未激活推荐流: scene=${scene || "empty"}, feedScene=${feedSceneText || "missing"}, feedChannel=${feedChannelText || "missing"}, contentId=${contentId || "empty"}, configuredId=${hasConfiguredAcquisitionId}`,
@@ -385,9 +504,7 @@ export class FeedAcquisitionService {
     this.active = true;
     this.feedScene = this.mode === "acquisition" ? 0 : feedScene;
     this.contentId = contentId;
-    this.extra = String(
-      query.feed_game_extra ?? query.feedGameExtra ?? "",
-    );
+    this.extra = extra;
     console.log(
       `[FeedDirectPlay] 启动参数已识别: scene=${scene || "empty"}, feedScene=${feedSceneText || "missing"}, feedChannel=${feedChannelText || "missing"}, contentId=${this.contentId || "empty"}, source=${this.mode === "acquisition" && !hasAcquisitionMarkers ? "configured-content-id" : "feed-markers"}`,
     );
@@ -449,8 +566,7 @@ export class FeedAcquisitionService {
   private static getDouyinApi(): any | null {
     if (!EnvTool.isByteDanceMiniGame()) return null;
 
-    const api = EnvTool.getMiniGameApi();
-    return api && typeof api.getLaunchOptionsSync === "function" ? api : null;
+    return typeof tt !== "undefined" ? tt : EnvTool.getMiniGameApi() || null;
   }
 
   private static notify() {

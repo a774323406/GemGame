@@ -91,18 +91,12 @@ async function main() {
     const f = fixture();
     const cases = {
       NewMainScene: '玩法大厅', GameScene: '拼豆排序',
-      JuggleBallGameScene: '乒乓球第一关',
       DuckGrabFeedGameScene: '抓鸭子挑战',
       BrickChopFeedGameScene: '劈砖挑战',
-      RopeDuckFeedGameScene: '双鸭跳跃',
-      TruckStackFeedGameScene: '货车叠叠高',
       FoodDeliveryFeedGameScene: '外卖精准投送',
-      JellyCrushFeedGameScene: '果冻压压乐',
-      AirdropRescueFeedGameScene: '空投救援',
       MarbleBottleFeedGameScene: '弹珠入瓶',
       KnifeClimbFeedGameScene: '绝不落地',
       OrbitPeelFeedGameScene: '果皮转转削',
-      VeggieSliceFeedGameScene: '薄片小厨',
       SnackPinchFeedGameScene: '点心捏捏铺',
       SpiceDuelFeedGameScene: '辣条对决',
       ProduceRangeFeedGameScene: '果蔬打靶摊',
@@ -165,19 +159,13 @@ async function main() {
     assert.equal(f.playData.ispause, false);
   });
 
-  test('juggle attribution follows the live level and is captured before asynchronous loading', () => {
+  test('ad attribution is captured before asynchronous loading', () => {
     const f = fixture();
-    const juggle = new (f.load('juggleBallGameScene.ts').juggleBallGameScene)();
-    f.scene({ name: 'JuggleBallGameScene', getComponentInChildren: () => juggle });
-    f.sdk.showADVideo(); f.rewardedRequests.at(-1).close();
-    assert.equal(f.events.at(-1)[1].feedType, '乒乓球第一关');
-    juggle.currentLevel = 2;
-    f.sdk.showADVideo(); f.rewardedRequests.at(-1).close();
-    assert.equal(f.events.at(-1)[1].feedType, '乒乓球第二关');
+    f.scene({ name: 'SnackPinchFeedGameScene' });
     f.sdk.showInterstitialAd();
     f.scene({ name: 'GameScene' });
     f.interstitialRequests[0].shown(); f.interstitialRequests[0].close();
-    assert.equal(f.events.at(-1)[1].feedType, '乒乓球第二关');
+    assert.equal(f.events.at(-1)[1].feedType, '点心捏捏铺');
     f.sdk.showADVideo(); f.rewardedRequests.at(-1).close();
     assert.equal(f.events.at(-1)[1].feedType, '拼豆排序');
   });
