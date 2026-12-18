@@ -21,18 +21,7 @@ import {
   FeedAcquisitionService,
   FeedDirectPlayMode,
 } from "./framework/Platform/FeedAcquisitionService";
-import {
-  FEED_FOOD_DELIVERY_CONTENT_ID,
-  FEED_DUCK_GRAB_CONTENT_ID,
-  FEED_BRICK_CHOP_CONTENT_ID,
-  FEED_HEART_CONTENT_ID,
-  FEED_MARBLE_BOTTLE_CONTENT_ID,
-  FEED_KNIFE_CLIMB_CONTENT_ID,
-  FEED_ORBIT_PEEL_CONTENT_ID,
-  FEED_SPICE_DUEL_CONTENT_ID,
-  FEED_PRODUCE_RANGE_CONTENT_ID,
-  FEED_ICE_FISHING_CONTENT_ID,
-} from "./framework/Platform/FeedRevisitConfig";
+import { isFixedFeedAcquisitionContentId } from "./framework/Platform/FeedRevisitConfig";
 import { SdkUtils } from "./framework/Platform/sdk/SdkUtils";
 import { adc } from "./framework/Platform/ADController";
 
@@ -119,7 +108,7 @@ export class loadScene extends Component {
         const config = await entryConfig;
         if (!isValid(this, true)) return;
 
-        FeedAcquisitionService.resolveSnackPinchEntry(config);
+        FeedAcquisitionService.resolveConfiguredEntry(config);
         const isFeedDirectPlay = FeedAcquisitionService.isActive();
         const feedEntry = isFeedDirectPlay ? this.resolveFeedEntry() : null;
         const nextScene = feedEntry?.sceneName ?? GameSceneName.Main;
@@ -183,57 +172,16 @@ export class loadScene extends Component {
       };
     }
 
-    if (state.mode === "acquisition" && state.snackPinchVariant) {
-      return {
-        sceneName: GameSceneName.SnackPinchFeedGame,
-        reason: `推荐流点心捏捏铺（${state.snackPinchVariant}，${contentId}）`,
-      };
-    }
-
-    if (contentId === FEED_HEART_CONTENT_ID) {
-      return { sceneName: GameSceneName.Game, reason: `推荐流爱心第 8 关（${contentId}）` };
-    }
-
-    if (FEED_BRICK_CHOP_CONTENT_ID && contentId === FEED_BRICK_CHOP_CONTENT_ID) {
-      return { sceneName: GameSceneName.BrickChopFeedGame, reason: `推荐流劈砖挑战方案（${contentId}）` };
-    }
-
-    if (FEED_DUCK_GRAB_CONTENT_ID && contentId === FEED_DUCK_GRAB_CONTENT_ID) {
+    if (isFixedFeedAcquisitionContentId(contentId)) {
       return {
         sceneName: GameSceneName.DuckGrabFeedGame,
         reason: `推荐流抓鸭子挑战方案（${contentId}）`,
       };
     }
 
-    if (FEED_FOOD_DELIVERY_CONTENT_ID && contentId === FEED_FOOD_DELIVERY_CONTENT_ID) {
-      return {
-        sceneName: GameSceneName.FoodDeliveryFeedGame,
-        reason: "外卖精准投送获客玩法",
-      };
-    }
-
-    if (contentId && contentId !== "xx" && contentId === FEED_MARBLE_BOTTLE_CONTENT_ID) {
-      return { sceneName: GameSceneName.MarbleBottleFeedGame, reason: `推荐流弹珠入瓶（${contentId}）` };
-    }
-
-    if (contentId && contentId !== "xx" && contentId === FEED_KNIFE_CLIMB_CONTENT_ID) {
-      return { sceneName: GameSceneName.KnifeClimbFeedGame, reason: `推荐流绝不落地（${contentId}）` };
-    }
-
-    if (contentId && contentId !== "xx" && contentId === FEED_ORBIT_PEEL_CONTENT_ID) {
-      return { sceneName: GameSceneName.OrbitPeelFeedGame, reason: `推荐流果皮转转削（${contentId}）` };
-    }
-
-    if (contentId && contentId !== "xx" && contentId === FEED_PRODUCE_RANGE_CONTENT_ID) {
-      return { sceneName: GameSceneName.ProduceRangeFeedGame, reason: `推荐流果蔬打靶摊（${contentId}）` };
-    }
-
-    if (contentId && contentId !== "xx" && contentId === FEED_ICE_FISHING_CONTENT_ID) {
-      return { sceneName: GameSceneName.IceFishingFeedGame, reason: `推荐流冰湖捕鱼（${contentId}）` };
-    }
-
-    if (contentId && contentId !== "xx" && contentId === FEED_SPICE_DUEL_CONTENT_ID) {
-      return { sceneName: GameSceneName.SpiceDuelFeedGame, reason: `推荐流辣条对决（${contentId}）` };
+    if (state.mode === "acquisition" && state.configEntry) {
+      const { sceneName, key, variant } = state.configEntry;
+      return { sceneName, reason: `推荐流 ${key}（${variant}，${contentId}）` };
     }
 
     this.warnUnknownFeedContentId(state.mode, contentId);

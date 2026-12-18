@@ -1,9 +1,9 @@
 import { director, Director, Node, Sprite, UITransform } from "cc";
 import { PREVIEW } from "cc/env";
 import { EnvTool } from "./sdk/EnvTool";
-import { isConfiguredFeedAcquisitionContentId, isValidFeedContentId } from "./FeedRevisitConfig";
+import { isFixedFeedAcquisitionContentId, isValidFeedContentId } from "./FeedRevisitConfig";
 import { FeedConfigMgr } from "./FeedConfigMgr";
-import type { FeedConfigResult, SnackPinchVariant } from "./FeedConfigMgr";
+import type { FeedConfigEntry, FeedConfigResult } from "./FeedConfigMgr";
 
 export interface FeedAcquisitionState {
   active: boolean;
@@ -14,7 +14,7 @@ export interface FeedAcquisitionState {
   sceneReadyReported: boolean;
   feedScene: number;
   contentId: string;
-  snackPinchVariant: SnackPinchVariant | null;
+  configEntry: FeedConfigEntry | null;
   extra: string;
 }
 
@@ -61,7 +61,7 @@ export class FeedAcquisitionService {
   private static sceneReadyReported = false;
   private static feedScene = -1;
   private static contentId = "";
-  private static snackPinchVariant: SnackPinchVariant | null = null;
+  private static configEntry: FeedConfigEntry | null = null;
   private static extra = "";
   /** 仅带 ID 的预览需等待配置确认，期间先接收进入和离开事件。 */
   private static pendingPreview: { contentId: string; extra: string } | null = null;
@@ -75,7 +75,7 @@ export class FeedAcquisitionService {
   private static sceneReadyRetryTimer: any = null;
   private static listeners = new Set<FeedStateListener>();
 
-  /** 先接收推荐流事件，再并行加载捏捏配置和场景资源。 */
+  /** 先接收推荐流事件，再并行加载入口配置和场景资源。 */
   public static beginStartup(): void {
     this.init();
     if (this.shouldLoadEntryConfig()) FeedConfigMgr.preloadRemote();
@@ -179,8 +179,9 @@ export class FeedAcquisitionService {
 
   /** 固定入口不依赖网络。诊断版还需为可能稍后补发的 ID 准备配置。 */
   private static shouldLoadEntryConfig(): boolean {
+    if (!this.launchInfo.compatible) return false;
     const id = this.pendingPreview?.contentId ?? (this.mode === "acquisition" ? this.contentId : "");
-    if (isConfiguredFeedAcquisitionContentId(id)) return false;
+    if (isFixedFeedAcquisitionContentId(id)) return false;
     return isValidFeedContentId(id) || FeedConfigMgr.diagnosticsEnabled;
   }
 
@@ -190,9 +191,9 @@ export class FeedAcquisitionService {
   }
 
   /** 配置和场景资源都就绪后才决定落点。 */
-  public static resolveSnackPinchEntry(config: FeedConfigResult | null): void {
+  public static resolveConfiguredEntry(config: FeedConfigResult | null): void {
     this.endStartup();
-    if (!config || this.snackPinchVariant) return;
+    if (!config || this.configEntry) return;
     if (FeedConfigMgr.diagnosticsEnabled && !this.launchInfo.contentId && this.launchInfo.compatible) {
       const api = this.getDouyinApi();
       try {
@@ -203,13 +204,12 @@ export class FeedAcquisitionService {
     }
     const pending = this.pendingPreview;
     const id = pending?.contentId ?? (this.mode === "acquisition" ? this.contentId : "");
-    if (isConfiguredFeedAcquisitionContentId(id)) return;
-    const variant = FeedConfigMgr.matchSnackPinchVariant(id, config.ids);
+    const entry = config.entries.get(id);
+    if (!entry) {
+      if (pending) this.completeSession();
+      return;
+    }
     if (pending) {
-      if (!variant) {
-        this.completeSession();
-        return;
-      }
       this.pendingPreview = null;
       this.active = true;
       this.mode = "acquisition";
@@ -217,9 +217,9 @@ export class FeedAcquisitionService {
       this.contentId = id;
       this.extra = pending.extra;
     }
-    if (!this.active || this.contentId !== id || !variant) return;
-    this.snackPinchVariant = variant;
-    console.info("[FeedConfig] 命中点心捏捏铺推荐流入口", variant, id);
+    if (!this.active || this.mode !== "acquisition" || this.contentId !== id) return;
+    this.configEntry = entry;
+    console.info("[FeedConfig] 命中推荐流入口", entry.key, entry.variant, id, config.source);
     this.notify();
   }
 
@@ -234,7 +234,7 @@ export class FeedAcquisitionService {
       sceneReadyReported: this.sceneReadyReported,
       feedScene: this.feedScene,
       contentId: this.contentId,
-      snackPinchVariant: this.snackPinchVariant,
+      configEntry: this.configEntry,
       extra: this.extra,
     };
   }
@@ -301,7 +301,7 @@ export class FeedAcquisitionService {
 
     this.active = false;
     this.pendingPreview = null;
-    this.snackPinchVariant = null;
+    this.configEntry = null;
     this.mode = "none";
     this.entered = false;
     this.exited = false;
@@ -480,14 +480,13 @@ export class FeedAcquisitionService {
     const feedScene = feedSceneText ? Number(feedSceneText) : NaN;
     const feedChannel = feedChannelText ? Number(feedChannelText) : NaN;
     const hasAcquisitionMarkers = feedScene === 0 && feedChannel === 2;
-    // Only infer missing fields for a live, configured acquisition ID. Explicit
-    // revisit markers or another channel retain their original interpretation.
-    const hasConfiguredAcquisitionId = isConfiguredFeedAcquisitionContentId(contentId);
+    // 固定入口可以直接识别。其他仅带 ID 的入口等配置匹配，不覆盖明确的复访或其他渠道。
+    const hasFixedAcquisitionId = isFixedFeedAcquisitionContentId(contentId);
     const compatiblePreview = (!feedSceneText || feedScene === 0) && (!feedChannelText || feedChannel === 2);
     this.launchInfo = { source, contentId, feedScene: feedSceneText, feedChannel: feedChannelText, compatible: compatiblePreview };
     const extra = String(query.feed_game_extra ?? query.feedGameExtra ?? (supplement ? this.extra : ""));
 
-    if (hasAcquisitionMarkers || (hasConfiguredAcquisitionId && compatiblePreview)) {
+    if (hasAcquisitionMarkers || (hasFixedAcquisitionId && compatiblePreview)) {
       this.mode = "acquisition";
     } else if (feedScene === 3 && feedChannel === 1) {
       this.mode = "revisit";
@@ -496,7 +495,7 @@ export class FeedAcquisitionService {
       return;
     } else {
       console.log(
-        `[FeedDirectPlay] 未激活推荐流: scene=${scene || "empty"}, feedScene=${feedSceneText || "missing"}, feedChannel=${feedChannelText || "missing"}, contentId=${contentId || "empty"}, configuredId=${hasConfiguredAcquisitionId}`,
+        `[FeedDirectPlay] 未激活推荐流: scene=${scene || "empty"}, feedScene=${feedSceneText || "missing"}, feedChannel=${feedChannelText || "missing"}, contentId=${contentId || "empty"}, fixedId=${hasFixedAcquisitionId}`,
       );
       return;
     }

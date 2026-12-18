@@ -9,7 +9,8 @@ class Stub { clone() { return new Stub(); } }
 Stub.EventType={TOUCH_START:'touch-start'};
 Stub.WHITE = new Stub(); Stub.ONE = new Stub();
 const cc = new Proxy({ _decorator: { ccclass: () => c => c, property: (...args) => args.length >= 2 ? undefined : () => {} }, Component: Stub, sys: {localStorage} }, {get: (o,k) => o[k] ?? Stub});
-let state = {active:true, mode:'acquisition', contentId:'CONTENT15319004674', entered:false};
+const config = JSON.parse(fs.readFileSync('assets/res/config.json','utf8'));
+let state = {active:true, mode:'acquisition', contentId:config.heart.new, entered:false};
 const feed = {init(){}, isActive:()=>state.active, isAcquisition:()=>state.mode==='acquisition', isRevisit:()=>state.mode==='revisit', getState:()=>state, getContentId:()=>state.contentId, addListener(){}, activateFromFirstTouch(){state={...state,entered:true};}};
 let scheduled = 0, cancelled = 0, validity;
 const audioCalls=[];let adBusy=false;
@@ -37,6 +38,8 @@ const {ToolInventory: inventory} = load('ToolInventory.ts');
 const {TutorialProgress: tutorial} = load('data/TutorialProgress.ts');
 const {gameScene: Scene} = load('gameScene.ts');
 const {loadScene: Loader} = load('loadScene.ts');
+const entries = load('framework/Platform/FeedConfigMgr.ts').FeedConfigMgr.readEntries(config);
+state.configEntry = entries.get(state.contentId);
 async function entry() {
  const scene = new Scene();
  scene.prepareScene = scene.loadAssets = async()=>{};
@@ -73,7 +76,9 @@ async function entry() {
  scene.feedMode=false;scene.feedAcquisition=false;scene.heartFeedMode=false;scene.levelIndex=9;scene.ensureUnlocksForCurrentLevel();
  assert.equal(scene.hasPendingTutorialForCurrentLevel(),false);
  assert.deepEqual(JSON.parse(JSON.stringify(inventory.getAll())),{magic:0,brush:0,magnet:0});
+ state={...state,contentId:config.heart.old,configEntry:entries.get(config.heart.old)};
  const win = await entry();
+ assert.equal(win.levelIndex,8);
  win.levelData={};win.blocks=[{location:'board',collapsed:true}];
  win.clearTutorialPresentation=win.resetCountdownWarning=win.openPassPanel=()=>{};
  win.checkWin();assert.equal(storage.get('gem_sort_level'),'9','win persists level 9 before navigating');

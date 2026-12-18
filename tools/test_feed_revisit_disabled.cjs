@@ -81,9 +81,11 @@ async function main() {
     assert.equal(config.FEED_REVISIT_CONTENT_ID, '', 'retired revisit ID must be cleared');
     assert.equal(config.FEED_NAIL_HAMMER_CONTENT_ID, undefined, 'retired nail feed must not be registered');
     assert.equal(config.FEED_DUCK_GRAB_CONTENT_ID, 'CONTENT17564162818');
-    const { snackPinch } = JSON.parse(fs.readFileSync('assets/res/config.json', 'utf8'));
-    assert.equal(config.isConfiguredFeedAcquisitionContentId(snackPinch.old), false);
-    assert.equal(config.isConfiguredFeedAcquisitionContentId(snackPinch.new), false);
+    const entries = JSON.parse(fs.readFileSync('assets/res/config.json', 'utf8'));
+    for (const { old, new: next } of Object.values(entries)) {
+      assert.equal(config.isFixedFeedAcquisitionContentId(old), false);
+      assert.equal(config.isFixedFeedAcquisitionContentId(next), false);
+    }
   });
   test('repeated home initialization makes no revisit API or storage calls', async () => {
     const f = fixture(), service = f.load('framework/Platform/FeedRevisitService.ts').FeedRevisitService;

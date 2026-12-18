@@ -1,7 +1,7 @@
 import { EnvTool } from "./framework/Platform/sdk/EnvTool";
 
 export const GameConfig = {
-  // 仅点心捏捏铺使用这份推荐流配置。抖音读 OSS，编辑器默认读 res Bundle。
+  // 推荐流 ID 配置。抖音读远程 JSON，编辑器默认读 res Bundle。抓鸭子仍用固定入口。
   isRemoteConfig: EnvTool.isByteDanceMiniGame(),
   cdnOrigin: "https://chrzfc888888.com",
   remoteConfigPath: "yddbjd/testconfig/config.json",

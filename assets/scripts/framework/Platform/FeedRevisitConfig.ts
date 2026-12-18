@@ -1,12 +1,8 @@
-/** 爱心第 8 关获客方案。 */
-export const FEED_HEART_CONTENT_ID: string = "CONTENT15319004674";
+/** 爱心推荐流的新旧入口都进入第 8 关。 */
 export const FEED_HEART_LEVEL = 8;
 
 /** 抓鸭子挑战推荐流方案，直接进入 DuckGrabFeedGameScene。 */
 export const FEED_DUCK_GRAB_CONTENT_ID = "CONTENT17564162818";
-
-/** 外卖精准投送推荐流方案，直接进入 FoodDeliveryFeedGameScene。 */
-export const FEED_FOOD_DELIVERY_CONTENT_ID = "CONTENT18017782018";
 
 /** 复访方案已在抖音后台下线：暂停订阅、排期上报与奖励；获客直玩不受影响。 */
 export const FEED_REVISIT_ENABLED = false;
@@ -77,45 +73,11 @@ export function createFeedRevisitExtra(readyAt: number): string {
   });
 }
 
-/** 劈砖挑战推荐流方案，直接进入 BrickChopFeedGameScene。 */
-export const FEED_BRICK_CHOP_CONTENT_ID = "CONTENT17870443778";
-
-/** 弹珠入瓶推荐流方案，直接进入 MarbleBottleFeedGameScene。 */
-export const FEED_MARBLE_BOTTLE_CONTENT_ID: string = "CONTENT17935760130";
-
-/** 绝不落地推荐流方案，直接进入 KnifeClimbFeedGameScene。 */
-export const FEED_KNIFE_CLIMB_CONTENT_ID: string = "CONTENT18009028354";
-
-/** 果皮转转削推荐流方案，直接进入 OrbitPeelFeedGameScene。 */
-export const FEED_ORBIT_PEEL_CONTENT_ID: string = "CONTENT18009028866";
-
-/** 辣条对决推荐流方案，直接进入 SpiceDuelFeedGameScene。 */
-export const FEED_SPICE_DUEL_CONTENT_ID: string = "CONTENT17924855810";
-
-/** 果蔬打靶摊推荐流方案，直接进入 ProduceRangeFeedGameScene。 */
-export const FEED_PRODUCE_RANGE_CONTENT_ID: string = "CONTENT17769120002";
-
-/** 冰湖捕鱼推荐流方案，直接进入 IceFishingFeedGameScene。 */
-export const FEED_ICE_FISHING_CONTENT_ID: string = "CONTENT18009029378";
-
 export function isValidFeedContentId(contentId: string): boolean {
   return /^CONTENT[a-z0-9_-]+$/i.test(contentId);
 }
 
-/** 包内固定的获客入口优先匹配。点心捏捏铺的两个 ID 仅由 FeedConfigMgr 读取。 */
-export function isConfiguredFeedAcquisitionContentId(contentId: string): boolean {
-  if (!contentId || contentId === "xx") return false;
-  const configuredIds: readonly string[] = [
-    FEED_HEART_CONTENT_ID,
-    FEED_DUCK_GRAB_CONTENT_ID,
-    FEED_FOOD_DELIVERY_CONTENT_ID,
-    FEED_BRICK_CHOP_CONTENT_ID,
-    FEED_MARBLE_BOTTLE_CONTENT_ID,
-    FEED_KNIFE_CLIMB_CONTENT_ID,
-    FEED_ORBIT_PEEL_CONTENT_ID,
-    FEED_SPICE_DUEL_CONTENT_ID,
-    FEED_PRODUCE_RANGE_CONTENT_ID,
-    FEED_ICE_FISHING_CONTENT_ID,
-  ];
-  return configuredIds.indexOf(contentId) >= 0;
+/** 仅抓鸭子不依赖配置请求。其余获客入口由 FeedConfigMgr 匹配。 */
+export function isFixedFeedAcquisitionContentId(contentId: string): boolean {
+  return contentId === FEED_DUCK_GRAB_CONTENT_ID;
 }

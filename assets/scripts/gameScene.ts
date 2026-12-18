@@ -48,7 +48,6 @@ import {
   FeedAcquisitionState,
 } from "./framework/Platform/FeedAcquisitionService";
 import {
-  FEED_HEART_CONTENT_ID,
   FEED_HEART_LEVEL,
   resolveFeedRevisitChallengeLevel,
 } from "./framework/Platform/FeedRevisitConfig";
@@ -390,9 +389,7 @@ export class gameScene extends Component {
     FeedAcquisitionService.init();
     this.feedMode = FeedAcquisitionService.isActive();
     this.feedAcquisition = FeedAcquisitionService.isAcquisition();
-    this.heartFeedMode =
-      this.feedAcquisition &&
-      FeedAcquisitionService.getContentId().trim() === FEED_HEART_CONTENT_ID;
+    this.heartFeedMode = this.feedAcquisition && FeedAcquisitionService.getState().configEntry?.key === "heart";
     this.feedRevisitChallenge = FeedAcquisitionService.isRevisit();
     if (this.feedMode) {
       FeedAcquisitionService.addListener(this.onFeedStateChanged);

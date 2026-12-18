@@ -113,14 +113,19 @@ function fixture() {
 
 async function main() {
   const f = fixture();
-  const config = f.load('framework/Platform/FeedRevisitConfig.ts');
+  const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/res/config.json'), 'utf8'));
+  const { FeedConfigMgr } = f.load('framework/Platform/FeedConfigMgr.ts');
+  const entries = FeedConfigMgr.readEntries(config);
   const sceneBundle = f.load('framework/GameSceneBundle.ts');
   const loader = new (f.load('loadScene.ts').loadScene)();
 
-  assert.equal(config.FEED_FOOD_DELIVERY_CONTENT_ID, 'CONTENT18017782018');
-  f.feed.state.contentId = 'CONTENT18017782018';
-  assert.equal(loader.resolveFeedEntry().sceneName, 'FoodDeliveryFeedGameScene');
+  for (const contentId of [config.foodDelivery.old, config.foodDelivery.new]) {
+    f.feed.state.contentId = contentId;
+    f.feed.state.configEntry = entries.get(contentId);
+    assert.equal(loader.resolveFeedEntry().sceneName, 'FoodDeliveryFeedGameScene');
+  }
   f.feed.state.contentId = 'UNKNOWN_CONTENT_ID';
+  f.feed.state.configEntry = null;
   assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene',
     'an unknown Content ID must return to the lobby');
 

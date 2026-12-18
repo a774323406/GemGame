@@ -1,6 +1,42 @@
 {
+  "heart": {
+    "old": "CONTENT15319004674",
+    "new": "CONTENT18131867394"
+  },
+  "brickChop": {
+    "old": "CONTENT17870443778",
+    "new": "CONTENT17842873346"
+  },
+  "foodDelivery": {
+    "old": "CONTENT18017782018",
+    "new": "CONTENT17553521154"
+  },
+  "knifeClimb": {
+    "old": "CONTENT18009028354",
+    "new": "CONTENT18158441986"
+  },
+  "marbleBottle": {
+    "old": "CONTENT17935760130",
+    "new": "CONTENT17935844354"
+  },
   "snackPinch": {
-    "old": "CONTENT17553413890",
-    "new": "CONTENT18009028610"
+    "old": "CONTENT18009028610",
+    "new": "CONTENT17699737346"
+  },
+  "orbitPeel": {
+    "old": "CONTENT18009028866",
+    "new": "CONTENT18017671170"
+  },
+  "spiceDuel": {
+    "old": "CONTENT17924855810",
+    "new": "CONTENT17894308098"
+  },
+  "produceRange": {
+    "old": "CONTENT17769120002",
+    "new": "CONTENT17935844610"
+  },
+  "iceFishing": {
+    "old": "CONTENT18009029378",
+    "new": "CONTENT17842873858"
   }
 }
