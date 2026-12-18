@@ -51,7 +51,7 @@ export function buildBrickChopScene(){
   const n=cloneNode(src,o,sourceButton);o[n]._name=name;o[n]._parent=ref(hud);o[n]._lpos=vec(x,-648);o[hud]._children.push(ref(n));
   a.widget(n,20,{_bottom:100,_horizontalCenter:x});
   if(extra){
-   o[component(o,n,'cc.Sprite')]._spriteFrame={__uuid__:frame('assets/res/juggleBallGame/extra-chance-button.png'),__expectedType__:'cc.SpriteFrame'};
+   o[component(o,n,'cc.Sprite')]._spriteFrame={__uuid__:frame('assets/res/feedShared/extra-chance-button.png'),__expectedType__:'cc.SpriteFrame'};
    const label=o[n]._children.map(r=>r.__id__).find(i=>component(o,i,'cc.Label')!==undefined);
    const c=o[component(o,label,'cc.Label')];c._string='次数+3';c._fontSize=24;c._lineHeight=32;c._actualFontSize=24;
    o[component(o,label,'cc.UITransform')]._contentSize.width=118;

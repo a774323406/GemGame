@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
+import { BOW, LANE_EDGE, LANE_Y, MARBLE_COUNT, MARBLE_TARGET, MarbleBottleRound } from '../assets/scripts/marbleBottleRules.ts';
 
 const SCENE = 'MarbleBottleFeedGameScene';
 export function uuid(name) {
@@ -29,31 +30,48 @@ export function buildMarbleBottleScene() {
   const camera = copySubtree(base, author, canvas, 'Camera');
   author.component(canvas, 'cc.Canvas', { _cameraComponent: component(objects, camera, 'cc.Camera'), _alignCanvasWithScreen: true });
 
-  const background = author.sprite('Background', canvas, frame('marbleBottleFeed/background.jpg'), screen);
+  const white = frame('foodDeliveryFeed/white.png');
+  const background = author.sprite('Background', canvas, white, { ...screen, color: rgba(222, 210, 173) });
   author.widget(background, 45);
   const surface = author.node('TapSurface', canvas, screen);
   author.widget(surface, 45);
-  const bottle = author.sprite('Bottle', canvas, art('bottle'), { y: 177.5, w: 88, h: 315 });
-  const cue = author.sprite('Cue', canvas, art('cue'), { y: -231, w: 22, h: 260 });
-  const palette = [rgba(255, 105, 110), rgba(89, 190, 255), rgba(255, 197, 67), rgba(117, 218, 140), rgba(195, 130, 245)];
-  const balls = Array.from({ length: 18 }, (_, i) =>
-    author.sprite('Marble' + (i + 1), canvas, art('marble'), {
-      x: 386 + 144 * i, y: -45, w: 22, h: 22, color: palette[i % palette.length],
-    }));
+  const bottle = author.sprite('Bottle', canvas, art('bottle'), { y: 167, w: 100, h: 350 });
+  const bow = author.sprite('Bow', canvas, art('bow'), {
+    y: BOW.gripY, w: BOW.width, h: BOW.height, ay: 1 - BOW.gripInset / BOW.height,
+  });
+  const string = { y: BOW.stringY, w: BOW.halfSpan, h: 3, color: rgba(69, 47, 25) };
+  const leftString = author.sprite('LeftString', canvas, white, { ...string, ax: 1 });
+  const rightString = author.sprite('RightString', canvas, white, { ...string, ax: 0 });
+  const arrow = author.sprite('Arrow', canvas, art('arrow'), { y: BOW.tipY, w: 38, h: 168, ay: 1 });
+  const arrowOpacity = author.opacity(arrow);
+  const releaseAudio = author.component(bow, 'cc.AudioSource', {
+    _clip: { __uuid__: uuid('release.wav'), __expectedType__: 'cc.AudioClip' },
+    _volume: .7, _loop: false, _playOnAwake: false,
+  });
+  const palette = ['marble-pink', 'marble-amber', 'marble-violet', 'marble-cyan', 'marble-red', 'marble'];
+  const balls = Array.from({ length: MARBLE_COUNT }, (_, i) => {
+    const x = MarbleBottleRound.previewX(i, 0);
+    return author.sprite('Marble' + (i + 1), canvas, art(palette[i % palette.length]), {
+      x, y: LANE_Y, w: 26, h: 26, active: Math.abs(x) <= LANE_EDGE,
+    });
+  });
+  // The near edge of the opening overlaps marbles as they enter the neck.
+  author.sprite('BottleLip', canvas, art('lip'), { y: 3, w: 52, h: 20 });
 
   const hud = author.node('HUD', canvas, screen);
   author.widget(hud, 45);
   const back = copySubtree(base, author, hud, 'BackButton');
-  const header = author.node('TopHUD', hud, { w: 510, h: 152, y: 642 });
-  author.widget(header, 17, { _top: 94 });
-  const plaque = author.sprite('TitlePlaque', header, frame('newMain/card_title_blank.png'), { y: 38, w: 340, h: 83 });
-  author.label('Goal', plaque, '打进10颗弹珠', { w: 312, h: 62, size: 36, color: rgba(43, 33, 26), outlineColor: rgba(255, 252, 235), outlineWidth: 3 });
-  const score = author.label('CountLabel', header, '已进球 0/10', { x: -116, y: -44, w: 220, h: 56, size: 32 });
-  const remaining = author.label('RemainingLabel', header, '剩余弹珠 18', { x: 118, y: -44, w: 228, h: 56, size: 32 });
-  author.label('TapHint', hud, '看准时机，精准出杆', { y: -397, w: 410, h: 42, size: 24, color: rgba(102, 75, 41), outline: false });
+  objects[back]._lpos = vec(-313, 669);
+  const goal = author.label('Goal', hud, `射进${MARBLE_TARGET}颗弹珠`, {
+    y: 584, w: 410, h: 62, size: 36, color: rgba(28, 21, 14), bold: false, outline: false,
+  });
+  author.widget(goal.node, 17, { _top: 197 });
   const slow = copySubtree(food, author, hud, 'SlowdownButton');
   objects[slow]._lpos = vec(0, -648);
   author.widget(slow, 20, { _bottom: 100 });
+  const slowLabel = child(objects, slow, 'Label');
+  objects[component(objects, slowLabel, 'cc.Label').__id__]._string = '减速';
+  objects[component(objects, slowLabel, 'cc.UITransform').__id__]._contentSize.width = 100;
 
   const result = copySubtree(base, author, canvas, 'ResultOverlay');
   const panel = child(objects, result, 'ResultPanel');
@@ -69,9 +87,9 @@ export function buildMarbleBottleScene() {
   }
   const button = (parent, name) => component(objects, child(objects, parent, name), 'cc.Button');
   author.component(canvas, compressUuid(uuid('marbleBottleFeedGameScene.ts')), {
-    surface: ref(surface), cue: ref(cue), bottle: ref(bottle), balls: balls.map(ref), hud: ref(hud),
-    resultOverlay: ref(result), exitOverlay: ref(pause), countLabel: ref(score.component),
-    remainingLabel: ref(remaining.component), resultTitle: resultLabel('ResultTitle'), resultDetail: resultLabel('ResultDetail'),
+    surface: ref(surface), bow: ref(bow), leftString: ref(leftString), rightString: ref(rightString),
+    arrow: ref(arrowOpacity), releaseAudio: ref(releaseAudio), bottle: ref(bottle), balls: balls.map(ref), hud: ref(hud),
+    resultOverlay: ref(result), exitOverlay: ref(pause), resultTitle: resultLabel('ResultTitle'), resultDetail: resultLabel('ResultDetail'),
     backButton: component(objects, back, 'cc.Button'), slowdownButton: component(objects, slow, 'cc.Button'),
     replayButton: button(panel, 'ReplayButton'), homeButton: button(panel, 'HomeButton'),
     continueButton: button(pause, 'ContinueButton'), exitButton: button(pause, 'ExitButton'),

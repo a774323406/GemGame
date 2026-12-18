@@ -7,11 +7,8 @@ export const lobbyCardTitles = {
   PuzzleGameCard: '拼豆手作铺',
   FoodDeliveryCard: '小店送外卖',
   BrickChopCard: '夜市劈砖擂台',
-  RopeDuckCard: '双鸭赶大集',
-  JellyCrushCard: '果冻解压铺',
   MarbleBottleCard: '街角弹珠摊',
   KnifeClimbCard: '小吃不落地',
-  JuggleBallCard: '乒乓颠球摊',
   OrbitPeelCard: '果皮转转削',
   VeggieSliceCard: '薄片小厨',
   SnackPinchCard: '点心捏捏铺',
@@ -21,6 +18,8 @@ export const lobbyCardTitles = {
   FruitDartCard: '飞镖射水果',
   MeadowScopeCard: '山野靶场',
   RhythmHammerCard: '节奏锤子',
+  QuickCatchCard: '手速大挑战',
+  FlyingCanCard: '飞翔瓶子挑战',
 };
 
 const frame = file => `${JSON.parse(fs.readFileSync(`${file}.meta`)).uuid}@f9941`;

@@ -25,8 +25,8 @@ function fixture() {
   // The scheduler must never pause the engine or install touch interception.
   director.pause = director.resume = () => assert.fail('interstitial must not change engine pause');
   const sceneNames = Object.fromEntries([
-    'NewMainScene', 'GameScene', 'JuggleBallGameScene',
-    'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'KnifeClimbFeedGameScene', 'FoodDeliveryFeedGameScene', 'JellyCrushFeedGameScene',
+    'NewMainScene', 'GameScene', 'OrbitPeelFeedGameScene',
+    'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RhythmHammerFeedGameScene', 'KnifeClimbFeedGameScene', 'FoodDeliveryFeedGameScene', 'FruitDartFeedGameScene',
   ].map(name => [name, name]));
   sceneNames.Main = 'NewMainScene';
   const sdk = {
@@ -90,7 +90,7 @@ function fixture() {
 }
 const tests = [];
 const test = (name, run) => tests.push([name, run]);
-for(const [name,contentId] of [['KnifeClimbFeedGameScene','CONTENT17375180546'],['BrickChopFeedGameScene','CONTENT17932033794'],['RopeDuckFeedGameScene','CONTENT17375180802']])
+for(const [name,contentId] of [['KnifeClimbFeedGameScene','CONTENT17375180546'],['BrickChopFeedGameScene','CONTENT17932033794'],['RhythmHammerFeedGameScene','CONTENT18017588738']])
 test(`${name} ${contentId} waits for readiness, repeats, retries after 60s and stops on exit`, () => {
   const f=fixture();f.scene({name,isValid:true});
   Object.assign(f.feed,{active:true,contentId,sceneReadyReported:false});
@@ -147,9 +147,9 @@ test('preview state is checked even when a scene omits cancellation on feed exit
 test('gameplay and result pages share cooldown; feed completion does not stop ads', () => {
   const f = fixture(); f.enter(); f.advance(31_000); f.requests[0].show(); f.requests[0].close();
   f.adc.cancelFeedEntryInterstitial(); f.feed.active = false;
-  for (const name of ['NewMainScene', 'GameScene', 'JuggleBallGameScene',
-    'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'KnifeClimbFeedGameScene',
-    'FoodDeliveryFeedGameScene', 'JellyCrushFeedGameScene']) {
+  for (const name of ['NewMainScene', 'GameScene', 'OrbitPeelFeedGameScene',
+    'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RhythmHammerFeedGameScene', 'KnifeClimbFeedGameScene',
+    'FoodDeliveryFeedGameScene', 'FruitDartFeedGameScene']) {
     f.scene({ name, isValid: true }); f.adc.onLevelResult(1, 'pass', { eligible: false });
     f.advance(1_000);
   }
@@ -178,7 +178,7 @@ test('loading screen, bundle loading, scene swaps and destroyed scenes cannot di
   f.bundle.isLoadingScene = false; f.scene({ name: 'MarbleBottleFeedGameScene', isValid: true });
   f.advance(649); assert.equal(f.requests.length, 0);
   f.advance(1); assert.equal(f.requests.length, 1);
-  f.scene({ name: 'JuggleBallGameScene', isValid: true });
+  f.scene({ name: 'OrbitPeelFeedGameScene', isValid: true });
   assert(!f.requests[0].canShow()); f.requests[0].show();
   f.scene(null); f.advance(100_000); assert.equal(f.requests.length, 1);
 });
@@ -216,8 +216,8 @@ test('feed entry waits for rendered scene readiness as well as the 2-second entr
   f.feed.sceneReadyReported = true; f.advance(1_000); assert.equal(f.requests.length, 1);
 });
 test('each current gameplay can repeat after readiness without a per-game quota', () => {
-  for (const name of ['GameScene', 'JuggleBallGameScene', 'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'KnifeClimbFeedGameScene',
-    'FoodDeliveryFeedGameScene', 'JellyCrushFeedGameScene']) {
+  for (const name of ['GameScene', 'OrbitPeelFeedGameScene', 'MarbleBottleFeedGameScene', 'BrickChopFeedGameScene', 'RhythmHammerFeedGameScene', 'KnifeClimbFeedGameScene',
+    'FoodDeliveryFeedGameScene', 'FruitDartFeedGameScene']) {
     const f = fixture(); f.scene({ name, isValid: true }); f.advance(31_000);
     for (let i = 0; i < 3; i++) {
       assert.equal(f.requests.length, i + 1, name);

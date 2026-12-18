@@ -42,22 +42,13 @@ export class newMainScene extends Component {
   brickChopButton: Button = null;
 
   @property(Button)
-  ropeDuckButton: Button = null;
-
-  @property(Button)
   foodDeliveryButton: Button = null;
-
-  @property(Button)
-  jellyCrushButton: Button = null;
 
   @property(Button)
   marbleBottleButton: Button = null;
 
   @property(Button)
   knifeClimbButton: Button = null;
-
-  @property(Button)
-  juggleButton: Button = null;
 
   @property(Button)
   orbitPeelButton: Button = null;
@@ -86,6 +77,12 @@ export class newMainScene extends Component {
   @property(Button)
   rhythmHammerButton: Button = null;
 
+  @property(Button)
+  flyingCanButton: Button = null;
+
+  @property(Button)
+  quickCatchButton: Button = null;
+
   private navigating = false;
   private shareInFlight = false;
 
@@ -97,13 +94,10 @@ export class newMainScene extends Component {
     this.shareButton?.node?.on(Button.EventType.CLICK, this.onShareClicked, this);
     this.sidebarButton?.node?.on(Button.EventType.CLICK, this.openSidebarReward, this);
     this.puzzleButton?.node?.on(Button.EventType.CLICK, this.openPuzzle, this);
-    this.ropeDuckButton?.node?.on(Button.EventType.CLICK, this.openRopeDuck, this);
     this.brickChopButton?.node?.on(Button.EventType.CLICK, this.openBrickChop, this);
     this.foodDeliveryButton?.node?.on(Button.EventType.CLICK, this.openFoodDelivery, this);
-    this.jellyCrushButton?.node?.on(Button.EventType.CLICK, this.openJellyCrush, this);
     this.marbleBottleButton?.node?.on(Button.EventType.CLICK, this.openMarbleBottle, this);
     this.knifeClimbButton?.node?.on(Button.EventType.CLICK, this.openKnifeClimb, this);
-    this.juggleButton?.node?.on(Button.EventType.CLICK, this.openJuggle, this);
     this.orbitPeelButton?.node?.on(Button.EventType.CLICK, this.openOrbitPeel, this);
     this.veggieSliceButton?.node?.on(Button.EventType.CLICK, this.openVeggieSlice, this);
     this.snackPinchButton?.node?.on(Button.EventType.CLICK, this.openSnackPinch, this);
@@ -113,6 +107,8 @@ export class newMainScene extends Component {
     this.meadowScopeButton?.node?.on(Button.EventType.CLICK, this.openMeadowScope, this);
     this.fruitDartButton?.node?.on(Button.EventType.CLICK, this.openFruitDart, this);
     this.rhythmHammerButton?.node?.on(Button.EventType.CLICK, this.openRhythmHammer, this);
+    this.flyingCanButton?.node?.on(Button.EventType.CLICK, this.openFlyingCan, this);
+    this.quickCatchButton?.node?.on(Button.EventType.CLICK, this.openQuickCatch, this);
     game.on(Game.EVENT_SHOW, this.onGameShow, this);
 
     SidebarRewardService.addListener(this.onSidebarStateChanged);
@@ -137,13 +133,10 @@ export class newMainScene extends Component {
     this.shareButton?.node?.off(Button.EventType.CLICK, this.onShareClicked, this);
     this.sidebarButton?.node?.off(Button.EventType.CLICK, this.openSidebarReward, this);
     this.puzzleButton?.node?.off(Button.EventType.CLICK, this.openPuzzle, this);
-    this.ropeDuckButton?.node?.off(Button.EventType.CLICK, this.openRopeDuck, this);
     this.brickChopButton?.node?.off(Button.EventType.CLICK, this.openBrickChop, this);
     this.foodDeliveryButton?.node?.off(Button.EventType.CLICK, this.openFoodDelivery, this);
-    this.jellyCrushButton?.node?.off(Button.EventType.CLICK, this.openJellyCrush, this);
     this.marbleBottleButton?.node?.off(Button.EventType.CLICK, this.openMarbleBottle, this);
     this.knifeClimbButton?.node?.off(Button.EventType.CLICK, this.openKnifeClimb, this);
-    this.juggleButton?.node?.off(Button.EventType.CLICK, this.openJuggle, this);
     this.orbitPeelButton?.node?.off(Button.EventType.CLICK, this.openOrbitPeel, this);
     this.veggieSliceButton?.node?.off(Button.EventType.CLICK, this.openVeggieSlice, this);
     this.snackPinchButton?.node?.off(Button.EventType.CLICK, this.openSnackPinch, this);
@@ -153,6 +146,8 @@ export class newMainScene extends Component {
     this.meadowScopeButton?.node?.off(Button.EventType.CLICK, this.openMeadowScope, this);
     this.fruitDartButton?.node?.off(Button.EventType.CLICK, this.openFruitDart, this);
     this.rhythmHammerButton?.node?.off(Button.EventType.CLICK, this.openRhythmHammer, this);
+    this.flyingCanButton?.node?.off(Button.EventType.CLICK, this.openFlyingCan, this);
+    this.quickCatchButton?.node?.off(Button.EventType.CLICK, this.openQuickCatch, this);
   }
 
   private openSettings(): void {
@@ -164,14 +159,10 @@ export class newMainScene extends Component {
   }
 
   private openPuzzle(): void { void this.enterGame(GameSceneName.Game); }
-  private openRopeDuck(): void { void this.enterGame(GameSceneName.RopeDuckFeedGame); }
-
   private openBrickChop(): void { void this.enterGame(GameSceneName.BrickChopFeedGame); }
   private openFoodDelivery(): void { void this.enterGame(GameSceneName.FoodDeliveryFeedGame); }
-  private openJellyCrush(): void { void this.enterGame(GameSceneName.JellyCrushFeedGame); }
   private openMarbleBottle(): void { void this.enterGame(GameSceneName.MarbleBottleFeedGame); }
   private openKnifeClimb(): void { void this.enterGame(GameSceneName.KnifeClimbFeedGame); }
-  private openJuggle(): void { void this.enterGame(GameSceneName.JuggleBallGame); }
   private openOrbitPeel(): void { void this.enterGame(GameSceneName.OrbitPeelFeedGame); }
   private openVeggieSlice(): void { void this.enterGame(GameSceneName.VeggieSliceFeedGame); }
   private openSnackPinch(): void { void this.enterGame(GameSceneName.SnackPinchFeedGame); }
@@ -181,6 +172,8 @@ export class newMainScene extends Component {
   private openMeadowScope(): void { void this.enterGame(GameSceneName.MeadowScopeFeedGame); }
   private openFruitDart(): void { void this.enterGame(GameSceneName.FruitDartFeedGame); }
   private openRhythmHammer(): void { void this.enterGame(GameSceneName.RhythmHammerFeedGame); }
+  private openFlyingCan(): void { void this.enterGame(GameSceneName.FlyingCanFeedGame); }
+  private openQuickCatch(): void { void this.enterGame(GameSceneName.QuickCatchFeedGame); }
 
   private async enterGame(sceneName: GameSceneName): Promise<void> {
     if (this.navigating || GameSceneBundle.isLoadingScene) return;
@@ -209,12 +202,9 @@ export class newMainScene extends Component {
     return [
       this.puzzleButton,
       this.brickChopButton,
-      this.ropeDuckButton,
       this.foodDeliveryButton,
-      this.jellyCrushButton,
       this.marbleBottleButton,
       this.knifeClimbButton,
-      this.juggleButton,
       this.orbitPeelButton,
       this.veggieSliceButton,
       this.snackPinchButton,
@@ -224,6 +214,8 @@ export class newMainScene extends Component {
       this.meadowScopeButton,
       this.fruitDartButton,
       this.rhythmHammerButton,
+      this.flyingCanButton,
+      this.quickCatchButton,
     ].filter(Boolean);
   }
 

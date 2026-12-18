@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<font>
+  <info face="FlyingCan" size="68" bold="0" italic="0" unicode="1" stretchH="100" smooth="1" aa="1" padding="0,0,0,0" spacing="1,1"/>
+  <common lineHeight="68" base="63" scaleW="512" scaleH="144" pages="1" packed="0"/>
+  <pages><page id="0" file="meters.png"/></pages>
+  <chars count="12">
+    <char id="48" x="0" y="0" width="50" height="68" xoffset="0" yoffset="0" xadvance="51" page="0" chnl="15"/>
+    <char id="49" x="53" y="0" width="27" height="68" xoffset="5" yoffset="0" xadvance="37" page="0" chnl="15"/>
+    <char id="50" x="83" y="0" width="46" height="68" xoffset="0" yoffset="0" xadvance="47" page="0" chnl="15"/>
+    <char id="51" x="132" y="0" width="47" height="68" xoffset="0" yoffset="0" xadvance="48" page="0" chnl="15"/>
+    <char id="52" x="182" y="0" width="51" height="68" xoffset="0" yoffset="0" xadvance="52" page="0" chnl="15"/>
+    <char id="53" x="236" y="0" width="48" height="68" xoffset="0" yoffset="0" xadvance="49" page="0" chnl="15"/>
+    <char id="54" x="287" y="0" width="48" height="68" xoffset="0" yoffset="0" xadvance="49" page="0" chnl="15"/>
+    <char id="55" x="338" y="0" width="47" height="68" xoffset="0" yoffset="0" xadvance="48" page="0" chnl="15"/>
+    <char id="56" x="388" y="0" width="50" height="68" xoffset="0" yoffset="0" xadvance="51" page="0" chnl="15"/>
+    <char id="57" x="441" y="0" width="51" height="68" xoffset="0" yoffset="0" xadvance="52" page="0" chnl="15"/>
+    <char id="46" x="0" y="72" width="18" height="22" xoffset="0" yoffset="46" xadvance="19" page="0" chnl="15"/>
+    <char id="109" x="21" y="72" width="64" height="51" xoffset="0" yoffset="17" xadvance="65" page="0" chnl="15"/>
+  </chars>
+  <kernings count="0"/>
+</font>

@@ -91,11 +91,8 @@ async function main() {
     const f = fixture();
     const cases = {
       NewMainScene: '玩法大厅', GameScene: '拼豆排序',
-      JuggleBallGameScene: '乒乓球第一关',
       BrickChopFeedGameScene: '劈砖挑战',
-      RopeDuckFeedGameScene: '双鸭跳跃',
       FoodDeliveryFeedGameScene: '外卖精准投送',
-      JellyCrushFeedGameScene: '果冻压压乐',
       MarbleBottleFeedGameScene: '弹珠入瓶',
       KnifeClimbFeedGameScene: '绝不落地',
       OrbitPeelFeedGameScene: '果皮转转削',
@@ -107,6 +104,8 @@ async function main() {
       MeadowScopeFeedGameScene: '山野靶场',
       FruitDartFeedGameScene: '飞镖射水果',
       RhythmHammerFeedGameScene: '节奏锤子',
+      FlyingCanFeedGameScene: '飞翔瓶子挑战',
+      QuickCatchFeedGameScene: '手速大挑战',
     };
     const sceneNames = Object.values(f.load('framework/GameSceneBundle.ts').GameSceneName);
     assert.deepEqual(sceneNames.sort(), Object.keys(cases).sort(), 'new scenes need an analytics name');
@@ -165,19 +164,15 @@ async function main() {
     assert.equal(f.playData.ispause, false);
   });
 
-  test('juggle attribution follows the live level and is captured before asynchronous loading', () => {
+  test('ad attribution is captured before asynchronous loading and follows the next scene', () => {
     const f = fixture();
-    const juggle = new (f.load('juggleBallGameScene.ts').juggleBallGameScene)();
-    f.scene({ name: 'JuggleBallGameScene', getComponentInChildren: () => juggle });
+    f.scene({ name: 'BrickChopFeedGameScene' });
     f.sdk.showADVideo(); f.rewardedRequests.at(-1).close();
-    assert.equal(f.events.at(-1)[1].feedType, '乒乓球第一关');
-    juggle.currentLevel = 2;
-    f.sdk.showADVideo(); f.rewardedRequests.at(-1).close();
-    assert.equal(f.events.at(-1)[1].feedType, '乒乓球第二关');
+    assert.equal(f.events.at(-1)[1].feedType, '劈砖挑战');
     f.sdk.showInterstitialAd();
     f.scene({ name: 'GameScene' });
     f.interstitialRequests[0].shown(); f.interstitialRequests[0].close();
-    assert.equal(f.events.at(-1)[1].feedType, '乒乓球第二关');
+    assert.equal(f.events.at(-1)[1].feedType, '劈砖挑战');
     f.sdk.showADVideo(); f.rewardedRequests.at(-1).close();
     assert.equal(f.events.at(-1)[1].feedType, '拼豆排序');
   });

@@ -1,6 +1,5 @@
-import { fitFeedScreenControls } from './feed_screen_layout.mjs';
 import fs from "node:fs";
-import { SceneAuthor, compressUuid, ref } from "./feed_scene_authoring.mjs";
+import { SceneAuthor, compressUuid, ref, rgba } from "./feed_scene_authoring.mjs";
 // Offline scene-authoring helper only. Runtime UI stays serialized in Creator.
 export function appendSceneGlobals(source, destination) {
   const start = source.findIndex(o => o.__type__ === "cc.SceneGlobals");
@@ -23,6 +22,32 @@ export function appendSceneGlobals(source, destination) {
   // Widgets may follow SceneGlobals in editor-saved files; copy only the
   // referenced globals, never unrelated components from the rest of the file.
   return copy(start);
+}
+
+const frame = path => JSON.parse(fs.readFileSync(new URL('../assets/res/' + path + '.png.meta', import.meta.url))).subMetas.f9941.uuid;
+
+// Author the common controls here. fitFeedResultOverlay applies each game's layout and bindings.
+export function appendReviveResult(author, canvas, { game, title, detail, revive }) {
+  const screen = { w: 750, h: 1624 };
+  const overlay = author.node('ResultOverlay', canvas, { ...screen, active: false });
+  author.sprite('ResultDim', overlay, frame('foodDeliveryFeed/white'), { ...screen, color: rgba(0, 0, 0, 145) });
+  const panel = author.node('ResultPanel', overlay, screen);
+  author.label('Kicker', panel, game, { size: 42 });
+  const resultTitle = author.label('ResultTitle', panel, title, { size: 104 });
+  const resultDetail = author.label('ResultDetail', panel, detail, { size: 40, wrap: true });
+  const orange = frame('feedResult/button-orange');
+  function action(name, caption) {
+    const node = author.sprite(name, panel, orange, { w: 470, h: 138 });
+    author.label('Caption', node, caption, { size: 44 });
+    return { node, button: ref(author.button(node)) };
+  }
+  const resume = action('ReviveButton', revive);
+  author.sprite('ReviveAdBadge', resume.node, frame('feedShared/video-badge'), { w: 72, h: 52 });
+  return {
+    overlay, panel, resultTitle: ref(resultTitle.component), resultDetail: ref(resultDetail.component),
+    reviveButton: resume.button, replayButton: action('ReplayButton', '重新挑战').button,
+    homeButton: action('HomeButton', '返回主页').button,
+  };
 }
 
 export function fitFeedResultOverlay(objects, sceneName) {
@@ -73,27 +98,7 @@ export function fitFeedResultOverlay(objects, sceneName) {
   if (!component(overlayId, "cc.BlockInputEvents")) {
     addComponent(overlayId, "cc.BlockInputEvents", "BlockInput", {});
   }
-  if (sceneName === "JuggleBallGameScene") {
-    // Replace its runtime fixed rectangle with the existing single-color sprite.
-    if (!component(overlayId, "cc.Sprite")) {
-      addComponent(overlayId, "cc.Sprite", "DimSprite", {
-        _customMaterial: null, _srcBlendFactor: 2, _dstBlendFactor: 4,
-        _color: { __type__: "cc.Color", r: 13, g: 50, b: 78, a: 175 },
-        _spriteFrame: {
-          __uuid__: "b900cef1-182a-4426-a80e-8a842d396eec@f9941",
-          __expectedType__: "cc.SpriteFrame",
-        },
-        _type: 0, _fillType: 0, _sizeMode: 0,
-        _fillCenter: { __type__: "cc.Vec2", x: 0, y: 0 },
-        _fillStart: 0, _fillRange: 0, _isTrimmedMode: true,
-        _useGrayscale: false, _atlas: null,
-      });
-    }
-    const graphics = component(overlayId, "cc.Graphics");
-    if (graphics) graphics._enabled = false;
-  }
   styleFullscreenResult(objects, sceneName, overlayId, component, addComponent, stretch);
-  fitFeedScreenControls(objects, sceneName);
 }
 
 function styleFullscreenResult(objects, sceneName, overlayId, component, addComponent, stretch) {
@@ -116,10 +121,10 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     const widget=component(id,"cc.Widget");
     if(widget) Object.assign(widget,fields); else addComponent(id,"cc.Widget",name+"_Position",fields);
   };
-  const asset = name => JSON.parse(fs.readFileSync(new URL('../assets/res/feedResult/'+name+'.png.meta', import.meta.url))).uuid + '@f9941';
-  const whiteFrame=JSON.parse(fs.readFileSync(new URL('../assets/res/foodDeliveryFeed/white.png.meta',import.meta.url))).uuid+'@f9941';
-  const videoFrame=JSON.parse(fs.readFileSync(new URL('../assets/res/feedShared/video-badge.png.meta',import.meta.url))).uuid+'@f9941';
-  const blueReplay = ['IceFishingFeedGameScene', 'ProduceRangeFeedGameScene', 'MeadowScopeFeedGameScene', 'FruitDartFeedGameScene', 'RhythmHammerFeedGameScene'].includes(sceneName);
+  const asset = name => frame('feedResult/' + name);
+  const whiteFrame = frame('foodDeliveryFeed/white');
+  const videoFrame = frame('feedShared/video-badge');
+  const blueReplay = ['IceFishingFeedGameScene', 'ProduceRangeFeedGameScene', 'MeadowScopeFeedGameScene', 'FruitDartFeedGameScene', 'RhythmHammerFeedGameScene', 'FlyingCanFeedGameScene', 'QuickCatchFeedGameScene'].includes(sceneName);
   const greenNext = blueReplay || ['KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene'].includes(sceneName);
   const buttonFrame = name => {
     if (name === 'NextButton' && greenNext) return asset('button-green');
@@ -136,12 +141,7 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     }
     if(["ResultDivider","ShareButton"].includes(name)) n._active=false;
     if (component(id,"cc.Button") || ["SuccessButtonBackground","AdButtonBackground"].includes(name)) {
-      let sprite=component(id,"cc.Sprite");
-      if (!sprite && sceneName === "JuggleBallGameScene") {
-        const template=component(overlayId,"cc.Sprite");
-        const fields={...template}; delete fields.node; delete fields._id;
-        sprite=addComponent(id,"cc.Sprite",name+"_Background",fields);
-      }
+      const sprite=component(id,"cc.Sprite");
       if(sprite) { sprite._spriteFrame={__uuid__:buttonFrame(name),__expectedType__:"cc.SpriteFrame"};sprite._color=color(255,255,255);sprite._type=0;sprite._sizeMode=0; }
     }
     const label=component(id,"cc.Label");
@@ -173,6 +173,8 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
   ];
   const layouts = {
     RhythmHammerFeedGameScene: twoStageLayout,
+    QuickCatchFeedGameScene: twoStageLayout,
+    FlyingCanFeedGameScene: twoStageLayout,
     KnifeClimbFeedGameScene: twoStageLayout,
     OrbitPeelFeedGameScene: twoStageLayout,
     ProduceRangeFeedGameScene: twoStageLayout,
@@ -180,7 +182,6 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     MeadowScopeFeedGameScene: twoStageLayout,
     IceFishingFeedGameScene: twoStageLayout,
     VeggieSliceFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["NextButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
-    RopeDuckFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",140,660,240,40],["ReviveButton",-180,470,138],["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
     BrickChopFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
     MarbleBottleFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
     SnackPinchFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],["ResultDetail",120,650,230,42],["ReplayButton",-270,470,138],["HomeButton",-445,470,138]],
@@ -188,25 +189,7 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     FoodDeliveryFeedGameScene: [["ResultGameTitle",550,650,60,42],["SuccessTitle",405,620,165,104],
       ["FailureTitle",405,620,165,104],["SuccessContent",170,660,210],["FailureContent",170,660,210],
       ["HomeButton",-260,470,138],["RetryButton",-425,470,138],["NextButton",-425,470,138]],
-    JellyCrushFeedGameScene: [["Kicker",550,650,60,42],["ResultTitle",400,620,165,104],
-      ["ResultDetail",125,660,240,42],["ReviveButton",-180,470,138],
-      ["ReplayButton",-345,470,138],["HomeButton",-510,470,138]],
-    JuggleBallGameScene: [["ResultTitle",395,620,165,104],["ResultDetail",185,650,190,44],
-      ["ResultHomeButton",-300,470,138],["ResultActionButton",-465,470,138]],
   };
-  if(sceneName === "JuggleBallGameScene") {
-    const button=find("ResultHomeButton");
-    const row=objects[button]._parent.__id__;
-    objects[row]._lpos.x=0; objects[row]._lpos.y=0; stretch(row);
-    const layout=component(row,"cc.Layout");if(layout)layout._enabled=false;
-    const badge=find("ad_badge_cartoon_red");
-    if(badge!==undefined) {
-      // The old half-scale/TRIMMED badge shrank the shared 72×52 video icon.
-      objects[badge]._lscale={__type__:'cc.Vec3',x:1,y:1,z:1};
-      const sprite=component(badge,'cc.Sprite');if(sprite)sprite._sizeMode=0;
-    }
-
-  }
   for(const id of descendants) {
     const n=objects[id],parent=n._parent?.__id__;
     if(parent===undefined || !component(parent,'cc.Button'))continue;
@@ -234,21 +217,6 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     const id=find(name);if(id!==undefined)component(id,'cc.UITransform')._contentSize={__type__:'cc.Size',width:470,height:138};
   }
   const author=new SceneAuthor(objects,'feedResult_'+sceneName);author.serial=objects.length;
-  if (sceneName === 'JuggleBallGameScene') {
-    let dimId=find('ResultDim');
-    if(dimId===undefined) dimId=author.sprite('ResultDim',overlayId,whiteFrame,{w:750,h:1334});
-    component(dimId,'cc.Sprite')._color=color(0,0,0,145);
-    stretch(dimId);
-    objects[overlayId]._children=[ref(dimId),...objects[overlayId]._children.filter(r=>r.__id__!==dimId)];
-  }
-  const panelId=find('ResultPanel') ?? find('CuteResultPanel') ?? find('Panel');
-  const gameTitles={JuggleBallGameScene:'乒乓球挑战'};
-  if(gameTitles[sceneName]) {
-    let id=find('ResultGameKicker');
-    if(id===undefined) {const created=author.label('ResultGameKicker',panelId,gameTitles[sceneName],{w:650,h:65,size:42,bold:true,outline:true,outlineWidth:3});id=created.node;descendants.push(id);}
-    position('ResultGameKicker',550,650,65,42);
-    component(id,'cc.Label')._outlineColor=color(47,36,31);
-  }
   const titleIds=['ResultTitle','ResultTitleLabel','SuccessTitle','FailureTitle'].map(find).filter(id=>id!==undefined);
   const artworks=[];
   for(const id of titleIds) {
@@ -258,6 +226,8 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
   }
   const hudNames={
     RhythmHammerFeedGameScene:["HUD"],
+    QuickCatchFeedGameScene:["HUD"],
+    FlyingCanFeedGameScene:["HUD"],
     KnifeClimbFeedGameScene:["HUD"],
     IceFishingFeedGameScene:["HUD"],
     OrbitPeelFeedGameScene:["HUD"],
@@ -265,14 +235,11 @@ function styleFullscreenResult(objects, sceneName, overlayId, component, addComp
     FruitDartFeedGameScene:["HUD"],
     MeadowScopeFeedGameScene:["HUD"],
     VeggieSliceFeedGameScene:["HUD"],
-    RopeDuckFeedGameScene:["HUD"],
     BrickChopFeedGameScene:["HUD","HitMessage"],
     MarbleBottleFeedGameScene:["HUD"],
     SnackPinchFeedGameScene:["HUD"],
     SpiceDuelFeedGameScene:["HUD"],
-    JuggleBallGameScene:['HeaderPanel','GoalPanel','LevelLabel','GoalLabel','ChanceLabel','BackButton','ScoreLabel','StatusLabel','ReadyArrow','MoveHint','SlowdownButton','ExtraChanceButton'],
     FoodDeliveryFeedGameScene:['SafeArea','SlowdownButton','ChanceLabel','TapHint'],
-    JellyCrushFeedGameScene:['HUD','HitMessage'],
   };
   const scriptUuid=JSON.parse(fs.readFileSync(new URL('../assets/scripts/feedResultPresentation.ts.meta',import.meta.url))).uuid;
   const fields={successLift:0.075,successButtons:[],titles:titleIds.map(id=>ref(objects[id]._components.find(r=>objects[r.__id__].__type__==='cc.Label').__id__)),artworks,

@@ -19,12 +19,15 @@ function loadTypeScript(file, requireStub = () => ({})) {
 }
 
 const removedFiles = [
-  ...['duckGrab', 'truckStack', 'airdropRescue'].flatMap(game => [
+  ...['duckGrab', 'truckStack', 'airdropRescue', 'jellyCrush', 'ropeDuck'].flatMap(game => [
     `assets/gamescene/${game[0].toUpperCase() + game.slice(1)}FeedGameScene.scene`,
     `assets/scripts/${game}FeedGameScene.ts`,
     `assets/scripts/${game}Rules.ts`,
     `assets/res/${game}Feed`,
   ]).flatMap(file => [file, file + '.meta']),
+  ...['assets/gamescene/JuggleBallGameScene.scene', 'assets/scripts/juggleBallGameScene.ts',
+    'assets/res/juggleBallGame'].flatMap(file => [file, file + '.meta']),
+  ...['juggle_ball', 'jelly_crush', 'rope_duck'].map(game => `tools/build_${game}_scene.mjs`),
   'assets/gamescene/PenguinStackFeedGameScene.scene',
   'assets/scripts/penguinStackFeedGameScene.ts',
   'assets/scripts/penguinStackRules.ts',
@@ -98,11 +101,24 @@ const { GameSceneName } = loadTypeScript(
   name => name === 'cc' ? {} : { ResourceManager: {} },
 );
 const sceneNames = Object.values(GameSceneName);
-for (const game of ['DuckGrab', 'TruckStack', 'AirdropRescue']) {
+for (const game of ['DuckGrab', 'TruckStack', 'AirdropRescue', 'JellyCrush', 'RopeDuck']) {
   assert(!sceneNames.includes(game + 'FeedGameScene'), `${game} still registered`);
 }
+assert(!sceneNames.includes('JuggleBallGameScene'));
 for (const sceneName of sceneNames) {
   assert(fs.existsSync(`assets/gamescene/${sceneName}.scene`), `Missing scene ${sceneName}`);
+}
+
+// These sprites moved with their original metadata and must still resolve in live scenes.
+for (const [asset, owner] of [
+  ['back-button', 'ProduceRange'], ['title-plaque', 'KnifeClimb'],
+  ['slowdown-button', 'FoodDelivery'], ['extra-chance-button', 'BrickChop'],
+]) {
+  const file = `assets/res/feedShared/${asset}.png`;
+  assert(fs.statSync(file).size > 0);
+  const frame = JSON.parse(fs.readFileSync(file + '.meta', 'utf8')).subMetas.f9941.uuid;
+  const objects = JSON.parse(fs.readFileSync(`assets/gamescene/${owner}FeedGameScene.scene`, 'utf8'));
+  assert(objects.some(o => o._spriteFrame?.__uuid__ === frame), `${owner} lost ${asset}`);
 }
 
 const feedConfig = loadTypeScript('assets/scripts/framework/Platform/FeedRevisitConfig.ts');
@@ -119,7 +135,8 @@ for (const key of ['FEED_WHITE_GOOSE_CONTENT_ID', 'FEED_MATH_EXAM_CONTENT_ID', '
   // Legacy constants may remain for compatibility but must never select a feed.
   assert.equal(feedConfig.isConfiguredFeedAcquisitionContentId(feedConfig[key]), false, key);
 }
-for (const key of ['FEED_DUCK_GRAB_CONTENT_ID', 'FEED_TRUCK_STACK_CONTENT_ID', 'FEED_AIRDROP_RESCUE_CONTENT_ID']) {
+for (const key of ['FEED_DUCK_GRAB_CONTENT_ID', 'FEED_TRUCK_STACK_CONTENT_ID', 'FEED_AIRDROP_RESCUE_CONTENT_ID',
+  'FEED_JUGGLE_CONTENT_ID', 'FEED_JUGGLE_LEVEL2_CONTENT_ID', 'FEED_JELLY_CRUSH_CONTENT_ID', 'FEED_ROPE_DUCK_CONTENT_ID']) {
   assert.equal(Object.hasOwn(feedConfig, key), false, `${key} must be retired`);
 }
 let contentId, mode = 'acquisition';
@@ -134,8 +151,10 @@ const loader = new loadScene();
 loader.warnUnknownFeedContentId = () => {};
 for (mode of ['acquisition', 'revisit']) {
   for (contentId of ['CONTENT16964270338', 'CONTENT17505945858', 'CONTENT17525452802',
+    'CONTENT17932033538', 'CONTENT14759731202', 'CONTENT18008986882', 'CONTENT17375180802',
     'CONTENT14389077506', 'CONTENT14868790274', 'CONTENT14816266754', 'CONTENT15383195906', 'CONTENT14389313538',
     'CONTENT15981329666', 'CONTENT16249091586', 'CONTENT16277328898', 'CONTENT16248468738', 'CONTENT16072604162', '', 'unknown']) {
+    assert.equal(feedConfig.isConfiguredFeedAcquisitionContentId(contentId), false, contentId);
     assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene', 'retired or unknown feed IDs must return to the lobby');
   }
 }
@@ -163,7 +182,7 @@ for (const [index, entry] of scene.entries()) {
 }
 
 const { soundName, SOUND_ASSET_UUIDS } = loadTypeScript('assets/scripts/gamePrefabMgr.ts');
-for (const name of ['getUserBgm', 'down', 'fail']) {
+for (const name of ['getUserBgm', 'down', 'fail', 'pingPongHit']) {
   assert.equal(soundName[name], name);
   assert(fs.statSync(`assets/res/sound/${name}.mp3`).size > 0);
 }

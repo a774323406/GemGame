@@ -71,9 +71,32 @@ function actionButton(author, parent, name, caption, x, y, width = 250) {
   return author.button(node);
 }
 
+function addSlowdownControl(objects, parent) {
+  const art = file => JSON.parse(fs.readFileSync('assets/res/' + file + '.meta', 'utf8')).subMetas.f9941.uuid;
+  const controls = new SceneAuthor(objects, 'foodDeliverySlowdown');
+  const node = controls.sprite('SlowdownButton', parent, art('feedShared/slowdown-button.png'), {
+    x: -280, y: -570, w: 128, h: 128,
+  });
+  const button = controls.button(node);
+  Object.assign(objects[button], {
+    _zoomScale: 1.06, _hoverColor: rgba(211, 211, 211), _pressedColor: rgba(), _disabledColor: rgba(124, 124, 124),
+  });
+  const label = controls.label('Label', node, '降速', {
+    y: -39, w: 56, h: 40.02, size: 25, lineHeight: 27, wrap: true, outlineColor: rgba(91, 54, 29),
+  });
+  Object.assign(objects[label.component], {
+    _overflow: 0, _shadowColor: rgba(0, 0, 0), _shadowOffset: { __type__: 'cc.Vec2', x: 2, y: 2 },
+  });
+  const badge = controls.sprite('SlowdownAdBadge', node, art('texture/UIs/ad_badge_cartoon_red.png'), {
+    x: 52.917, y: 49.755, w: 60, h: 56,
+  });
+  objects[componentId(objects, badge, 'cc.Sprite')]._sizeMode = 1;
+  objects[controls.opacity(badge)]._opacity = 250;
+  return button;
+}
+
 export function buildFoodDeliveryScene() {
-  const source = JSON.parse(fs.readFileSync('assets/gamescene/JuggleBallGameScene.scene', 'utf8'));
-  const juggleSource = JSON.parse(fs.readFileSync('assets/gamescene/JuggleBallGameScene.scene', 'utf8'));
+  const source = JSON.parse(fs.readFileSync('assets/gamescene/GameScene.scene', 'utf8'));
   const author = new SceneAuthor([], 'foodDelivery');
   const objects = author.objects;
   makeSceneRoot(author);
@@ -84,7 +107,9 @@ export function buildFoodDeliveryScene() {
   const cameraTemplate = structuredClone(source.find((item) => item.__type__ === 'cc.Camera'));
   delete cameraTemplate.node;
   delete cameraTemplate._id;
-  const cameraComponent = author.component(camera, 'cc.Camera', { ...cameraTemplate, _orthoHeight: 812 });
+  const cameraComponent = author.component(camera, 'cc.Camera', {
+    ...cameraTemplate, _orthoHeight: 812, _color: rgba(43, 188, 232), _visibility: 1108344832,
+  });
   author.component(canvas, 'cc.Canvas', {
     _cameraComponent: ref(cameraComponent),
     _alignCanvasWithScreen: true,
@@ -184,17 +209,7 @@ export function buildFoodDeliveryScene() {
   });
   author.opacity(hint.node);
 
-  const sourceSlowdownId = juggleSource.findIndex(item =>
-    item?.__type__ === 'cc.Node' && item._name === 'SlowdownButton');
-  if (sourceSlowdownId < 0) throw new Error('JuggleBallGameScene SlowdownButton is missing');
-  const slowdown = cloneExternalNodeSubtree(juggleSource, objects, sourceSlowdownId, 'foodDeliverySlowdown');
-  const slowdownNode = objects[slowdown.rootId];
-  slowdownNode._parent = ref(gameplay);
-  slowdownNode._lpos = vec(-280, -570, 0);
-  objects[gameplay]._children.push(ref(slowdown.rootId));
-  const slowdownButton = componentId(objects, slowdown.rootId, 'cc.Button');
-  const slowdownBadge = directChildId(objects, slowdown.rootId, 'AdBadge');
-  objects[slowdownBadge]._name = 'SlowdownAdBadge';
+  const slowdownButton = addSlowdownControl(objects, gameplay);
 
   const chanceLabel = author.label('ChanceLabel', gameplay, '机会 ×3', {
     x: 185, y: 574, w: 220, h: 58, size: 34,
@@ -329,18 +344,6 @@ function cloneNodeSubtree(objects, rootId, idPrefix = 'foodDelivery') {
       clone._id = `${idPrefix}_${idMap.get(sourceId)}`;
     }
     objects.push(clone);
-  }
-  return { rootId: idMap.get(rootId), idMap };
-}
-
-function cloneExternalNodeSubtree(sourceObjects, targetObjects, rootId, idPrefix) {
-  const sourceIds = collectNodeSubtree(sourceObjects, rootId);
-  const idMap = new Map(sourceIds.map((id, offset) => [id, targetObjects.length + offset]));
-  for (const sourceId of sourceIds) {
-    const clone = structuredClone(sourceObjects[sourceId]);
-    remapReferences(clone, idMap);
-    if (typeof clone._id === 'string') clone._id = `${idPrefix}_${idMap.get(sourceId)}`;
-    targetObjects.push(clone);
   }
   return { rootId: idMap.get(rootId), idMap };
 }

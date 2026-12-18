@@ -62,7 +62,7 @@ async function main() {
     'the slowdown control must reuse the established gameplay artwork');
   assert.equal(component(byName('SlowdownAdBadge'), 'cc.Sprite')._spriteFrame.__uuid__,
     'cf633ac8-e94b-4433-a837-05cc338157cd@f9941',
-    'the slowdown control must copy the current JuggleBall ad badge');
+    'the slowdown control must use the shared red ad badge');
   assert.equal(component(byName('SlowdownAdBadge'), 'cc.UIOpacity')._opacity, 250);
   assert.equal(component(byName('ChanceLabel'), 'cc.Label')._string, '机会 ×3');
   for (const name of ['GuardHitArea', 'WallHitArea', 'GroundMarker', ...Array.from({ length: 5 }, (_, i) => `TargetHitArea${i}`)]) {

@@ -1,4 +1,4 @@
-import { _decorator, Button, Component, Game, game, Label, Node, ResolutionPolicy, view } from 'cc';
+import { _decorator, AudioSource, Button, Component, EventTouch, Game, game, Label, Node, ResolutionPolicy, UIOpacity, view } from 'cc';
 import AudioManager from './framework/AudioManager';
 import { GameSceneBundle, GameSceneName } from './framework/GameSceneBundle';
 import { adc } from './framework/Platform/ADController';
@@ -6,21 +6,23 @@ import { FeedAcquisitionService, FeedAcquisitionState } from './framework/Platfo
 import { EnvTool } from './framework/Platform/sdk/EnvTool';
 import { SdkUtils } from './framework/Platform/sdk/SdkUtils';
 import { soundName } from './gamePrefabMgr';
-import { LANE_EDGE, LANE_Y, MARBLE_TARGET, MarbleBottleRound } from './marbleBottleRules';
+import { BOW, LANE_EDGE, LANE_Y, MARBLE_TARGET, MarbleBottleRound } from './marbleBottleRules';
 
 const { ccclass, property } = _decorator;
 
 @ccclass('marbleBottleFeedGameScene')
 export class marbleBottleFeedGameScene extends Component {
     @property(Node) surface: Node = null;
-    @property(Node) cue: Node = null;
+    @property(Node) bow: Node = null;
+    @property(Node) leftString: Node = null;
+    @property(Node) rightString: Node = null;
+    @property(UIOpacity) arrow: UIOpacity = null;
+    @property(AudioSource) releaseAudio: AudioSource = null;
     @property(Node) bottle: Node = null;
     @property(Node) hud: Node = null;
     @property(Node) resultOverlay: Node = null;
     @property(Node) exitOverlay: Node = null;
     @property([Node]) balls: Node[] = [];
-    @property(Label) countLabel: Label = null;
-    @property(Label) remainingLabel: Label = null;
     @property(Label) resultTitle: Label = null;
     @property(Label) resultDetail: Label = null;
     @property(Button) backButton: Button = null;
@@ -36,6 +38,7 @@ export class marbleBottleFeedGameScene extends Component {
     private exited = false;
     private startedPlaying = false;
     private previewElapsed = 0;
+    private touchId: number | null = null;
     private hidden = false;
     private disposed = false;
     private leaving = false;
@@ -59,7 +62,9 @@ export class marbleBottleFeedGameScene extends Component {
             [this.slowdownButton, this.slowdown], [this.replayButton, this.replay],
         ];
         for (const [button, action] of this.buttons) button.node.on(Button.EventType.CLICK, action, this);
-        this.surface.on(Node.EventType.TOUCH_START, this.onTap, this);
+        this.surface.on(Node.EventType.TOUCH_START, this.onDraw, this);
+        this.surface.on(Node.EventType.TOUCH_END, this.onRelease, this);
+        this.surface.on(Node.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
         game.on(Game.EVENT_HIDE, this.onHide, this);
         game.on(Game.EVENT_SHOW, this.onShow, this);
         this.replay();
@@ -70,7 +75,7 @@ export class marbleBottleFeedGameScene extends Component {
         adc.onEnterGame(this.node);
         if (this.feed) {
             void FeedAcquisitionService.reportSceneReadyAfterStableRender({
-                owner: this.node, requiredVisibleNodes: [this.surface, this.bottle, this.cue],
+                owner: this.node, requiredVisibleNodes: [this.surface, this.bottle, this.bow, this.arrow.node],
                 stableFrameCount: 3, surfaceDelayMs: 180,
                 isReady: () => !this.disposed && !this.leaving && !this.exited,
             });
@@ -89,6 +94,7 @@ export class marbleBottleFeedGameScene extends Component {
             this.startedPlaying = true;
             this.scheduleAd();
         } else {
+            this.cancelInput();
             if (this.adScheduled) adc.cancelFeedEntryInterstitial();
             this.adScheduled = false;
             if (this.exited) {
@@ -108,7 +114,7 @@ export class marbleBottleFeedGameScene extends Component {
 
     private paused(): boolean {
         return this.hidden || this.leaving || this.disposed || this.exitOverlay.active ||
-            this.adInFlight || SdkUtils.isRewardedVideoBusy();
+            this.adInFlight || SdkUtils.isFullscreenAdBusy();
     }
 
     private activate(): boolean {
@@ -118,8 +124,9 @@ export class marbleBottleFeedGameScene extends Component {
     }
 
     private syncAudio(restart = false): void {
-        if (this.paused()) {
+        if (this.paused() || this.exited) {
             this.audioTouchRecovered = false;
+            this.releaseAudio.stop();
             AudioManager.pauseBgmForVideo();
         } else {
             AudioManager.setSoundEvent();
@@ -130,6 +137,7 @@ export class marbleBottleFeedGameScene extends Component {
 
     private onHide(): void {
         this.hidden = true;
+        this.cancelInput();
         this.syncAudio();
     }
 
@@ -138,34 +146,58 @@ export class marbleBottleFeedGameScene extends Component {
         this.syncAudio(true);
     }
 
-    private onTap(): void {
-        if (!this.activate() || this.round.phase !== 'playing') return;
+    private onDraw(event: EventTouch): void {
+        if (this.touchId !== null || !this.activate() || !this.round.beginDraw()) return;
+        this.touchId = event.getID();
         if (!this.audioTouchRecovered) {
             this.syncAudio(true);
             this.audioTouchRecovered = true;
         }
-        this.round.strike();
-        this.render();
+        this.renderBow();
+    }
+
+    private onRelease(event: EventTouch): void {
+        if (this.touchId !== event.getID()) return;
+        if (this.paused() || !this.entered || this.exited) {
+            this.cancelInput();
+            return;
+        }
+        this.touchId = null;
+        if (this.round.release() && AudioManager.canPlaySound()) this.releaseAudio.play();
+    }
+
+    private onTouchCancel(event: EventTouch): void {
+        if (this.touchId === event.getID()) this.cancelInput();
+    }
+
+    private cancelInput(): void {
+        if (this.touchId === null) return;
+        this.touchId = null;
+        this.round.cancelDraw();
+        this.renderBow();
     }
 
     protected update(dt: number): void {
-        if (this.paused()) return;
+        if (this.paused()) {
+            this.cancelInput();
+            return;
+        }
         const step = Number.isFinite(dt) ? Math.max(0, Math.min(.1, dt)) : 0;
         if (!this.entered || this.exited) {
-            if (this.round.phase === 'playing') {
+            if (!this.startedPlaying) {
                 this.previewElapsed += step;
                 this.render();
             }
             return;
         }
+        if (this.resultOverlay.active) return;
+        this.round.tick(step);
+        this.render();
         if (this.resultDelay > 0) {
             this.resultDelay = Math.max(0, this.resultDelay - step);
             if (this.resultDelay === 0) this.showResult();
             return;
         }
-        if (this.resultOverlay.active) return;
-        this.round.tick(step);
-        this.render();
         if (this.round.phase === 'success') {
             this.resultDelay = .45;
             void AudioManager.playEffectByName('up');
@@ -175,7 +207,7 @@ export class marbleBottleFeedGameScene extends Component {
     }
 
     private render(): void {
-        const preview = !this.entered || this.exited;
+        const preview = !this.startedPlaying;
         for (let index = 0; index < this.balls.length; index++) {
             const ball = this.round.balls[index];
             const inPreviewLane = preview && ball.state === 'lane';
@@ -184,16 +216,35 @@ export class marbleBottleFeedGameScene extends Component {
             node.active = ball.state !== 'gone' && Math.abs(x) <= LANE_EDGE;
             if (node.active) node.setPosition(x, inPreviewLane ? LANE_Y : ball.y, 0);
         }
-        this.cue.setPosition(0, -231 + 56 * this.round.cueExtension, 0);
-        this.countLabel.string = `已入瓶 ${this.round.pocketed}/${MARBLE_TARGET}`;
-        this.remainingLabel.string = `剩余弹珠 ${this.round.remaining}`;
+        this.renderBow();
         this.slowdownButton.interactable = !this.paused() && !this.exited && this.round.phase === 'playing';
     }
 
+    private renderBow(): void {
+        const bend = this.round.bend;
+        const sx = 1 - .067 * bend, sy = 1 + .235 * bend;
+        this.bow.setScale(sx, sy, 1);
+        // The bow scales around the grip. Each string pivots around the shared nock.
+        const nockY = BOW.stringY - BOW.drawLength * bend;
+        const dx = BOW.halfSpan * sx;
+        const dy = BOW.gripY + (BOW.stringY - BOW.gripY) * sy - nockY;
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        const length = Math.hypot(dx, dy) / BOW.halfSpan;
+        this.leftString.setPosition(0, nockY, 0);
+        this.rightString.setPosition(0, nockY, 0);
+        this.leftString.angle = -angle;
+        this.rightString.angle = angle;
+        this.leftString.setScale(length, 1, 1);
+        this.rightString.setScale(length, 1, 1);
+        this.arrow.node.setPosition(0, this.round.arrowTipY, 0);
+        this.arrow.opacity = Math.round(this.round.arrowOpacity * 255);
+    }
+
     private showResult(): void {
+        this.cancelInput();
         const won = this.round.phase === 'success';
         this.resultTitle.string = won ? '挑战成功' : '挑战失败';
-        this.resultDetail.string = won ? '成功打入 10 颗弹珠！' : `进瓶 ${this.round.pocketed} 颗，还差 ${MARBLE_TARGET - this.round.pocketed} 颗`;
+        this.resultDetail.string = won ? `成功射进 ${MARBLE_TARGET} 颗弹珠！` : `进瓶 ${this.round.pocketed} 颗，还差 ${MARBLE_TARGET - this.round.pocketed} 颗`;
         this.hud.active = false;
         this.resultOverlay.active = true;
     }
@@ -203,13 +254,13 @@ export class marbleBottleFeedGameScene extends Component {
         this.serial++;
         this.adInFlight = false;
         this.resultDelay = 0;
+        this.touchId = null;
         this.previewElapsed = 0;
         this.startedPlaying = this.entered && !this.exited;
         this.round = new MarbleBottleRound(() => {
             AudioManager.playEffect(soundName.pingPongHit);
             SdkUtils.vibrateShort();
         });
-        this.round.startAtPreview(0);
         this.resultOverlay.active = false;
         this.exitOverlay.active = false;
         this.hud.active = true;
@@ -218,6 +269,7 @@ export class marbleBottleFeedGameScene extends Component {
 
     private async slowdown(): Promise<void> {
         if (!this.activate() || this.round.phase !== 'playing') return;
+        this.cancelInput();
         const serial = this.serial;
         this.adInFlight = true;
         this.syncAudio();
@@ -234,7 +286,7 @@ export class marbleBottleFeedGameScene extends Component {
         this.render();
         this.syncAudio();
         try {
-            EnvTool.getMiniGameApi()?.showToast?.({ title: rewarded ? '弹珠已减速' : '完整看完广告才能减速', icon: 'none' });
+            EnvTool.getMiniGameApi()?.showToast?.({ title: rewarded ? '弹珠已减速' : '未获得减速', icon: 'none' });
         } catch (error) {
             console.warn('[MarbleBottle] 减速提示显示失败', error);
         }
@@ -242,6 +294,7 @@ export class marbleBottleFeedGameScene extends Component {
 
     private requestExit(): void {
         if (!this.activate() || this.round.phase !== 'playing') return;
+        this.cancelInput();
         this.exitOverlay.active = true;
         this.syncAudio();
     }
@@ -269,7 +322,11 @@ export class marbleBottleFeedGameScene extends Component {
     protected onDestroy(): void {
         this.disposed = true;
         this.serial++;
-        if (this.surface?.isValid) this.surface.off(Node.EventType.TOUCH_START, this.onTap, this);
+        if (this.surface?.isValid) {
+            this.surface.off(Node.EventType.TOUCH_START, this.onDraw, this);
+            this.surface.off(Node.EventType.TOUCH_END, this.onRelease, this);
+            this.surface.off(Node.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
+        }
         for (const [button, action] of this.buttons) {
             if (button?.node?.isValid) button.node.off(Button.EventType.CLICK, action, this);
         }

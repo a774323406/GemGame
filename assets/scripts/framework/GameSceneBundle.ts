@@ -7,11 +7,8 @@ export enum GameSceneName {
   /** 当前正式主界面。 */
   Main = "NewMainScene",
   Game = "GameScene",
-  JuggleBallGame = "JuggleBallGameScene",
-  RopeDuckFeedGame = "RopeDuckFeedGameScene",
   BrickChopFeedGame = "BrickChopFeedGameScene",
   FoodDeliveryFeedGame = "FoodDeliveryFeedGameScene",
-  JellyCrushFeedGame = "JellyCrushFeedGameScene",
   MarbleBottleFeedGame = "MarbleBottleFeedGameScene",
   KnifeClimbFeedGame = "KnifeClimbFeedGameScene",
   OrbitPeelFeedGame = "OrbitPeelFeedGameScene",
@@ -23,16 +20,15 @@ export enum GameSceneName {
   MeadowScopeFeedGame = "MeadowScopeFeedGameScene",
   FruitDartFeedGame = "FruitDartFeedGameScene",
   RhythmHammerFeedGame = "RhythmHammerFeedGameScene",
+  FlyingCanFeedGame = "FlyingCanFeedGameScene",
+  QuickCatchFeedGame = "QuickCatchFeedGameScene",
 }
 
 const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
   [GameSceneName.Main]: "e2f66be5-60ce-4ebc-90a4-d99841dd2b9a",
   [GameSceneName.Game]: "f1b4dce3-df3d-4fdd-b734-66899ef83623",
-  [GameSceneName.JuggleBallGame]: "222c590e-82b2-4778-b62d-acf4b3829c0b",
-  [GameSceneName.RopeDuckFeedGame]: "442f9dd3-9660-556d-af7a-0736c0cf27d6",
   [GameSceneName.BrickChopFeedGame]: "b3c0567c-f955-53eb-a799-7318d480bf2d",
   [GameSceneName.FoodDeliveryFeedGame]: "fccc8a6c-9bab-5757-a411-a8bf4c40935b",
-  [GameSceneName.JellyCrushFeedGame]: "da36427c-0c6e-504e-a0f7-1db5ce7b2342",
   [GameSceneName.MarbleBottleFeedGame]: "d4c65195-d6af-592d-a729-43934d9d090b",
   [GameSceneName.KnifeClimbFeedGame]: "d8ed0e37-bbcd-5992-a390-fbe2dfb13e21",
   [GameSceneName.OrbitPeelFeedGame]: "43584f61-2d60-571c-a242-558023928b11",
@@ -44,6 +40,8 @@ const GAME_SCENE_UUIDS: Record<GameSceneName, string> = {
   [GameSceneName.MeadowScopeFeedGame]: "23071d0a-ba43-506a-a7f8-9bea144e7901",
   [GameSceneName.FruitDartFeedGame]: "57643b63-d53c-53c5-a1c8-07a1b950e65e",
   [GameSceneName.RhythmHammerFeedGame]: "ad87b97b-dc07-5898-a61a-d6419e69b904",
+  [GameSceneName.FlyingCanFeedGame]: "bdd4ee06-c6eb-5cda-a210-16f22ff591a3",
+  [GameSceneName.QuickCatchFeedGame]: "7fe7472e-8559-5c5f-a7f1-5643a7b0b45d",
 };
 
 /**

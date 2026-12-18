@@ -108,11 +108,8 @@ const expectedCardTitles = {
   PuzzleGameCard: '拼豆手作铺',
   FoodDeliveryCard: '小店送外卖',
   BrickChopCard: '夜市劈砖擂台',
-  RopeDuckCard: '双鸭赶大集',
-  JellyCrushCard: '果冻解压铺',
   MarbleBottleCard: '街角弹珠摊',
   KnifeClimbCard: '小吃不落地',
-  JuggleBallCard: '乒乓颠球摊',
   OrbitPeelCard: '果皮转转削',
   VeggieSliceCard: '薄片小厨',
   SnackPinchCard: '点心捏捏铺',
@@ -122,6 +119,8 @@ const expectedCardTitles = {
   FruitDartCard: '飞镖射水果',
   MeadowScopeCard: '山野靶场',
   RhythmHammerCard: '节奏锤子',
+  FlyingCanCard: '飞翔瓶子挑战',
+  QuickCatchCard: '手速大挑战',
 };
 const expectedCards = Object.keys(expectedCardTitles);
 const contentChildren = content.entry._children.map(object).map(node => node._name);
@@ -139,7 +138,8 @@ const buildSource = read('tools/build_new_main_scene.mjs');
 const visibleStrings = scene
   .filter(item => typeof item?._string === 'string')
   .map(item => item._string);
-for (const oldTitle of ['奶茶接接乐', '神箭手', '气球转盘', '庙会抓鸭摊', '进货叠叠高', '小猪补给站']) {
+for (const oldTitle of ['奶茶接接乐', '神箭手', '气球转盘', '庙会抓鸭摊', '进货叠叠高', '小猪补给站',
+  '双鸭赶大集', '果冻解压铺', '乒乓颠球摊']) {
   assert(!visibleStrings.includes(oldTitle) && !buildSource.includes(`title: '${oldTitle}'`),
     `old lobby title remains: ${oldTitle}`);
 }
@@ -170,11 +170,8 @@ const buttonProperties = [
   'puzzleButton',
   'foodDeliveryButton',
   'brickChopButton',
-  'ropeDuckButton',
-  'jellyCrushButton',
   'marbleBottleButton',
   'knifeClimbButton',
-  'juggleButton',
   'orbitPeelButton',
   'veggieSliceButton',
   'snackPinchButton',
@@ -184,6 +181,8 @@ const buttonProperties = [
   'fruitDartButton',
   'meadowScopeButton',
   'rhythmHammerButton',
+  'flyingCanButton',
+  'quickCatchButton',
 ];
 buttonProperties.forEach((property, index) => {
   const button = object(controller[property]);
@@ -242,7 +241,7 @@ assert(!bundleSource.includes('LegacyMain'));
 const controllerSource = read('assets/scripts/newMainScene.ts');
 assert(controllerSource.includes('view.setDesignResolutionSize(750, 1624, ResolutionPolicy.FIXED_WIDTH)'), 'Lobby must reset fixed-width policy on cold start and return');
 for (const retiredName of ['whiteGooseButton', 'mathExamButton', 'motoRaceButton', 'clayPigeonButton', 'driftButton',
-  'duckGrabButton', 'truckStackButton', 'airdropRescueButton']) {
+  'duckGrabButton', 'truckStackButton', 'airdropRescueButton', 'juggleButton', 'ropeDuckButton', 'jellyCrushButton']) {
   assert(!Object.hasOwn(controller, retiredName), `${retiredName} remains in the serialized controller`);
   assert(!controllerSource.includes(retiredName), `${retiredName} remains in the lobby controller`);
 }

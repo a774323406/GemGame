@@ -1,4 +1,3 @@
-import { appendRopeDuckCard } from './rope_duck_authoring.mjs';
 import { appendBrickChopCard } from './brick_chop_authoring.mjs';
 // Offline scene authoring for the replacement lobby. Fixed UI is serialized
 // into NewMainScene.scene so it remains editable in Cocos Creator.
@@ -13,10 +12,8 @@ import {
 } from './feed_scene_authoring.mjs';
 import { appendSceneGlobals } from './feed_result_layout.mjs';
 import { appendFoodDeliveryCard } from './food_delivery_authoring.mjs';
-import { appendJellyCrushCard } from './jelly_crush_authoring.mjs';
 import { appendMarbleBottleCard } from './marble_bottle_authoring.mjs';
 import { appendKnifeClimbCard } from './knife_climb_authoring.mjs';
-import { appendJuggleBallCard } from './juggle_ball_lobby_authoring.mjs';
 import { appendOrbitPeelCard } from './orbit_peel_authoring.mjs';
 import { appendVeggieSliceCard } from './veggie_slice_authoring.mjs';
 import { appendSnackPinchCard } from './snack_pinch_authoring.mjs';
@@ -69,7 +66,7 @@ const art = {
 };
 
 const sourceScene = JSON.parse(
-  fs.readFileSync('assets/gamescene/JuggleBallGameScene.scene', 'utf8'),
+  fs.readFileSync('assets/gamescene/FoodDeliveryFeedGameScene.scene', 'utf8'),
 );
 const a = new SceneAuthor([], 'newMain');
 const objects = a.objects;
@@ -530,11 +527,8 @@ if (process.argv.includes('--write')) {
     : objects;
   appendFoodDeliveryCard(outputObjects);
   appendBrickChopCard(outputObjects);
-  appendRopeDuckCard(outputObjects);
-  appendJellyCrushCard(outputObjects);
   appendMarbleBottleCard(outputObjects);
   appendKnifeClimbCard(outputObjects);
-  appendJuggleBallCard(outputObjects);
   appendOrbitPeelCard(outputObjects);
   appendVeggieSliceCard(outputObjects);
   appendSnackPinchCard(outputObjects);
@@ -544,6 +538,8 @@ if (process.argv.includes('--write')) {
   appendPreviewLobbyCard(outputObjects, 'fruitDart', 'fruitDartFeed/preview.jpg');
   appendMeadowScopeCard(outputObjects);
   appendPreviewLobbyCard(outputObjects, 'rhythmHammer', 'rhythmHammerFeed/preview.jpg');
+  appendPreviewLobbyCard(outputObjects, 'flyingCan', 'flyingCanFeed/preview.jpg');
+  appendPreviewLobbyCard(outputObjects, 'quickCatch', 'quickCatchFeed/preview.jpg');
   standardizeAllLobbyCards(outputObjects);
   writeJson(SCENE_FILE, outputObjects);
   if (!fs.existsSync(`${SCENE_FILE}.meta`)) {

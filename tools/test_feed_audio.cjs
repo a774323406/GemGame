@@ -6,36 +6,32 @@ const assert = require('node:assert/strict');
 const ts = require(process.env.FEED_AUDIO_TEST_TYPESCRIPT_PATH ||
   '/Applications/Cocos/Creator/3.8.5/CocosCreator.app/Contents/Resources/app.asar.unpacked/node_modules/typescript');
 
-class Vec3 {
-  constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); }
-  clone() { return new Vec3(this.x, this.y, this.z); }
-  static ONE = new Vec3(1, 1, 1);
-}
 class Node {
   isValid = true;
   on() {}
-  getChildByName() { return null; }
-  static EventType = { TOUCH_START: 'start', TOUCH_MOVE: 'move', TOUCH_END: 'end', TOUCH_CANCEL: 'cancel' };
+  static EventType = { TOUCH_START: 'start' };
 }
 
 const scenes = [
-  ['juggleBallGameScene', 'getUserBgm', 'onFeedStateChanged', 'onGameHide', 'onGameShow', 'isFeedInteractionEnabled'],
+  ['brickChopFeedGameScene', 'getUserBgm'],
 ];
 
 async function fixture(descriptor, active = true) {
-  const [name, music, stateMethod, hideMethod, showMethod, interactionMethod] = descriptor;
+  const [name, music] = descriptor;
   const calls = [], errors = [], cache = {};
   let scheduled = 0, rewardedBusy = false, listener;
   let state = { active, entered: false, exited: false, sceneReadyReported: false };
   const audio = new Proxy({}, { get: (_, method) => (...args) => calls.push({ method, args }) });
   const feed = {
-    getState: () => state, isActive: () => state.active,
-    addListener(fn) { listener = fn; fn(state); },
+    init() {}, getState: () => state, isActive: () => state.active,
+    addListener(fn) { listener = fn; },
     reportSceneReadyAfterStableRender: async () => true,
   };
   const cc = {
     _decorator: { ccclass: () => type => type, property: () => () => {} },
-    Component: class { unschedule() {} scheduleOnce() {} }, Node, Vec3, Color: class {}, Button: class {},
+    Component: class {}, Node, Button: { EventType: { CLICK: 'click' } },
+    Game: { EVENT_HIDE: 'hide', EVENT_SHOW: 'show' }, game: { on() {} },
+    view: { setDesignResolutionSize() {} }, ResolutionPolicy: { FIXED_WIDTH: 1 },
   };
   function load(file) {
     if (cache[file]) return cache[file];
@@ -47,6 +43,7 @@ async function fixture(descriptor, active = true) {
       console: { log() {}, warn() {}, error: (...args) => errors.push(args) },
       require(path) {
         if (path === 'cc') return cc;
+        if (path.endsWith('brickChopRules')) return load('brickChopRules.ts');
         if (path.endsWith('AudioManager')) return { default: audio };
         if (path.endsWith('FeedAcquisitionService')) return { FeedAcquisitionService: feed };
         if (path.endsWith('ADController')) return { adc: {
@@ -61,14 +58,12 @@ async function fixture(descriptor, active = true) {
   }
   const controller = new (load(name + '.ts')[name])();
   controller.node = new Node();
-  controller.artworkReadyPromise = Promise.resolve();
-  controller.feedMode = active;
-  // Leave start and all audio/feed lifecycle handlers real; stub only rendering/resource work.
-  for (const method of ['refreshButtons', 'bindNativeFeedTouchFallback', 'bindNativeTouchFallback',
-    'updatePreview', 'showFeedPreview', 'startChallenge', 'bindSceneReferences', 'startLevel']) controller[method] = () => {};
-  for (const method of ['reportFeedSceneReady', 'reportFeedSceneAfterArtworkReady', 'loadGameResources']) {
-    controller[method] = async () => {};
-  }
+  for (const field of ['surface', 'hand', 'exitOverlay', 'resultOverlay', 'hud']) controller[field] = new Node();
+  controller.bricks = [new Node()];
+  controller.hitLabel = { string: '' };
+  controller.actions = () => [];
+  controller.render = () => {};
+  controller.onLoad();
   await controller.start();
   assert.deepEqual(errors, [], name + ' startup errors');
   return {
@@ -76,9 +71,9 @@ async function fixture(descriptor, active = true) {
     scheduled: () => scheduled,
     playing: () => calls.filter(c => c.method === 'playMusic' || c.method === 'restartMusic'),
     pauses: () => calls.filter(c => c.method === 'pauseBgmForVideo'),
-    entered: () => controller[interactionMethod](),
-    notify(update) { state = { ...state, ...update }; (listener || controller[stateMethod])(state); },
-    hide() { controller[hideMethod](); }, show() { controller[showMethod](); },
+    entered: () => !controller.blocked(),
+    notify(update) { state = { ...state, ...update }; listener(state); },
+    hide() { controller.onHide(); }, show() { controller.onShow(); },
     rewarded(value) { rewardedBusy = value; },
   };
 }
@@ -97,7 +92,7 @@ async function main() {
 
     // Readiness notifications and real entry must not repeatedly restart an already playing BGM.
     f.notify({ sceneReadyReported: true });
-    assert.equal(f.calls.filter(c => c.method === 'restartMusic').length, 1);
+    assert.equal(f.calls.filter(c => c.method === 'restartMusic').length, 0);
     assert.equal(f.scheduled(), 0);
     f.notify({ entered: true });
     assert.equal(f.entered(), true);
@@ -113,10 +108,11 @@ async function main() {
     checks++;
 
     f.hide();
+    assert.equal(f.pauses().length, 1);
     const beforeHiddenEvent = f.playing().length;
     f.notify({ sceneReadyReported: true });
     assert.equal(f.playing().length, beforeHiddenEvent, name + ' must stay quiet in background');
-    assert.equal(f.pauses().length, 1);
+    assert.equal(f.pauses().length, 2);
     f.show();
     assert.equal(f.playing().length, beforeHiddenEvent + 1, name + ' resume even without feedEnter');
     assert.equal(f.playing().at(-1).args[0], f.music);

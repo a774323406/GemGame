@@ -1,7 +1,7 @@
 /*
  * @author: wch
  */
-import { Component, director } from "cc";
+import { director } from "cc";
 import { BaseSDK, GameShareOptions } from "./BaseSDK";
 import { ByteDanceSDK } from "./ByteDanceSDK";
 import { EnvTool } from "./EnvTool";
@@ -19,11 +19,8 @@ import { GlobalTool } from "./GlobalTool";
 const AD_FEED_TYPES: Readonly<Record<string, string>> = {
   NewMainScene: "玩法大厅",
   GameScene: "拼豆排序",
-  JuggleBallGameScene: "乒乓球第一关",
-  RopeDuckFeedGameScene: "双鸭跳跃",
   BrickChopFeedGameScene: "劈砖挑战",
   FoodDeliveryFeedGameScene: "外卖精准投送",
-  JellyCrushFeedGameScene: "果冻压压乐",
   MarbleBottleFeedGameScene: "弹珠入瓶",
   KnifeClimbFeedGameScene: "绝不落地",
   OrbitPeelFeedGameScene: "果皮转转削",
@@ -35,6 +32,8 @@ const AD_FEED_TYPES: Readonly<Record<string, string>> = {
   MeadowScopeFeedGameScene: "山野靶场",
   FruitDartFeedGameScene: "飞镖射水果",
   RhythmHammerFeedGameScene: "节奏锤子",
+  QuickCatchFeedGameScene: "手速大挑战",
+  FlyingCanFeedGameScene: "飞翔瓶子挑战",
 };
 
 export class SdkUtils {
@@ -220,11 +219,6 @@ export class SdkUtils {
   private static getAdAnalyticsFeedType(): string {
     try {
       const scene = director.getScene();
-      if (scene?.name === "JuggleBallGameScene") {
-        const juggle = scene.getComponentInChildren("juggleBallGameScene") as
-          (Component & { readonly adAnalyticsFeedType?: string }) | null;
-        return juggle?.adAnalyticsFeedType || AD_FEED_TYPES.JuggleBallGameScene;
-      }
       return AD_FEED_TYPES[scene?.name] || scene?.name || "未知玩法";
     } catch (err) {
       console.warn("[SdkUtils] 读取广告打点玩法失败", err);

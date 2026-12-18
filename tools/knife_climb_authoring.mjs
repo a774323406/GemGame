@@ -2,7 +2,7 @@ import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
-import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
+import { appendReviveResult, appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
 
 const SCENE = 'KnifeClimbFeedGameScene';
 export function uuid(name) {
@@ -61,7 +61,7 @@ export function buildKnifeClimbScene() {
   const back = copySubtree(base, author, hud, 'BackButton');
   const header = author.node('TopHUD', hud, { w: 460, h: 148, y: 650 });
   author.widget(header, 17, { _top: 88 });
-  const plaque = author.sprite('TitlePlaque', header, frame('juggleBallGame/title-plaque.png'), { y: 34, w: 430, h: 100 });
+  const plaque = author.sprite('TitlePlaque', header, frame('feedShared/title-plaque.png'), { y: 34, w: 430, h: 100 });
   const stage = author.label('GameTitle', plaque, '第1关 烤苕皮', { w: 350, h: 80, size: 48, color: rgba(255, 255, 250), outlineWidth: 5 });
   const timer = author.label('Timer', header, '操作时间：8秒', { x: -95, y: -49, w: 245, h: 51, size: 29 });
   const progress = author.label('Progress', header, '已插刀 1/12', { x: 125, y: -49, w: 170, h: 51, size: 27 });
@@ -76,11 +76,10 @@ export function buildKnifeClimbScene() {
   objects[slow]._lpos = vec(287, -708);
   author.widget(slow, 36, { _right: 24, _bottom: 40 });
 
-  const result = copySubtree(readScene('RopeDuckFeedGameScene'), author, canvas, 'ResultOverlay');
-  const panel = child(objects, result, 'ResultPanel');
-  const resultLabel = name => component(objects, child(objects, panel, name), 'cc.Label');
-  objects[resultLabel('Kicker').__id__]._string = '绝不落地';
-  objects[resultLabel('ResultDetail').__id__]._string = '已插刀 1/12';
+  const { overlay, panel, resultTitle, resultDetail, reviveButton, replayButton, homeButton } =
+    appendReviveResult(author, canvas, {
+      game: '绝不落地', title: '挑战失败', detail: '已插刀 1/12', revive: '复活继续',
+    });
   const next = author.sprite('NextButton', panel, frame('feedResult/button-green.png'), { y: -180, w: 470, h: 138, active: false });
   author.label('Caption', next, '下一关', { w: 390, h: 86, size: 52 });
   const nextButton = author.button(next);
@@ -92,8 +91,8 @@ export function buildKnifeClimbScene() {
     wall: ref(wall), flag: ref(flag), blades: blades.map(ref),
     hud: ref(hud), startHint: ref(hint.node), countdownLabel: ref(countdown.component), stageLabel: ref(stage.component), timerLabel: ref(timer.component), progressLabel: ref(progress.component),
     backButton: component(objects, back, 'cc.Button'), slowdownButton: component(objects, slow, 'cc.Button'),
-    resultOverlay: ref(result), resultTitle: resultLabel('ResultTitle'), resultDetail: resultLabel('ResultDetail'),
-    nextButton: ref(nextButton), reviveButton: button(panel, 'ReviveButton'), replayButton: button(panel, 'ReplayButton'), homeButton: button(panel, 'HomeButton'),
+    resultOverlay: ref(overlay), resultTitle, resultDetail, nextButton: ref(nextButton),
+    reviveButton, replayButton, homeButton,
     exitOverlay: ref(pause), continueButton: button(pause, 'ContinueButton'), exitButton: button(pause, 'ExitButton'),
   });
   objects[1]._globals = ref(appendSceneGlobals(base, objects));

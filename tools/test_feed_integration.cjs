@@ -117,11 +117,11 @@ async function main() {
   const test = (name, fn) => tests.push([name, fn]);
   test('all remaining result overlays/dims stretch to Canvas and block input', async () => {
     const { fitFeedResultOverlay, appendSceneGlobals } = await import('./feed_result_layout.mjs');
-    const names = ['JuggleBallGameScene',
-      'FoodDeliveryFeedGameScene',
-      'BrickChopFeedGameScene', 'RopeDuckFeedGameScene', 'JellyCrushFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene',
+    const names = ['FoodDeliveryFeedGameScene',
+      'BrickChopFeedGameScene', 'MarbleBottleFeedGameScene', 'KnifeClimbFeedGameScene', 'OrbitPeelFeedGameScene', 'VeggieSliceFeedGameScene', 'SnackPinchFeedGameScene',
       'IceFishingFeedGameScene', 'ProduceRangeFeedGameScene', 'SpiceDuelFeedGameScene', 'FruitDartFeedGameScene',
-      'MeadowScopeFeedGameScene', 'RhythmHammerFeedGameScene'];
+      'FlyingCanFeedGameScene',
+      'MeadowScopeFeedGameScene', 'RhythmHammerFeedGameScene', 'QuickCatchFeedGameScene'];
     for (const name of names) {
       const data = JSON.parse(fs.readFileSync(`assets/gamescene/${name}.scene`, 'utf8'));
       const component = (node, type) => node._components.map(ref => data[ref.__id__]).find(x => x.__type__ === type);
@@ -150,22 +150,16 @@ async function main() {
         for (const child of Object.values(value)) refs(child);
       }
       refs(data);
-      if (name === 'JuggleBallGameScene') assert(component(overlay, 'cc.Sprite'), 'juggle dim must be an editor-visible sprite');
     }
   });
-  test('new Content IDs route to the requested games; juggle selects the correct level', () => {
+  test('configured Content IDs route to live games and inactive IDs fall back to the lobby', () => {
     const f = fixture();
     const config = f.load('framework/Platform/FeedRevisitConfig.ts');
     const loader = new (f.load('loadScene.ts').loadScene)();
-    const juggle = new (f.load('juggleBallGameScene.ts').juggleBallGameScene)(); juggle.feedMode = true;
     const cases = [
-      [config.FEED_JUGGLE_CONTENT_ID, 'JuggleBallGameScene', 1],
-      [config.FEED_JUGGLE_LEVEL2_CONTENT_ID, 'JuggleBallGameScene', 2],
       [config.FEED_PUZZLE_LEVEL1_CONTENT_ID, 'GameScene'],
       [config.FEED_FOOD_DELIVERY_CONTENT_ID, 'FoodDeliveryFeedGameScene'],
       [config.FEED_BRICK_CHOP_CONTENT_ID, 'BrickChopFeedGameScene'],
-      [config.FEED_ROPE_DUCK_CONTENT_ID, 'RopeDuckFeedGameScene'],
-      [config.FEED_JELLY_CRUSH_CONTENT_ID, 'JellyCrushFeedGameScene'],
       [config.FEED_MARBLE_BOTTLE_CONTENT_ID, 'MarbleBottleFeedGameScene'],
       [config.FEED_ORBIT_PEEL_CONTENT_ID, 'OrbitPeelFeedGameScene'],
       [config.FEED_VEGGIE_SLICE_CONTENT_ID, 'VeggieSliceFeedGameScene'],
@@ -191,10 +185,9 @@ async function main() {
     ]) {
       cases.push([contentId, 'NewMainScene']);
     }
-    for (const [contentId, scene, level] of cases) {
+    for (const [contentId, scene] of cases) {
       assert.equal(config.isConfiguredFeedAcquisitionContentId(contentId), scene !== 'NewMainScene', contentId);
       f.setState({ contentId }); assert.equal(loader.resolveFeedEntry().sceneName, scene, contentId);
-      if (level) assert.equal(juggle.resolveEntryLevel(), level);
     }
     f.setState({ contentId: 'xx' });
     assert.equal(config.isConfiguredFeedAcquisitionContentId('xx'), false);
@@ -216,8 +209,10 @@ async function main() {
     assert.equal(loader.resolveFeedEntry().sceneName, 'SnackPinchFeedGameScene');
     for (const [key, scene] of [
       ['FEED_ICE_FISHING_CONTENT_ID', 'IceFishingFeedGameScene'],
+      ['FEED_QUICK_CATCH_CONTENT_ID', 'QuickCatchFeedGameScene'],
       ['FEED_PRODUCE_RANGE_CONTENT_ID', 'ProduceRangeFeedGameScene'],
       ['FEED_SPICE_DUEL_CONTENT_ID', 'SpiceDuelFeedGameScene'],
+      ['FEED_FLYING_CAN_CONTENT_ID', 'FlyingCanFeedGameScene'],
     ]) {
       const contentId = config[key] === 'xx' ? 'CONTENT_TEST_' + key : config[key];
       config[key] = contentId;
@@ -227,36 +222,6 @@ async function main() {
     }
     f.setState({ contentId: 'unknown' }); assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene');
     f.setState({ mode: 'revisit', contentId: 'CONTENT14868790274' }); assert.equal(loader.resolveFeedEntry().sceneName, 'NewMainScene');
-  });
-  test('juggle sprite dim is not painted over with a fixed-size Graphics rectangle', () => {
-    const f = fixture(), g = new (f.load('juggleBallGameScene.ts').juggleBallGameScene)();
-    const overlay = { getComponent: type => type === Sprite ? {} : null }; g.sceneResultOverlay = overlay;
-    g.getGraphics = node => { assert.notEqual(node, overlay); return null; };
-    g.drawSceneArtwork();
-  });
-  test('juggle results keep fullscreen content transparent and show explicit outcomes', () => {
-    const f = fixture(), g = new (f.load('juggleBallGameScene.ts').juggleBallGameScene)();
-    let clears = 0;
-    const panel = { setScale(...values) { this.scale = values; }, getComponent: () => ({ clear() { clears++; } }) };
-    g.sceneResultPanel = panel;
-    g.sceneResultOverlay = { active: false, getComponent: type => type === Sprite ? {} : null };
-    g.sceneResultTitle = {};
-    g.sceneResultDetail = {};
-    g.sceneResultActionLabel = {};
-    g.sceneResultHomeButton = { node: { getComponent: type => type === Sprite ? {} : null } };
-    g.getGraphics = node => { assert.notEqual(node, panel, 'result panel must never receive painted artwork'); assert.notEqual(node, g.sceneResultHomeButton.node, 'authored button artwork must not receive Graphics'); return null; };
-    g.drawSceneArtwork();
-    assert.equal(clears, 1);
-    g.score = 12;
-    g.showResult(false, '继续努力');
-    assert.equal(g.sceneResultTitle.string, '挑战失败');
-    assert.equal(g.sceneResultOverlay.active, true);
-    assert.equal(g.sceneResultHomeButton.node.active, true);
-    assert.deepEqual(panel.scale, [1, 1, 1]);
-    assert(!f.animations.some(animation => animation.target === panel));
-    g.showResult(true, '目标达成');
-    assert.equal(g.sceneResultTitle.string, '挑战成功');
-    assert.equal(g.sceneResultHomeButton.node.active, false);
   });
   for (const [name, run] of tests) { await run(); console.log('PASS ' + name); }
   console.log(`\n${tests.length} feed integration checks passed.`);

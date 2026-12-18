@@ -1,9 +1,6 @@
 import {
   _decorator,
-  Color,
   Component,
-  HorizontalTextAlignment,
-  Label,
   Node,
   ProgressBar,
   Tween,
@@ -23,12 +20,8 @@ import {
 } from "./framework/Platform/FeedAcquisitionService";
 import {
   FEED_FOOD_DELIVERY_CONTENT_ID,
-  FEED_JUGGLE_CONTENT_ID,
-  FEED_JUGGLE_LEVEL2_CONTENT_ID,
   FEED_BRICK_CHOP_CONTENT_ID,
-  FEED_ROPE_DUCK_CONTENT_ID,
   FEED_PUZZLE_LEVEL1_CONTENT_ID,
-  FEED_JELLY_CRUSH_CONTENT_ID,
   FEED_MARBLE_BOTTLE_CONTENT_ID,
   FEED_KNIFE_CLIMB_CONTENT_ID,
   FEED_ORBIT_PEEL_CONTENT_ID,
@@ -38,6 +31,8 @@ import {
   FEED_PRODUCE_RANGE_CONTENT_ID,
   FEED_ICE_FISHING_CONTENT_ID,
   FEED_RHYTHM_HAMMER_CONTENT_ID,
+  FEED_FLYING_CAN_CONTENT_ID,
+  FEED_QUICK_CATCH_CONTENT_ID,
   FEED_MEADOW_SCOPE_CONTENT_ID,
   FEED_FRUIT_DART_CONTENT_ID,
 } from "./framework/Platform/FeedRevisitConfig";
@@ -48,6 +43,9 @@ const { ccclass, property } = _decorator;
 
 const WAIT_PROGRESS = 0.9;
 const INTRO_SECONDS = 0.6;
+const DESIGN_HEIGHT = 1624;
+const SHORT_HEIGHT = 1334;
+const SHORT_HEADING_SCALE = 0.72;
 
 @ccclass("loadScene")
 export class loadScene extends Component {
@@ -57,15 +55,39 @@ export class loadScene extends Component {
   @property(UIOpacity)
   private loadingTextOpacity: UIOpacity | null = null;
 
+  @property(UITransform)
+  private loadingContent: UITransform = null;
+
+  @property(Node)
+  private heading: Node = null;
+
+  @property(Node)
+  private loadErrorNode: Node = null;
+
   private barTween: Tween<ProgressBar> | null = null;
   private textTween: Tween<UIOpacity> | null = null;
   private isLoading: boolean = false;
-  private loadErrorNode: Node | null = null;
 
   protected onLoad(): void {
-    // Match the lobby before loading the first frame; short screens crop the
-    // background vertically instead of shrinking the entire loading page.
-    view.setDesignResolutionSize(750, 1624, ResolutionPolicy.FIXED_WIDTH);
+    view.setDesignResolutionSize(750, DESIGN_HEIGHT, ResolutionPolicy.FIXED_WIDTH);
+    if (this.loadingContent && this.heading) {
+      this.fitLoadingContent();
+      view.on("canvas-resize", this.fitLoadingContent, this);
+    }
+  }
+
+  private fitLoadingContent(): void {
+    const height = view.getVisibleSize().height;
+    const layoutHeight = Math.min(DESIGN_HEIGHT, Math.max(SHORT_HEIGHT, height));
+    // 场景中的 Widget 负责店铺和进度条的间距，短屏先缩小标题，保留店铺宽度。
+    this.loadingContent.height = layoutHeight;
+    const ratio = (layoutHeight - SHORT_HEIGHT) / (DESIGN_HEIGHT - SHORT_HEIGHT);
+    const headingScale = SHORT_HEADING_SCALE + (1 - SHORT_HEADING_SCALE) * ratio;
+    this.heading.setScale(headingScale, headingScale, 1);
+
+    // 比 750×1334 更矮的窗口按比例收拢整组内容。
+    const scale = Math.min(1, height / SHORT_HEIGHT);
+    this.loadingContent.node.setScale(scale, scale, 1);
   }
 
   start() {
@@ -106,7 +128,7 @@ export class loadScene extends Component {
   private async loadRes() {
     if (this.isLoading) return;
     this.isLoading = true;
-    this.clearLoadError();
+    this.setLoadErrorVisible(false);
     this.startLoadingAnimation();
 
     const maxAttempts = 3;
@@ -166,7 +188,7 @@ export class loadScene extends Component {
     this.isLoading = false;
     this.stopLoadingAnimation();
     console.error("[loadScene] 多次加载仍失败：", lastError);
-    this.showLoadError();
+    this.setLoadErrorVisible(true);
   }
 
   private async enterNextScene(sceneName: GameSceneName): Promise<void> {
@@ -203,31 +225,6 @@ export class loadScene extends Component {
 
     if (contentId === FEED_PUZZLE_LEVEL1_CONTENT_ID) {
       return { sceneName: GameSceneName.Game, reason: `推荐流拼豆第 1 关（${contentId}）` };
-    }
-
-    if (contentId === FEED_JELLY_CRUSH_CONTENT_ID) {
-      return { sceneName: GameSceneName.JellyCrushFeedGame, reason: `推荐流果冻压压乐（${contentId}）` };
-    }
-
-    if (contentId === FEED_JUGGLE_CONTENT_ID) {
-      return {
-        sceneName: GameSceneName.JuggleBallGame,
-        reason: `推荐流颠球挑战第一关方案（${contentId}）`,
-      };
-    }
-
-    if (
-      FEED_JUGGLE_LEVEL2_CONTENT_ID &&
-      contentId === FEED_JUGGLE_LEVEL2_CONTENT_ID
-    ) {
-      return {
-        sceneName: GameSceneName.JuggleBallGame,
-        reason: `推荐流颠球挑战第二关方案（${contentId}）`,
-      };
-    }
-
-    if (FEED_ROPE_DUCK_CONTENT_ID && contentId === FEED_ROPE_DUCK_CONTENT_ID) {
-      return { sceneName: GameSceneName.RopeDuckFeedGame, reason: `推荐流双鸭跳跃（${contentId}）` };
     }
 
     if (FEED_BRICK_CHOP_CONTENT_ID && contentId === FEED_BRICK_CHOP_CONTENT_ID) {
@@ -285,6 +282,14 @@ export class loadScene extends Component {
       return { sceneName: GameSceneName.RhythmHammerFeedGame, reason: `推荐流节奏锤子（${contentId}）` };
     }
 
+    if (contentId && contentId !== "xx" && contentId === FEED_FLYING_CAN_CONTENT_ID) {
+      return { sceneName: GameSceneName.FlyingCanFeedGame, reason: `推荐流飞翔瓶子挑战（${contentId}）` };
+    }
+
+    if (contentId && contentId !== "xx" && contentId === FEED_QUICK_CATCH_CONTENT_ID) {
+      return { sceneName: GameSceneName.QuickCatchFeedGame, reason: `推荐流手速大挑战（${contentId}）` };
+    }
+
     this.warnUnknownFeedContentId(state.mode, contentId);
     return {
       sceneName: GameSceneName.Main,
@@ -298,35 +303,15 @@ export class loadScene extends Component {
     );
   }
 
-  private showLoadError() {
-    if (this.loadErrorNode?.isValid) return;
-
-    const node = new Node("LoadErrorLabel");
-    node.parent = this.node;
-    node.setPosition(0, -180, 0);
-    node.addComponent(UITransform).setContentSize(650, 80);
-    const label = node.addComponent(Label);
-    label.string = "加载失败，点击屏幕重试";
-    label.fontSize = 30;
-    label.lineHeight = 42;
-    label.color = new Color(255, 255, 255, 255);
-    label.horizontalAlign = HorizontalTextAlignment.CENTER;
-    this.loadErrorNode = node;
-
+  private setLoadErrorVisible(visible: boolean): void {
+    if (this.loadErrorNode) this.loadErrorNode.active = visible;
+    if (this.loadingTextOpacity) this.loadingTextOpacity.node.active = !visible;
     this.node.off(Node.EventType.TOUCH_END, this.retryLoad, this);
-    this.node.on(Node.EventType.TOUCH_END, this.retryLoad, this);
+    if (visible) this.node.on(Node.EventType.TOUCH_END, this.retryLoad, this);
   }
 
   private retryLoad() {
     void this.loadRes();
-  }
-
-  private clearLoadError() {
-    this.node.off(Node.EventType.TOUCH_END, this.retryLoad, this);
-    if (this.loadErrorNode?.isValid) {
-      this.loadErrorNode.destroy();
-    }
-    this.loadErrorNode = null;
   }
 
   private delay(milliseconds: number): Promise<void> {
@@ -334,7 +319,8 @@ export class loadScene extends Component {
   }
 
   onDestroy() {
+    view.off("canvas-resize", this.fitLoadingContent, this);
+    this.node.off(Node.EventType.TOUCH_END, this.retryLoad, this);
     this.stopLoadingAnimation();
-    if (this.loadErrorNode?.isValid && isValid(this.node, true)) this.clearLoadError();
   }
 }

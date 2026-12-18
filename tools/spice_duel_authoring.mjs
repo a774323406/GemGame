@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { SceneAuthor, compressUuid, copySubtree, ref, rgba, vec } from './feed_scene_authoring.mjs';
-import { appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
+import { appendReviveResult, appendSceneGlobals, fitFeedResultOverlay } from './feed_result_layout.mjs';
 import { appendPreviewLobbyCard } from './lobby_card_style.mjs';
 
 export const SCENE = 'SpiceDuelFeedGameScene';
@@ -13,7 +13,6 @@ const child = (o, id, name) => o[id]._children.find(r => o[r.__id__]._name === n
 
 export function buildSpiceDuelScene() {
   const base = read('assets/gamescene/MarbleBottleFeedGameScene.scene');
-  const resultSource = read('assets/gamescene/RopeDuckFeedGameScene.scene');
   const a = new SceneAuthor([], 'spiceDuel'), o = a.objects;
   a.add({ ...structuredClone(base[0]), _name: SCENE });
   a.add({ ...structuredClone(base[1]), _name: SCENE, _id: SCENE_UUID, _children: [], _components: [], _globals: null });
@@ -112,15 +111,11 @@ export function buildSpiceDuelScene() {
   o[stepUndoButton]._interactable = false;
   o[stepUndoOpacity]._opacity = 145;
 
-  const result = copySubtree(resultSource, a, canvas, 'ResultOverlay');
-  const panel = child(o, result, 'ResultPanel');
-  const resultLabel = name => component(o, child(o, panel, name), 'cc.Label');
+  const { overlay, resultTitle, resultDetail, reviveButton, replayButton, homeButton } =
+    appendReviveResult(a, canvas, {
+      game: '辣条对决', title: '挑战成功', detail: '你拿到了最后一根辣条', revive: '悔棋',
+    });
   const button = node => component(o, node, 'cc.Button');
-  const undo = child(o, panel, 'ReviveButton');
-  o[component(o, child(o, undo, 'Caption'), 'cc.Label').__id__]._string = '悔棋';
-  o[resultLabel('Kicker').__id__]._string = '辣条对决';
-  o[resultLabel('ResultTitle').__id__]._string = '挑战成功';
-  o[resultLabel('ResultDetail').__id__]._string = '你拿到了最后一根辣条';
   const pause = copySubtree(base, a, canvas, 'ExitConfirmation');
   const pauseBack = copySubtree(base, a, pause, 'BackButton');
   o[pauseBack]._name = 'PauseBackButton';
@@ -130,9 +125,8 @@ export function buildSpiceDuelScene() {
     hud: ref(hud), turnArrows, takeButtons, takeOpacity, backButton: button(back),
     stepUndoButton: ref(stepUndoButton), stepUndoOpacity: ref(stepUndoOpacity),
     exitOverlay: ref(pause), pauseBack: button(pauseBack), continueButton: button(child(o, pause, 'ContinueButton')),
-    exitButton: button(child(o, pause, 'ExitButton')), resultOverlay: ref(result),
-    resultTitle: resultLabel('ResultTitle'), resultDetail: resultLabel('ResultDetail'), undoButton: button(undo),
-    replayButton: button(child(o, panel, 'ReplayButton')), homeButton: button(child(o, panel, 'HomeButton')),
+    exitButton: button(child(o, pause, 'ExitButton')), resultOverlay: ref(overlay),
+    resultTitle, resultDetail, undoButton: reviveButton, replayButton, homeButton,
     winDetail: '你拿到了最后一根辣条', loseDetail: '机械手拿到了最后一根辣条',
   });
   o[1]._globals = ref(appendSceneGlobals(base, o));
